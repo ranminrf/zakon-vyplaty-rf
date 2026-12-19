@@ -235,7 +235,18 @@
     </div>
   </div>
 
-  <script src="./config.js"></script>
+  <script>
+    window.APP_CONFIG = window.APP_CONFIG || { GROQ_API_KEY: "" };
+  </script>
+  <script>
+    // Загружаем config.js с анти-кэш меткой, чтобы ключ из GitHub Secrets всегда подхватывался свежим
+    (function() {
+      var s = document.createElement('script');
+      s.src = './config.js?v=' + Date.now();
+      s.onload = function() { if (typeof updateApiBadge === 'function') updateApiBadge(); };
+      document.head.appendChild(s);
+    })();
+  </script>
   <script>
     var STORAGE_KEY = 'groq_api_key_zakon';
     var INITIAL_MSG = 'Привет! Готов помочь с идеями для Shorts, оформлением постов и продвижением канала @zakon_vyplaty_rf.';
@@ -305,7 +316,6 @@
         temperature: 0.7
       });
 
-      // Цепочка адресов: прямой Groq -> CORS-прокси allorigins/corsproxy (если браузер или сеть в РФ режет прямой preflight OPTIONS)
       var endpoints = [
         'https://api.groq.com/openai/v1/chat/completions',
         'https://corsproxy.io/?' + encodeURIComponent('https://api.groq.com/openai/v1/chat/completions')
@@ -313,7 +323,7 @@
 
       function tryEndpoint(idx) {
         if (idx >= endpoints.length) {
-          callback('Не удалось достучаться до Groq API (проверьте, включён ли VPN или переключите страну в VPN).');
+          callback('Нет связи с Groq API. Включите рабочий VPN и нажмите «Отправить» ещё раз.');
           return;
         }
 
