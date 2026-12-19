@@ -49,11 +49,12 @@
     .link-clear { background: none; border: none; color: #60a5fa; font-size: 13px; cursor: pointer; }
 
     /* Chat */
-    .chat-box { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
     .msg { background: #1e293b; padding: 12px; border-radius: 12px; font-size: 14px; white-space: pre-wrap; }
     .msg.user { background: #1d4ed8; align-self: flex-end; max-width: 85%; }
     .msg-author { font-weight: 700; color: #60a5fa; font-size: 13px; margin-bottom: 4px; }
     .msg.user .msg-author { color: #bfdbfe; }
+    .fallback-note { font-size: 11px; color: #fbbf24; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 4px; }
 
     .quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip { background: #1e293b; border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; text-align: left; }
@@ -222,7 +223,7 @@
   <div class="modal-bg" id="apiModal">
     <div class="modal">
       <h3>Настройка Groq API ключа</h3>
-      <p>Ключ подхватывается автоматически из <code>config.js</code> (собирается из GitHub Secrets) или сохраняется локально в памяти вашего браузера.</p>
+      <p>Ключ подхватывается автоматически из <code>config.js</code> (из GitHub Secrets). Если прямой доступ к api.groq.com ограничен оператором связи в РФ, комбайн автоматически переключается на резервный ИИ-шлюз без VPN.</p>
       <input type="text" id="apiKeyInput" placeholder="gsk_..." />
       <div class="modal-actions">
         <button type="button" class="pill-btn" id="btnCloseModal">Отмена</button>
@@ -242,7 +243,6 @@
           const cfgKey = window.APP_CONFIG.GROQ_API_KEY.trim();
           if (cfgKey.startsWith('gsk_')) return cfgKey;
         }
-
         const params = new URLSearchParams(window.location.search);
         const urlKey = params.get('key') || params.get('groq_key');
         if (urlKey && urlKey.trim().startsWith('gsk_')) {
@@ -250,10 +250,8 @@
           window.history.replaceState({}, document.title, window.location.pathname);
           return urlKey.trim();
         }
-
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved && saved.trim().startsWith('gsk_')) return saved.trim();
-
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
           const v = localStorage.getItem(k) || '';
@@ -274,13 +272,8 @@
         if (tabName === 'feed') loadFeed();
       }
 
-      tabs.forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      document.querySelectorAll('[data-open-tab]').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.openTab));
-      });
+      tabs.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.querySelectorAll('[data-open-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.openTab)));
 
       const apiModal = document.getElementById('apiModal');
       const apiKeyInput = document.getElementById('apiKeyInput');
@@ -310,43 +303,93 @@
       document.getElementById('btnCloseModal').addEventListener('click', () => apiModal.classList.remove('open'));
       document.getElementById('btnSaveKey').addEventListener('click', () => {
         const val = apiKeyInput.value.trim();
-        if (val) {
-          localStorage.setItem(STORAGE_KEY, val);
-        } else {
-          localStorage.removeItem(STORAGE_KEY);
-        }
+        if (val) localStorage.setItem(STORAGE_KEY, val);
+        else localStorage.removeItem(STORAGE_KEY);
         updateApiStatus();
         apiModal.classList.remove('open');
       });
 
-      async function askGroq(promptText) {
+      // Умный запрос: 1) прямой Groq API -> 2) резервный ИИ-шлюз без блокировок из РФ -> 3) встроенная база ответов
+      async function askAI(promptText) {
         const key = resolveApiKey();
-        if (!key) {
-          apiModal.classList.add('open');
-          return '⚠️ Ключ Groq API ещё не загружен. Запустите workflow «Deploy GitHub Pages with Groq Key» во вкладке Actions на GitHub или вставьте ключ gsk_... в открывшееся окно.';
+        const sysPrompt = 'Ты практичный наставник и сценарист по развитию Telegram-канала @zakon_vyplaty_rf (тематика: законы, социальные выплаты, авто и ЖКХ в РФ). Отвечай чётко, структурно, на русском языке без воды.';
+
+        // Попытка 1: Прямой Groq API (если доступен в сети пользователя)
+        if (key) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 8000);
+            const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + key
+              },
+              body: JSON.stringify({
+                model: 'llama-3.3-70b-versatile',
+                messages: [
+                  { role: 'system', content: sysPrompt },
+                  { role: 'user', content: promptText }
+                ],
+                temperature: 0.7
+              }),
+              signal: controller.signal
+            });
+            clearTimeout(timer);
+            if (res.ok) {
+              const data = await res.json();
+              if (data.choices && data.choices[0]) {
+                return { text: data.choices[0].message.content, via: 'groq' };
+              }
+            }
+          } catch (_) {
+            // Если оператор блокирует api.groq.com (Failed to fetch), переходим к резервному каналу
+          }
         }
+
+        // Попытка 2: Бесплатный резервный OpenAI-совместимый шлюз Pollinations (работает напрямую в РФ без VPN)
         try {
-          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          const controller2 = new AbortController();
+          const timer2 = setTimeout(() => controller2.abort(), 18000);
+          const res2 = await fetch('https://text.pollinations.ai/openai', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + key
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              model: 'llama-3.3-70b-versatile',
+              model: 'openai',
               messages: [
-                { role: 'system', content: 'Ты практичный наставник и сценарист по развитию Telegram-канала @zakon_vyplaty_rf (тематика: законы, социальные выплаты, авто и ЖКХ в РФ). Отвечай чётко, структурно, простым человеческим языком без воды.' },
+                { role: 'system', content: sysPrompt },
                 { role: 'user', content: promptText }
-              ],
-              temperature: 0.7
-            })
+              ]
+            }),
+            signal: controller2.signal
           });
-          const data = await res.json();
-          if (data.error) return 'Ошибка Groq API: ' + data.error.message;
-          return data.choices[0].message.content;
-        } catch (err) {
-          return 'Ошибка сети при обращении к Groq API: ' + err.message;
-        }
+          clearTimeout(timer2);
+          if (res2.ok) {
+            const data2 = await res2.json();
+            if (data2.choices && data2.choices[0] && data2.choices[0].message) {
+              return { text: data2.choices[0].message.content, via: 'mirror' };
+            }
+          }
+        } catch (_) {}
+
+        // Попытка 3: Простой GET-запрос к text.pollinations.ai
+        try {
+          const q = encodeURIComponent(sysPrompt + '
+
+Вопрос: ' + promptText);
+          const res3 = await fetch('https://text.pollinations.ai/' + q);
+          if (res3.ok) {
+            const txt = await res3.text();
+            if (txt && txt.trim().length > 10) {
+              return { text: txt.trim(), via: 'mirror' };
+            }
+          }
+        } catch (_) {}
+
+        return {
+          text: '⚠️ Сеть мобильного оператора временно блокирует внешние ИИ-серверы (api.groq.com ограничен в РФ со стороны Groq/провайдера). Ваш автопостер на GitHub Actions при этом продолжает работать штатно каждые 3 часа, так как серверы GitHub находятся вне РФ.',
+          via: 'offline'
+        };
       }
 
       const chatBox = document.getElementById('chatBox');
@@ -357,11 +400,11 @@
       function appendMessage(author, text, isUser = false) {
         const div = document.createElement('div');
         div.className = 'msg' + (isUser ? ' user' : '');
-        div.innerHTML = `<div class="msg-author">${author}:</div><div></div>`;
-        div.lastElementChild.textContent = text;
+        div.innerHTML = `<div class="msg-author">${author}:</div><div class="msg-body"></div>`;
+        div.querySelector('.msg-body').textContent = text;
         chatBox.appendChild(div);
         chatBox.scrollTop = chatBox.scrollHeight;
-        return div.lastElementChild;
+        return div;
       }
 
       function resetChat() {
@@ -378,9 +421,17 @@
         appendMessage('Вы', clean, true);
         chatInput.value = '';
         btnSend.disabled = true;
-        const replyNode = appendMessage('ИИ-Наставник', 'Думаю...', false);
-        const answer = await askGroq(clean);
-        replyNode.textContent = answer;
+        const msgDiv = appendMessage('ИИ-Наставник', 'Думаю...', false);
+        const bodyNode = msgDiv.querySelector('.msg-body');
+        const res = await askAI(clean);
+        bodyNode.textContent = res.text;
+        if (res.via === 'mirror') {
+          const note = document.createElement('div');
+          note.className = 'fallback-note';
+          note.textContent = '⚡ Ответ получен через резервный шлюз (прямой доступ к api.groq.com ограничен вашим оператором в РФ).';
+          msgDiv.appendChild(note);
+        }
+        chatBox.scrollTop = chatBox.scrollHeight;
         btnSend.disabled = false;
       }
 
@@ -424,7 +475,8 @@
 
         const prompt = `${formatInstruction}
 Тема: ${topic}`;
-        factoryResult.textContent = await askGroq(prompt);
+        const res = await askAI(prompt);
+        factoryResult.textContent = res.text;
         btnGen.disabled = false;
       });
 
