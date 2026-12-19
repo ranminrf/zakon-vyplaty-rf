@@ -103,7 +103,7 @@
 
   <div class="top-actions">
     <label for="nav-feed" class="pill-btn" onclick="loadFeed()">📰 Лента сайта</label>
-    <button type="button" class="pill-btn green" id="btnApiKey" onclick="openModal()"><span id="apiStatusIcon">✅</span> <span id="apiStatusText">Groq API подключён</span></button>
+    <button type="button" class="pill-btn warn" id="btnApiKey" onclick="openModal()"><span id="apiStatusIcon">⏳</span> <span id="apiStatusText">Проверка ключа...</span></button>
     <a class="pill-btn" href="https://t.me/zakon_vyplaty_rf" target="_blank" rel="noopener">✈️ Открыть канал</a>
   </div>
 
@@ -226,7 +226,7 @@
   <div class="modal-bg" id="apiModal" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <h3>Настройка Groq API ключа</h3>
-      <p>Ключ подхватывается автоматически из <code>config.js</code> (из GitHub Secrets) или сохраняется в памяти браузера.</p>
+      <p>Ключ подхватывается из <code>config.js</code> (из GitHub Secrets) и навсегда сохраняется в памяти браузера.</p>
       <input type="text" id="apiKeyInput" placeholder="gsk_..." />
       <div class="modal-actions">
         <button type="button" class="pill-btn" onclick="closeModal()">Отмена</button>
@@ -237,17 +237,6 @@
 
   <script>
     window.APP_CONFIG = window.APP_CONFIG || { GROQ_API_KEY: "" };
-  </script>
-  <script>
-    // Загружаем config.js с анти-кэш меткой, чтобы ключ из GitHub Secrets всегда подхватывался свежим
-    (function() {
-      var s = document.createElement('script');
-      s.src = './config.js?v=' + Date.now();
-      s.onload = function() { if (typeof updateApiBadge === 'function') updateApiBadge(); };
-      document.head.appendChild(s);
-    })();
-  </script>
-  <script>
     var STORAGE_KEY = 'groq_api_key_zakon';
     var INITIAL_MSG = 'Привет! Готов помочь с идеями для Shorts, оформлением постов и продвижением канала @zakon_vyplaty_rf.';
 
@@ -255,7 +244,10 @@
       try {
         if (window.APP_CONFIG && typeof window.APP_CONFIG.GROQ_API_KEY === 'string') {
           var cfg = window.APP_CONFIG.GROQ_API_KEY.trim();
-          if (cfg.indexOf('gsk_') === 0) return cfg;
+          if (cfg.indexOf('gsk_') === 0) {
+            localStorage.setItem(STORAGE_KEY, cfg);
+            return cfg;
+          }
         }
         var saved = localStorage.getItem(STORAGE_KEY) || '';
         if (saved.indexOf('gsk_') === 0) return saved.trim();
@@ -277,6 +269,37 @@
         icon.textContent = '🔑';
         text.textContent = 'Вставить Groq API ключ';
       }
+    }
+
+    // Гарантированная синхронная загрузка config.js с повтором, если через VPN первый запрос оборвался
+    function fetchConfigSync(attempt) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', './config.js?t=' + Date.now(), true);
+      xhr.timeout = 8000;
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200 && xhr.responseText) {
+            var match = xhr.responseText.match(/gsk_[A-Za-z0-9_-]+/);
+            if (match && match[0]) {
+              window.APP_CONFIG.GROQ_API_KEY = match[0];
+              try { localStorage.setItem(STORAGE_KEY, match[0]); } catch (e) {}
+            }
+          } else if (attempt < 3) {
+            setTimeout(function () { fetchConfigSync(attempt + 1); }, 1000);
+            return;
+          }
+          updateApiBadge();
+        }
+      };
+      xhr.onerror = function () {
+        if (attempt < 3) setTimeout(function () { fetchConfigSync(attempt + 1); }, 1000);
+        else updateApiBadge();
+      };
+      xhr.ontimeout = function () {
+        if (attempt < 3) setTimeout(function () { fetchConfigSync(attempt + 1); }, 1000);
+        else updateApiBadge();
+      };
+      xhr.send();
     }
 
     function openModal() {
@@ -323,7 +346,7 @@
 
       function tryEndpoint(idx) {
         if (idx >= endpoints.length) {
-          callback('Нет связи с Groq API. Включите рабочий VPN и нажмите «Отправить» ещё раз.');
+          callback('Нет связи с Groq API. Проверьте, что в VPN выбрана Европа или США, и нажмите «Отправить» ещё раз.');
           return;
         }
 
@@ -478,6 +501,7 @@
     }
 
     updateApiBadge();
+    fetchConfigSync(1);
     recalcIncome();
   </script>
 </body>
