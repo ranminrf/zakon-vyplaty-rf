@@ -2,7 +2,9 @@ import fs from 'fs';
 import path from 'path';
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY;
-const SITE_URL = (process.env.SITE_URL || 'https://github.io').replace(/\/$/, '');
+const H = 'https://';
+const DEFAULT_SITE = [H, 'ranminrf', '.', 'github', '.', 'io/zakon-vyplaty-rf'].join('');
+const SITE_URL = (process.env.SITE_URL || DEFAULT_SITE).replace(/\/$/, '');
 const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN || '';
 const TG_CHANNEL = process.env.TG_CHANNEL || '@zakon_vyplaty_rf';
 
@@ -11,14 +13,12 @@ if (!GROQ_API_KEY) {
     process.exit(1);
 }
 
-const H = 'https://';
 const RSS_SOURCES = [
     [H, 'rssexport', '.', 'rbc', '.', 'ru/rbcnews/news/30/full.rss'].join(''),
     [H, 'lenta', '.', 'ru/rss/news/russia'].join(''),
     [H, 'www', '.', 'vedomosti', '.', 'ru/rss/rubric/economics'].join('')
 ];
 
-// Строгие слова, касающиеся лично граждан РФ
 const MUST_KEYWORDS = [
     'пособи', 'пенси', 'выплат', 'льгот', 'субсид', 'маткапитал', 'мрот',
     'штраф', 'гибдд', 'водител', 'осаго', 'пдд', 'автомобилист',
@@ -27,7 +27,6 @@ const MUST_KEYWORDS = [
     'вступил в силу закон', 'подписал закон', 'госдума приняла'
 ];
 
-// Стоп-слова (отсекаем бизнес-сделки, акции, спорт, заводы, зарубежные компании)
 const STOP_WORDS = [
     'акци', 'дивиденд', 'выручк', 'прибыл', 'убыт', 'завод', 'производител',
     'компани', 'холдинг', 'инвестор', 'бирж', 'нефт', 'газпром', 'сбербанк отчитался',
@@ -40,6 +39,9 @@ if (fs.existsSync(postedPath)) {
     try { posted = JSON.parse(fs.readFileSync(postedPath, 'utf-8')); } catch (e) { posted = []; }
 }
 
+const NOW = Date.now();
+const MAX_AGE_MS = 24 * 60 * 60 * 1000; // Строго не старше 24 часов
+
 async function fetchRssItems() {
     const items = [];
     for (const url of RSS_SOURCES) {
@@ -47,15 +49,27 @@ async function fetchRssItems() {
             const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
             const xml = await res.text();
             const itemMatches = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
-            for (const rawItem of itemMatches.slice(0, 25)) {
+            for (const rawItem of itemMatches.slice(0, 30)) {
                 const titleMatch = rawItem.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i);
                 const descMatch = rawItem.match(/<description>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/i);
                 const linkMatch = rawItem.match(/<link>([\s\S]*?)<\/link>/i);
+                const dateMatch = rawItem.match(/<pubDate>([\s\S]*?)<\/pubDate>/i);
+
                 const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
                 const desc = descMatch ? descMatch[1].replace(/<[^>]+>/g, '').trim() : '';
                 const link = linkMatch ? linkMatch[1].trim() : '';
+                const pubDateStr = dateMatch ? dateMatch[1].trim() : '';
+
+                // Проверяем свежесть новости (строго за последние 24 часа)
+                if (pubDateStr) {
+                    const pubTime = Date.parse(pubDateStr);
+                    if (!isNaN(pubTime) && (NOW - pubTime > MAX_AGE_MS)) {
+                        continue;
+                    }
+                }
+
                 if (title && link && !posted.includes(link)) {
-                    items.push({ title, desc, link });
+                    items.push({ title, desc, link, pubDateStr });
                 }
             }
         } catch (e) {
@@ -66,7 +80,7 @@ async function fetchRssItems() {
 }
 
 const allItems = await fetchRssItems();
-console.log('Всего свежих новостей в RSS:', allItems.length);
+console.log('Свежих новостей за последние 24 часа:', allItems.length);
 
 const filtered = allItems.filter(item => {
     const titleLow = item.title.toLowerCase();
@@ -76,10 +90,10 @@ const filtered = allItems.filter(item => {
     return MUST_KEYWORDS.some(kw => fullLow.includes(kw));
 });
 
-console.log('Прошло строгий фильтр для граждан:', filtered.length);
+console.log('Прошло строгий фильтр по законам и выплатам:', filtered.length);
 
 if (filtered.length === 0) {
-    console.log('Подходящих горячих новостей для граждан сейчас нет — пропускаем выпуск без спама.');
+    console.log('Подходящих свежих новостей за последние 24 часа нет.');
     process.exit(0);
 }
 
@@ -92,6 +106,7 @@ const MODELS_URL = [H, 'api', '.', 'groq', '.', 'com', '/openai/v1/models'].join
 const TW_URL = [H, 'cdn', '.', 'tailwindcss', '.', 'com'].join('');
 const TG_API = [H, 'api', '.', 'telegram', '.', 'org/bot'].join('');
 const TG_LINK = [H, 't', '.', 'me/'].join('');
+const SITEMAP_NS = [H, 'www', '.', 'sitemaps', '.', 'org/schemas/sitemap/0.9'].join('');
 
 async function getActiveModel() {
     try {
@@ -110,21 +125,24 @@ async function getActiveModel() {
 }
 
 const activeModel = await getActiveModel();
+const todayStr = new Date().toLocaleDateString('ru-RU');
 
 for (const item of selected) {
-    console.log('Проверяем и готовим новость:', item.title);
-    const prompt = `Ты — строгий редактор российского Telegram-канала «Законы и выплаты РФ» (темы: пособия, пенсии, ЖКХ, налоги, штрафы ГИБДД, авто и законы для обычных россиян).
-Оцени новость: ${item.title}. ${item.desc}
+    console.log('Готовим свежую новость:', item.title);
+    const prompt = `Ты — строгий редактор российского Telegram-канала «Законы и выплаты РФ». Сегодня ${todayStr}.
+Исходная новость: ${item.title}. ${item.desc}
 
-Если новость НЕ касается напрямую кошелька, прав, выплат, ЖКХ или авто обычных граждан РФ (например, это корпоративная сделка, статистика банков или отчёт завода), верни СТРОГО: {"skip": true}
+ПРАВИЛА:
+1. Используй ТОЛЬКО факты из исходной новости. Строго запрещено додумывать должности политиков, даты или цифры, которых нет в исходном тексте!
+2. Если новость НЕ касается напрямую пособий, пенсий, выплат, ЖКХ, налогов, штрафов ПДД или прав обычных граждан РФ — верни СТРОГО: {"skip": true}
 
-Если новость реально полезна обычным гражданам РФ, верни ответ СТРОГО в формате JSON без markdown:
+Если новость полезна гражданам РФ, верни ответ СТРОГО в формате JSON без markdown:
 {
   "skip": false,
   "tg_title": "Цепляющий заголовок с 1 эмодзи (до 80 символов)",
-  "tg_body": "Суть новости в 2-3 коротких абзацах: что изменилось, кого касается и что важно знать гражданам РФ (до 600 символов)",
+  "tg_body": "Суть новости в 2-3 коротких абзацах простым языком: что изменилось и кого касается (до 600 символов)",
   "seo_title": "SEO-заголовок статьи для Яндекса и Google",
-  "seo_article": "Подробная статья-разбор (3-4 абзаца в тегах <p>) с практическими советами"
+  "seo_article": "Подробная статья-разбор (3-4 абзаца в тегах <p>) на основе фактов из новости"
 }`;
 
     try {
@@ -137,7 +155,7 @@ for (const item of selected) {
             body: JSON.stringify({
                 model: activeModel,
                 messages: [{ role: 'user', content: prompt }],
-                temperature: 0.4
+                temperature: 0.3
             })
         });
 
@@ -153,7 +171,7 @@ for (const item of selected) {
         fs.writeFileSync(postedPath, JSON.stringify(posted, null, 2), 'utf-8');
 
         if (parsed.skip) {
-            console.log('Отсеяно ИИ-цензором как нецелевая новость:', item.title);
+            console.log('Отсеяно ИИ-цензором:', item.title);
             continue;
         }
 
@@ -206,9 +224,7 @@ const files = fs.readdirSync(newsDir).filter(f => f.endsWith('.html')).reverse()
 const feed = files.slice(0, 30).map(f => {
     const content = fs.readFileSync(path.join(newsDir, f), 'utf-8');
     const h1 = content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-    return { title: h1 ? h1[1].trim() : f, url: `${SITE_URL}/news/${f}`, date: new Date().toLocaleDateString('ru-RU') };
+    return { title: h1 ? h1[1].trim() : f, url: `${SITE_URL}/news/${f}`, date: todayStr };
 });
 fs.writeFileSync('feed.json', JSON.stringify(feed, null, 2), 'utf-8');
 
-const urls = [`<url><loc>${SITE_URL}/</loc><priority>1.0</priority></url>`, ...files.map(f => `<url><loc>${SITE_URL}/news/${f}</loc><priority>0.8</priority></url>`)];
-fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://sitemaps.org">\n${urls.join('\n')}\n</urlset>`, 'utf-8');
