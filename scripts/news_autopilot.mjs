@@ -69,6 +69,9 @@ const selected = filtered.slice(0, 2);
 const newsDir = path.resolve('news');
 if (!fs.existsSync(newsDir)) fs.mkdirSync(newsDir, { recursive: true });
 
+const GROQ_URL = H + 'api.' + 'https://groq.com';
+const TW_URL = H + 'cdn.' + 'tailwindcss.com';
+
 for (const item of selected) {
     console.log('Обработка новости:', item.title);
     const prompt = `Ты — редактор российского Telegram-канала «Законы и выплаты РФ».
@@ -84,7 +87,7 @@ for (const item of selected) {
 }`;
 
     try {
-        const aiRes = await fetch(H + 'https://groq.com', {
+        const aiRes = await fetch(GROQ_URL, {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${GROQ_API_KEY}`,
@@ -115,7 +118,7 @@ for (const item of selected) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${parsed.seo_title} — Законы и выплаты РФ</title>
-<script src="${H}https://tailwindcss.com"></script>
+<script src="${TW_URL}"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 p-4 md:p-8 max-w-3xl mx-auto font-sans">
 <a href="${SITE_URL}/" class="text-sky-400 text-sm">← На главную ленту</a>
