@@ -3,19 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Комбайн • @zakon_vyplaty_rf</title>
+  <title>Комбайн Pro • Telegram + MAX</title>
   <style>
     :root {
       --bg-main: #070b14;
-      --bg-card: rgba(17, 25, 44, 0.85);
-      --bg-card-solid: #11192c;
+      --bg-card: rgba(17, 25, 44, 0.88);
       --bg-input: #0a101f;
       --border: rgba(99, 132, 255, 0.16);
-      --border-glow: rgba(59, 130, 246, 0.5);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent: #3b82f6;
-      --accent-2: #6366f1;
       --emerald: #10b981;
       --amber: #f59e0b;
     }
@@ -28,22 +25,20 @@
         radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.22) 0%, transparent 42%),
         radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.12) 0%, transparent 38%);
       color: var(--text-main);
-      padding: 18px 16px 36px;
+      padding: 18px 16px 40px;
       max-width: 600px;
       margin: 0 auto;
       line-height: 1.5;
       min-height: 100vh;
     }
 
-    /* HERO HEADER */
     .hero-card {
-      background: linear-gradient(145deg, rgba(23, 34, 59, 0.92), rgba(13, 20, 36, 0.95));
+      background: linear-gradient(145deg, rgba(23, 34, 59, 0.94), rgba(13, 20, 36, 0.96));
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 18px;
       margin-bottom: 16px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(12px);
     }
 
     .header-top { display: flex; align-items: center; gap: 14px; }
@@ -51,10 +46,9 @@
       width: 54px; height: 54px; border-radius: 16px;
       background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #06b6d4 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 19px; letter-spacing: 0.5px; color: #fff;
+      font-weight: 900; font-size: 19px; color: #fff;
       box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
-      flex-shrink: 0;
-      position: relative;
+      flex-shrink: 0; position: relative;
     }
     .logo-badge::after {
       content: ""; position: absolute; bottom: 6px; width: 22px; height: 3px;
@@ -63,7 +57,7 @@
 
     .title-wrap { flex: 1; min-width: 0; }
     .title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; color: #fff; }
+    h1 { font-size: 18.5px; font-weight: 800; letter-spacing: -0.3px; color: #fff; }
     .pill-live {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(16, 185, 129, 0.14); color: #34d399;
@@ -72,7 +66,6 @@
     }
     .pulse-dot {
       width: 7px; height: 7px; border-radius: 50%; background: #10b981;
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
       animation: pulse 2s infinite;
     }
     @keyframes pulse {
@@ -85,59 +78,62 @@
 
     .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
     .action-chip {
-      background: rgba(10, 16, 31, 0.75); border: 1px solid var(--border);
+      background: rgba(10, 16, 31, 0.8); border: 1px solid var(--border);
       color: #e2e8f0; padding: 9px 12px; border-radius: 12px;
       font-size: 13px; font-weight: 600; text-decoration: none;
       display: flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .action-chip:active { transform: scale(0.98); }
     .action-chip.tg {
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(14, 165, 233, 0.2));
       border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc;
     }
 
-    /* NAVIGATION CARDS */
     .tab-radio { position: absolute; opacity: 0; pointer-events: none; }
     .grid-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .tab-card {
       background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 14px; text-align: left; color: var(--text-main);
+      border-radius: 16px; padding: 13px; text-align: left; color: var(--text-main);
       cursor: pointer; display: block; width: 100%; user-select: none;
-      transition: all 0.2s ease; position: relative; overflow: hidden;
+      transition: all 0.2s ease;
     }
     .tab-card:active { transform: scale(0.98); }
+    .tab-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
     .tab-icon {
-      width: 34px; height: 34px; border-radius: 10px;
+      width: 30px; height: 30px; border-radius: 9px;
       background: rgba(59, 130, 246, 0.14);
       display: flex; align-items: center; justify-content: center;
-      font-size: 17px; margin-bottom: 8px;
+      font-size: 15px; flex-shrink: 0;
     }
-    .tab-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
-    .tab-desc { font-size: 12px; color: var(--text-muted); }
+    .tab-title { font-weight: 700; font-size: 13.5px; }
+    .tab-desc { font-size: 11.5px; color: var(--text-muted); }
 
     #nav-autopilot:checked ~ .grid-tabs label[for="nav-autopilot"],
     #nav-constructor:checked ~ .grid-tabs label[for="nav-constructor"],
+    #nav-links:checked ~ .grid-tabs label[for="nav-links"],
+    #nav-checklist:checked ~ .grid-tabs label[for="nav-checklist"],
     #nav-ads:checked ~ .grid-tabs label[for="nav-ads"],
     #nav-income:checked ~ .grid-tabs label[for="nav-income"] {
       background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%);
       border-color: #60a5fa;
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
     }
     #nav-autopilot:checked ~ .grid-tabs label[for="nav-autopilot"] .tab-icon,
     #nav-constructor:checked ~ .grid-tabs label[for="nav-constructor"] .tab-icon,
+    #nav-links:checked ~ .grid-tabs label[for="nav-links"] .tab-icon,
+    #nav-checklist:checked ~ .grid-tabs label[for="nav-checklist"] .tab-icon,
     #nav-ads:checked ~ .grid-tabs label[for="nav-ads"] .tab-icon,
     #nav-income:checked ~ .grid-tabs label[for="nav-income"] .tab-icon {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.22);
     }
     #nav-autopilot:checked ~ .grid-tabs label[for="nav-autopilot"] .tab-desc,
     #nav-constructor:checked ~ .grid-tabs label[for="nav-constructor"] .tab-desc,
+    #nav-links:checked ~ .grid-tabs label[for="nav-links"] .tab-desc,
+    #nav-checklist:checked ~ .grid-tabs label[for="nav-checklist"] .tab-desc,
     #nav-ads:checked ~ .grid-tabs label[for="nav-ads"] .tab-desc,
     #nav-income:checked ~ .grid-tabs label[for="nav-income"] .tab-desc {
       color: #dbeafe;
     }
 
-    /* PANELS */
     .panel {
       display: none;
       background: var(--bg-card);
@@ -145,32 +141,32 @@
       border-radius: 22px;
       padding: 18px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(12px);
-      animation: fadeIn 0.22s ease;
+      animation: fadeIn 0.2s ease;
     }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     #nav-autopilot:checked ~ #tab-autopilot,
     #nav-constructor:checked ~ #tab-constructor,
+    #nav-links:checked ~ #tab-links,
+    #nav-checklist:checked ~ #tab-checklist,
     #nav-ads:checked ~ #tab-ads,
     #nav-income:checked ~ #tab-income { display: block; }
 
     .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .panel-title { font-size: 15px; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+    .panel-title { font-size: 15px; font-weight: 700; color: #f8fafc; }
     .btn-ghost {
       background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.25);
       color: #93c5fd; font-size: 12px; font-weight: 600; cursor: pointer;
       padding: 5px 10px; border-radius: 8px;
     }
 
-    /* STATUS METRICS */
     .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .metric-box {
       background: var(--bg-input); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px;
     }
     .metric-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
-    .metric-val { font-size: 14px; font-weight: 700; color: #f8fafc; }
+    .metric-val { font-size: 13.5px; font-weight: 700; color: #f8fafc; }
     .metric-val.ok { color: #34d399; }
     .metric-val.err { color: #f87171; }
 
@@ -183,31 +179,26 @@
       background: rgba(0,0,0,0.35); padding: 2px 6px; border-radius: 6px; color: #6ee7b7; font-size: 12px;
     }
 
-    /* FORMS & OUTPUT */
     .form-group { margin-bottom: 12px; }
     label.field-lbl { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
     input[type="text"], input[type="number"], select, textarea {
       width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main);
       padding: 11px 14px; border-radius: 12px; font-size: 14px; outline: none;
-      transition: border-color 0.2s ease;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min-height: 86px; resize: vertical; }
+    textarea { min-height: 82px; resize: vertical; }
 
     .quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
       background: var(--bg-input); border: 1px solid var(--border); color: #e2e8f0;
       padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .chip.active, .chip:active {
-      background: rgba(37, 99, 235, 0.25); border-color: #60a5fa; color: #fff;
-    }
+    .chip.active { background: rgba(37, 99, 235, 0.25); border-color: #60a5fa; color: #fff; }
 
     .preview-card {
       background: var(--bg-input); border: 1px solid rgba(99, 132, 255, 0.25);
       border-radius: 14px; padding: 14px; font-size: 14px; white-space: pre-wrap;
-      word-break: break-word; color: #f1f5f9; position: relative;
+      word-break: break-word; color: #f1f5f9;
     }
 
     .btn-primary {
@@ -216,35 +207,42 @@
       font-weight: 700; cursor: pointer; width: 100%; font-size: 14px;
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
-      transition: transform 0.15s ease;
     }
-    .btn-primary:active { transform: scale(0.98); }
-
     .btn-copy {
       background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4);
       color: #6ee7b7; padding: 11px 16px; border-radius: 12px; font-size: 13px;
       cursor: pointer; margin-top: 10px; width: 100%; font-weight: 700;
-      transition: all 0.15s ease;
     }
-    .btn-copy:active { transform: scale(0.98); }
-
     .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* INCOME HIGHLIGHT */
+    .progress-wrap { background: var(--bg-input); border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--border); }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, #10b981, #3b82f6); width: 0%; transition: width 0.25s ease; }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; cursor: pointer;
+    }
+    .check-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: #10b981; flex-shrink: 0; }
+    .check-text { font-size: 13.5px; color: #e2e8f0; }
+    .check-item.done .check-text { text-decoration: line-through; color: #64748b; }
+
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 13px;
+    }
+    .log-badge { background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 3px 8px; border-radius: 8px; font-weight: 700; }
+
     .income-hero {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(37, 99, 235, 0.16));
       border: 1px solid rgba(52, 211, 153, 0.35);
       border-radius: 16px; padding: 16px; text-align: center; margin-top: 12px;
     }
     .income-sub { font-size: 12px; color: #94a3b8; }
-    .income-big { font-size: 28px; font-weight: 900; color: #34d399; margin: 4px 0; letter-spacing: -0.5px; }
+    .income-big { font-size: 28px; font-weight: 900; color: #34d399; margin: 4px 0; }
     .income-one { font-size: 13px; color: #cbd5e1; }
-
     .exchange-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .exchange-item {
-      background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; font-size: 13px;
-    }
+    .exchange-item { background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
     .exchange-item strong { color: #60a5fa; }
 
     .footer-note { text-align: center; font-size: 11px; color: #64748b; margin-top: 20px; }
@@ -254,6 +252,8 @@
 
   <input type="radio" name="nav" id="nav-autopilot" class="tab-radio" checked />
   <input type="radio" name="nav" id="nav-constructor" class="tab-radio" />
+  <input type="radio" name="nav" id="nav-links" class="tab-radio" />
+  <input type="radio" name="nav" id="nav-checklist" class="tab-radio" />
   <input type="radio" name="nav" id="nav-ads" class="tab-radio" />
   <input type="radio" name="nav" id="nav-income" class="tab-radio" />
 
@@ -263,7 +263,7 @@
       <div class="logo-badge">РФ</div>
       <div class="title-wrap">
         <div class="title-row">
-          <h1>Пульт Автопостера</h1>
+          <h1>Комбайн • ТГ + MAX</h1>
           <span class="pill-live"><span class="pulse-dot"></span>24/7 Автомат</span>
         </div>
         <div class="subtitle">Законы • Выплаты • Авто • ЖКХ</div>
@@ -275,26 +275,30 @@
     </div>
   </div>
 
-  <!-- NAVIGATION GRID -->
+  <!-- 6 TABS -->
   <div class="grid-tabs">
     <label for="nav-autopilot" class="tab-card">
-      <div class="tab-icon">📡</div>
-      <div class="tab-title">1. Автопилот ТГ</div>
+      <div class="tab-top"><div class="tab-icon">📡</div><div class="tab-title">1. Автопилот ТГ+MAX</div></div>
       <div class="tab-desc">Пульс и ручной запуск</div>
     </label>
     <label for="nav-constructor" class="tab-card">
-      <div class="tab-icon">✍️</div>
-      <div class="tab-title">2. Сборщик Поста</div>
-      <div class="tab-desc">Офлайн для ТГ и Shorts</div>
+      <div class="tab-top"><div class="tab-icon">✍️</div><div class="tab-title">2. Сборщик Поста</div></div>
+      <div class="tab-desc">Офлайн для ТГ, MAX, Shorts</div>
+    </label>
+    <label for="nav-links" class="tab-card">
+      <div class="tab-top"><div class="tab-icon">🔗</div><div class="tab-title">3. Ссылки и Трекер</div></div>
+      <div class="tab-desc">Метки трафика и рост</div>
+    </label>
+    <label for="nav-checklist" class="tab-card">
+      <div class="tab-top"><div class="tab-icon">✅</div><div class="tab-title">4. Чек-лист Роста</div></div>
+      <div class="tab-desc">Задачи на каждый день</div>
     </label>
     <label for="nav-ads" class="tab-card">
-      <div class="tab-icon">📣</div>
-      <div class="tab-title">3. Промо-шаблоны</div>
-      <div class="tab-desc">Тексты для роста канала</div>
+      <div class="tab-top"><div class="tab-icon">📣</div><div class="tab-title">5. Промо-шаблоны</div></div>
+      <div class="tab-desc">Тексты для рекламы</div>
     </label>
     <label for="nav-income" class="tab-card">
-      <div class="tab-icon">💎</div>
-      <div class="tab-title">4. Доход и Биржи</div>
+      <div class="tab-top"><div class="tab-icon">💎</div><div class="tab-title">6. Доход и Биржи</div></div>
       <div class="tab-desc">Калькулятор рекламы</div>
     </label>
   </div>
@@ -302,14 +306,14 @@
   <!-- TAB 1: AUTOPILOT -->
   <div id="tab-autopilot" class="panel">
     <div class="panel-header">
-      <div class="panel-title">📡 Состояние автопостера</div>
+      <div class="panel-title">📡 Состояние автопостера (Telegram + MAX)</div>
       <button type="button" class="btn-ghost" onclick="checkGithubStatus()">↻ Обновить</button>
     </div>
 
     <div class="metrics-grid">
       <div class="metric-box">
-        <div class="metric-lbl">Сервер выгрузки</div>
-        <div class="metric-val ok">GitHub Cloud</div>
+        <div class="metric-lbl">Площадки выгрузки</div>
+        <div class="metric-val ok">Telegram + MAX</div>
       </div>
       <div class="metric-box">
         <div class="metric-lbl">Интервал постов</div>
@@ -326,7 +330,7 @@
     </div>
 
     <div class="info-banner">
-      Скрипт <code>scripts/news_autopilot.mjs</code> работает автономно на серверах GitHub. Он сам собирает свежие новости по выплатам, законам, авто и ЖКХ и публикует их в <strong>@zakon_vyplaty_rf</strong> без участия телефона и VPN.
+      Скрипт <code>scripts/news_autopilot.mjs</code> собирает новости по выплатам, законам, авто и ЖКХ из 4 RSS-лент и публикует в <strong>@zakon_vyplaty_rf</strong>, а также автоматически дублирует в ваш канал/чат <strong>MAX</strong> (при добавлении <code>MAX_BOT_TOKEN</code> и <code>MAX_CHAT_ID</code> в GitHub Secrets).
     </div>
 
     <div class="btn-grid">
@@ -363,19 +367,64 @@
     </div>
 
     <div class="form-group">
-      <label class="field-lbl">Куда готовим текст</label>
+      <label class="field-lbl">Формат</label>
       <select id="postMode" onchange="buildOfflinePost()">
-        <option value="tg">Пост для Telegram @zakon_vyplaty_rf</option>
-        <option value="shorts">Текст-суфлёр для озвучки Shorts / ВК Клипа</option>
+        <option value="tg">Пост для Telegram и MAX</option>
+        <option value="shorts">Текст-суфлёр для озвучки Shorts</option>
       </select>
     </div>
 
-    <label class="field-lbl">Готовый результат (обновляется сразу):</label>
     <div id="builtOutput" class="preview-card"></div>
     <button type="button" class="btn-copy" id="btnCopyPost" onclick="copyBuiltPost()">📋 Скопировать готовый текст</button>
   </div>
 
-  <!-- TAB 3: PROMO TEMPLATES -->
+  <!-- TAB 3: INVITE LINKS & SUBSCRIBER TRACKER -->
+  <div id="tab-links" class="panel">
+    <div class="panel-header">
+      <div class="panel-title">🔗 Генератор ссылок и учёт роста</div>
+    </div>
+
+    <div class="form-group">
+      <label class="field-lbl">Откуда идёт трафик (источник):</label>
+      <select id="utmSource" onchange="buildInviteLink()">
+        <option value="shorts">YouTube Shorts</option>
+        <option value="max">Канал / группа MAX</option>
+        <option value="dzen">Яндекс Дзен</option>
+        <option value="vp">Взаимопиар (ВП) в Telegram</option>
+        <option value="ok">Одноклассники</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="field-lbl">Метка ролика или канала (латиницей, например: <code>vyplaty_1</code>):</label>
+      <input type="text" id="utmTag" value="promo_1" oninput="buildInviteLink()" />
+    </div>
+
+    <div id="inviteLinkOut" class="preview-card" style="font-size:13px;">https://t.me/zakon_vyplaty_rf?start=shorts_promo_1</div>
+    <button type="button" class="btn-copy" id="btnCopyLink" onclick="copyInviteLink()">📋 Скопировать ссылку с меткой</button>
+
+    <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+      <div class="panel-title" style="margin-bottom:10px;">📈 Журнал подписчиков (в памяти телефона)</div>
+      <div class="btn-grid">
+        <input type="number" id="subsCount" placeholder="Подписчиков (напр. 350)" />
+        <button type="button" class="btn-primary" onclick="addSubsLog()">+ Записать</button>
+      </div>
+      <div id="subsLogList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: DAILY CHECKLIST -->
+  <div id="tab-checklist" class="panel">
+    <div class="panel-header">
+      <div class="panel-title">✅ Чек-лист продвижения и монетизации</div>
+      <button type="button" class="btn-ghost" onclick="resetChecklist()">Сбросить</button>
+    </div>
+
+    <div class="progress-wrap"><div class="progress-bar" id="checkProgress"></div></div>
+    <div id="checklistItems"></div>
+  </div>
+
+  <!-- TAB 5: PROMO TEMPLATES -->
   <div id="tab-ads" class="panel">
     <div class="panel-header">
       <div class="panel-title">📣 Шаблоны для привлечения людей</div>
@@ -392,7 +441,7 @@
     <button type="button" class="btn-copy" id="btnCopyAd" onclick="copyAdText()">📋 Скопировать промо-текст</button>
   </div>
 
-  <!-- TAB 4: INCOME -->
+  <!-- TAB 6: INCOME -->
   <div id="tab-income" class="panel">
     <div class="panel-header">
       <div class="panel-title">💎 Расчёт дохода с рекламы</div>
@@ -422,7 +471,7 @@
     </div>
   </div>
 
-  <div class="footer-note">Автономный пульт • @zakon_vyplaty_rf • Работает без ключей и VPN</div>
+  <div class="footer-note">Автономный пульт Pro • Telegram + MAX • Без ключей и VPN</div>
 
   <script>
     var AD_TEMPLATES = [
@@ -441,6 +490,16 @@
 Сохраните канал, чтобы не терять деньги на ровном месте:
 👉 https://t.me/zakon_vyplaty_rf",
       "📌 Полный разбор, список документов и ссылки на оформление уже выложил в нашем Telegram-канале 👉 https://t.me/zakon_vyplaty_rf"
+    ];
+
+    var CHECKLIST_DATA = [
+      "Проверить, что автопостер выложил свежие посты в Telegram и MAX",
+      "Взять самую громкую новость дня и собрать текст для 30-сек ролика в «Сборщике»",
+      "Выложить вертикальный ролик в YouTube Shorts со ссылкой в закрепе",
+      "Ответить на комментарии под роликами (поднимает охваты в рекомендации)",
+      "Предложить взаимопиар 1–2 каналам похожей тематики (от 300 подписчиков)",
+      "Зафиксировать прирост аудитории во вкладке «Ссылки и Трекер»",
+      "На 1 000+ подписчиков подать заявку в Telega.in и Яндекс РСЯ для Telegram"
     ];
 
     function checkGithubStatus() {
@@ -485,25 +544,20 @@
       if (mode === 'tg') {
         out.textContent = rubric + "
 
-" +
-          "❗️ " + title + "
+❗️ " + title + "
 
-" +
-          body + "
-
-" +
-          "👉 Подписаться на канал: @zakon_vyplaty_rf";
-      } else {
-        out.textContent = "[0–3 сек • Внимание]:
-" + title + "!
-
-" +
-          "[3–25 сек • Основной текст]:
 " + body + "
 
-" +
-          "[25–35 сек • Призыв]:
-Полную инструкцию и ссылки оставил в Telegram-канале «Законы, выплаты, авто, ЖКХ» — ссылка в закреплённом комментарии!";
+👉 Подписаться: @zakon_vyplaty_rf";
+      } else {
+        out.textContent = "[0–3 сек • Хук]:
+" + title + "!
+
+[3–25 сек • Суть]:
+" + body + "
+
+[25–35 сек • Призыв]:
+Полную инструкцию оставил в канале «Законы, выплаты, авто, ЖКХ» — ссылка в закреплённом комментарии!";
       }
     }
 
@@ -511,8 +565,84 @@
       var txt = document.getElementById('builtOutput').textContent;
       var btn = document.getElementById('btnCopyPost');
       if (navigator.clipboard) navigator.clipboard.writeText(txt);
-      btn.textContent = '✅ Скопировано в буфер!';
+      btn.textContent = '✅ Скопировано!';
       setTimeout(function () { btn.textContent = '📋 Скопировать готовый текст'; }, 2000);
+    }
+
+    function buildInviteLink() {
+      var src = document.getElementById('utmSource').value;
+      var tag = (document.getElementById('utmTag').value || 'promo').replace(/[^a-zA-Z0-9_-]/g, '');
+      document.getElementById('inviteLinkOut').textContent = 'https://t.me/zakon_vyplaty_rf?start=' + src + '_' + (tag || '1');
+    }
+
+    function copyInviteLink() {
+      var txt = document.getElementById('inviteLinkOut').textContent;
+      var btn = document.getElementById('btnCopyLink');
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      btn.textContent = '✅ Ссылка скопирована!';
+      setTimeout(function () { btn.textContent = '📋 Скопировать ссылку с меткой'; }, 2000);
+    }
+
+    function renderSubsLog() {
+      var box = document.getElementById('subsLogList');
+      var list = [];
+      try { list = JSON.parse(localStorage.getItem('zakon_subs_log') || '[]'); } catch (e) {}
+      if (!list.length) {
+        box.innerHTML = '<div style="font-size:12px; color:#64748b; margin-top:8px;">Пока нет записей. Введите текущее число подписчиков, чтобы отслеживать рост.</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < list.length; i++) {
+        var diff = i < list.length - 1 ? (list[i].count - list[i + 1].count) : 0;
+        var diffStr = diff > 0 ? ' (+' + diff + ')' : '';
+        html += '<div class="log-item"><span>📅 ' + list[i].date + '</span><span class="log-badge">' + list[i].count + ' подп.' + diffStr + '</span></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    function addSubsLog() {
+      var val = parseInt(document.getElementById('subsCount').value, 10);
+      if (!val || val < 0) return;
+      var list = [];
+      try { list = JSON.parse(localStorage.getItem('zakon_subs_log') || '[]'); } catch (e) {}
+      var now = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
+      list.unshift({ date: now, count: val });
+      if (list.length > 10) list = list.slice(0, 10);
+      try { localStorage.setItem('zakon_subs_log', JSON.stringify(list)); } catch (e) {}
+      document.getElementById('subsCount').value = '';
+      renderSubsLog();
+    }
+
+    function renderChecklist() {
+      var box = document.getElementById('checklistItems');
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem('zakon_checklist') || '{}'); } catch (e) {}
+      var doneCount = 0;
+      var html = '';
+      for (var i = 0; i < CHECKLIST_DATA.length; i++) {
+        var isDone = !!saved[i];
+        if (isDone) doneCount++;
+        html += '<label class="check-item ' + (isDone ? 'done' : '') + '">' +
+          '<input type="checkbox" ' + (isDone ? 'checked' : '') + ' onchange="toggleCheck(' + i + ')" />' +
+          '<span class="check-text">' + CHECKLIST_DATA[i] + '</span>' +
+        '</label>';
+      }
+      box.innerHTML = html;
+      var pct = Math.round((doneCount / CHECKLIST_DATA.length) * 100);
+      document.getElementById('checkProgress').style.width = pct + '%';
+    }
+
+    function toggleCheck(idx) {
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem('zakon_checklist') || '{}'); } catch (e) {}
+      saved[idx] = !saved[idx];
+      try { localStorage.setItem('zakon_checklist', JSON.stringify(saved)); } catch (e) {}
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      try { localStorage.removeItem('zakon_checklist'); } catch (e) {}
+      renderChecklist();
     }
 
     function selectAd(idx, btnEl) {
@@ -526,7 +656,7 @@
       var txt = document.getElementById('adPreview').textContent;
       var btn = document.getElementById('btnCopyAd');
       if (navigator.clipboard) navigator.clipboard.writeText(txt);
-      btn.textContent = '✅ Скопировано в буфер!';
+      btn.textContent = '✅ Скопировано!';
       setTimeout(function () { btn.textContent = '📋 Скопировать промо-текст'; }, 2000);
     }
 
@@ -543,6 +673,9 @@
 
     checkGithubStatus();
     buildOfflinePost();
+    buildInviteLink();
+    renderSubsLog();
+    renderChecklist();
     selectAd(0, document.querySelector('#adChips .chip'));
     recalcIncome();
   </script>
