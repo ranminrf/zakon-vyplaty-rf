@@ -238,13 +238,11 @@
       const INITIAL_MSG = 'Привет! Готов помочь с идеями для Shorts, оформлением постов и продвижением канала @zakon_vyplaty_rf.';
 
       function resolveApiKey() {
-        // 1. Автоподхват из config.js (генерируется GitHub Actions из GROQ_API_KEY)
         if (window.APP_CONFIG && typeof window.APP_CONFIG.GROQ_API_KEY === 'string') {
           const cfgKey = window.APP_CONFIG.GROQ_API_KEY.trim();
           if (cfgKey.startsWith('gsk_')) return cfgKey;
         }
 
-        // 2. Из URL параметра (?key=gsk_...)
         const params = new URLSearchParams(window.location.search);
         const urlKey = params.get('key') || params.get('groq_key');
         if (urlKey && urlKey.trim().startsWith('gsk_')) {
@@ -253,7 +251,6 @@
           return urlKey.trim();
         }
 
-        // 3. Из localStorage
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved && saved.trim().startsWith('gsk_')) return saved.trim();
 
@@ -268,7 +265,6 @@
         return '';
       }
 
-      // 1. Вкладки
       const tabs = document.querySelectorAll('.tab-card');
       const panels = document.querySelectorAll('.panel');
 
@@ -286,7 +282,6 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.openTab));
       });
 
-      // 2. Модальное окно API ключа
       const apiModal = document.getElementById('apiModal');
       const apiKeyInput = document.getElementById('apiKeyInput');
       const btnApiKey = document.getElementById('btnApiKey');
@@ -324,7 +319,6 @@
         apiModal.classList.remove('open');
       });
 
-      // 3. Запрос к Groq API
       async function askGroq(promptText) {
         const key = resolveApiKey();
         if (!key) {
@@ -355,7 +349,6 @@
         }
       }
 
-      // 4. Чат с ИИ-Наставником
       const chatBox = document.getElementById('chatBox');
       const chatForm = document.getElementById('chatForm');
       const chatInput = document.getElementById('chatInput');
@@ -400,7 +393,6 @@
         chip.addEventListener('click', () => handleSend(chip.dataset.prompt));
       });
 
-      // 5. Завод подписчиков (шаблоны + генератор)
       const contentFormat = document.getElementById('contentFormat');
       const contentTopic = document.getElementById('contentTopic');
       const btnGen = document.getElementById('btnGenerateContent');
@@ -443,7 +435,6 @@
         setTimeout(() => { btn.textContent = '📋 Скопировать текст'; }, 2000);
       });
 
-      // 6. Калькулятор дохода
       const calcViews = document.getElementById('calcViews');
       const calcPosts = document.getElementById('calcPosts');
       const calcOutput = document.getElementById('calcOutput');
@@ -459,7 +450,6 @@
       calcPosts.addEventListener('input', recalc);
       recalc();
 
-      // 7. Лента новостей из data/news.json
       async function loadFeed() {
         const box = document.getElementById('feedContainer');
         box.textContent = 'Загрузка новостей...';
