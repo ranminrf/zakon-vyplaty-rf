@@ -85,8 +85,7 @@ console.log('Свежих новостей за последние 24 часа:'
 const filtered = allItems.filter(item => {
     const titleLow = item.title.toLowerCase();
     const fullLow = (item.title + ' ' + item.desc).toLowerCase();
-    const hasStop = STOP_WORDS.some(sw => titleLow.includes(sw));
-    if (hasStop) return false;
+    if (STOP_WORDS.some(sw => titleLow.includes(sw))) return false;
     return MUST_KEYWORDS.some(kw => fullLow.includes(kw));
 });
 
@@ -110,9 +109,7 @@ const SITEMAP_NS = [H, 'www', '.', 'sitemaps', '.', 'org/schemas/sitemap/0.9'].j
 
 async function getActiveModel() {
     try {
-        const res = await fetch(MODELS_URL, {
-            headers: { 'Authorization': `Bearer ${GROQ_API_KEY}` }
-        });
+        const res = await fetch(MODELS_URL, { headers: { 'Authorization': `Bearer ${GROQ_API_KEY}` } });
         const data = await res.json();
         const ids = (data.data || []).map(m => m.id).filter(id => !id.includes('whisper') && !id.includes('guard') && !id.includes('tts'));
         const preferred = ['openai/gpt-oss-120b', 'llama-3.1-8b-instant', 'openai/gpt-oss-20b', 'qwen/qwen3-32b', 'gemma2-9b-it'];
@@ -151,15 +148,8 @@ for (const item of selected) {
     try {
         const aiRes = await fetch(GROQ_URL, {
             method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${GROQ_API_KEY}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                model: activeModel,
-                messages: [{ role: 'user', content: prompt }],
-                temperature: 0.3
-            })
+            headers: { 'Authorization': `Bearer ${GROQ_API_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: activeModel, messages: [{ role: 'user', content: prompt }], temperature: 0.3 })
         });
 
         const aiData = await aiRes.json();
@@ -208,12 +198,7 @@ for (const item of selected) {
             const tgRes = await fetch(`${TG_API}${TG_BOT_TOKEN}/sendMessage`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: TG_CHANNEL,
-                    text: tgText,
-                    parse_mode: 'HTML',
-                    disable_web_page_preview: true
-                })
+                body: JSON.stringify({ chat_id: TG_CHANNEL, text: tgText, parse_mode: 'HTML', disable_web_page_preview: true })
             });
             const tgJson = await tgRes.json();
             console.log('Ответ Telegram:', tgJson.ok ? 'Успешно опубликовано!' : JSON.stringify(tgJson));
@@ -228,4 +213,7 @@ const files = fs.readdirSync(newsDir).filter(f => f.endsWith('.html')).reverse()
 const feed = files.slice(0, 30).map(f => {
     const content = fs.readFileSync(path.join(newsDir, f), 'utf-8');
     const h1 = content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+    return { title: h1 ? h1[1].trim() : f, url: `${SITE_URL}/news/${f}`, date: todayStr };
+});
+fs.writeFileSync('feed.json', JSON.stringify(feed, null, 2), 'utf-8');
 
