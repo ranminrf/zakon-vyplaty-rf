@@ -50,33 +50,33 @@
   </div>
 
   <div class="bar">
-    <button class="btn-sm" onclick="openTab('feedSec')">📰 Лента сайта</button>
-    <button id="apiBadge" class="btn-sm btn-ok" onclick="toggleModal(true)">✅ Groq API подключён</button>
+    <button class="btn-sm" id="btnFeed">📰 Лента сайта</button>
+    <button id="apiBadge" class="btn-sm btn-ok">✅ Groq API подключён</button>
     <a id="tgBtn" class="btn-sm" href="#" target="_blank">✈️ Открыть канал</a>
   </div>
 
   <div class="grid">
-    <button id="t-mentorSec" class="tab active" onclick="openTab('mentorSec')"><b>💬 1. ИИ-Наставник</b><span>Задайте любой вопрос</span></button>
-    <button id="t-factorySec" class="tab" onclick="openTab('factorySec')"><b>🎬 2. Завод Подписчиков</b><span>Shorts, посты и Дзен</span></button>
-    <button id="t-planSec" class="tab" onclick="openTab('planSec')"><b>🧭 3. Пошаговый План</b><span>Как всё работает</span></button>
-    <button id="t-incomeSec" class="tab" onclick="openTab('incomeSec')"><b>💰 4. Доход и Реклама</b><span>Калькулятор и биржи</span></button>
+    <button id="t-mentorSec" class="tab active" data-tab="mentorSec"><b>💬 1. ИИ-Наставник</b><span>Задайте любой вопрос</span></button>
+    <button id="t-factorySec" class="tab" data-tab="factorySec"><b>🎬 2. Завод Подписчиков</b><span>Shorts, посты и Дзен</span></button>
+    <button id="t-planSec" class="tab" data-tab="planSec"><b>🧭 3. Пошаговый План</b><span>Как всё работает</span></button>
+    <button id="t-incomeSec" class="tab" data-tab="incomeSec"><b>💰 4. Доход и Реклама</b><span>Калькулятор и биржи</span></button>
   </div>
 
   <div id="mentorSec" class="card sec">
     <div style="display:flex;justify-content:space-between;font-size:13px;">
       <span style="color:#34d399;font-weight:600;">● Чат с ИИ-Наставником</span>
-      <button class="copy-btn" onclick="document.getElementById('chatBox').innerHTML=''">Очистить</button>
+      <button class="copy-btn" id="btnClear">Очистить</button>
     </div>
     <div id="chatBox" class="chat-box">
       <div class="msg-ai"><b style="color:#38bdf8;">ИИ-Наставник:</b><br>Привет! Готов помочь с идеями для Shorts, оформлением постов и продвижением канала @zakon_vyplaty_rf.</div>
     </div>
     <div class="bar">
-      <button class="btn-sm" onclick="askAI('Дай 5 идей для Shorts по законам и выплатам')">💡 5 идей для Shorts</button>
-      <button class="btn-sm" onclick="askAI('Как подключить РСЯ в Telegram для заработка?')">💰 Как подключить рекламу</button>
+      <button class="btn-sm preset-q" data-q="Дай 5 идей для Shorts по законам и выплатам">💡 5 идей для Shorts</button>
+      <button class="btn-sm preset-q" data-q="Как подключить РСЯ в Telegram для заработка?">💰 Как подключить рекламу</button>
     </div>
     <div class="row">
       <input id="qInput" type="text" placeholder="Напишите ваш вопрос...">
-      <button class="btn-main" onclick="askAI()">Отправить</button>
+      <button class="btn-main" id="btnSend">Отправить</button>
     </div>
   </div>
 
@@ -84,12 +84,12 @@
     <b style="font-size:15px;">🎬 Завод Подписчиков из 1 новости</b>
     <div class="lbl"><span>Вставьте заголовок или новость из канала:</span></div>
     <textarea id="topicIn" rows="3" placeholder="Например: В России изменили правила расчёта субсидий на ЖКХ..."></textarea>
-    <button id="genBtn" class="btn-main" style="width:100%;margin-top:10px;" onclick="makeContent()">⚡ Сгенерировать Shorts, опрос и статью в Дзен</button>
-    <div class="lbl"><span>1. Сценарий 15-сек ролика (VK Клипы / Shorts)</span><button class="copy-btn" onclick="cp('out1')">Копировать</button></div>
+    <button id="genBtn" class="btn-main" style="width:100%;margin-top:10px;">⚡ Сгенерировать Shorts, опрос и статью в Дзен</button>
+    <div class="lbl"><span>1. Сценарий 15-сек ролика (VK Клипы / Shorts)</span><button class="copy-btn cp-btn" data-target="out1">Копировать</button></div>
     <textarea id="out1" rows="4"></textarea>
-    <div class="lbl"><span>2. Пост-опрос для Telegram</span><button class="copy-btn" onclick="cp('out2')">Копировать</button></div>
+    <div class="lbl"><span>2. Пост-опрос для Telegram</span><button class="copy-btn cp-btn" data-target="out2">Копировать</button></div>
     <textarea id="out2" rows="3"></textarea>
-    <div class="lbl"><span>3. Статья для Яндекс Дзена</span><button class="copy-btn" onclick="cp('out3')">Копировать</button></div>
+    <div class="lbl"><span>3. Статья для Яндекс Дзена</span><button class="copy-btn cp-btn" data-target="out3">Копировать</button></div>
     <textarea id="out3" rows="5"></textarea>
   </div>
 
@@ -103,9 +103,9 @@
   <div id="incomeSec" class="card sec hidden">
     <b style="font-size:15px;">💰 Калькулятор дохода канала</b>
     <div class="lbl"><span>Подписчиков:</span><b id="sVal" style="color:#38bdf8;">5 000</b></div>
-    <input id="sRng" type="range" min="1000" max="50000" step="1000" value="5000" oninput="calc()">
+    <input id="sRng" type="range" min="1000" max="50000" step="1000" value="5000">
     <div class="lbl"><span>Рекламных постов в месяц:</span><b id="pVal" style="color:#34d399;">12</b></div>
-    <input id="pRng" type="range" min="4" max="30" step="1" value="12" oninput="calc()">
+    <input id="pRng" type="range" min="4" max="30" step="1" value="12">
     <div style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);border-radius:14px;padding:14px;text-align:center;margin-top:14px;">
       <div style="font-size:12px;color:#94a3b8;">Ориентировочный доход:</div>
       <div id="incOut" style="font-size:22px;font-weight:800;color:#34d399;margin-top:4px;">~ 18 000 ₽ / мес</div>
@@ -115,7 +115,7 @@
   <div id="feedSec" class="card sec hidden">
     <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
       <b style="font-size:15px;">📰 Статьи на сайте</b>
-      <button class="copy-btn" onclick="loadFeed()">Обновить</button>
+      <button class="copy-btn" id="btnReloadFeed">Обновить</button>
     </div>
     <div id="feedList" style="font-size:13px;color:#94a3b8;">Загрузка...</div>
   </div>
@@ -127,31 +127,12 @@
     <p style="font-size:12px;color:#94a3b8;">Начинается с gsk_... Сохраняется только в вашем браузере.</p>
     <input id="kField" type="password" placeholder="gsk_...">
     <div class="row" style="justify-content:flex-end;">
-      <button class="btn-sm" onclick="toggleModal(false)">Отмена</button>
-      <button class="btn-main" onclick="saveK()">Сохранить</button>
+      <button class="btn-sm" id="btnCancelModal">Отмена</button>
+      <button class="btn-main" id="btnSaveModal">Сохранить</button>
     </div>
   </div>
 </div>
 
-<script>
-const H = 'https://';
-const G_CHAT = [H, 'api', '.', 'groq', '.', 'com', '/openai/v1/chat/completions'].join('');
-const G_MOD = [H, 'api', '.', 'groq', '.', 'com', '/openai/v1/models'].join('');
-document.getElementById('tgBtn').href = [H, 't', '.', 'me/zakon_vyplaty_rf'].join('');
-
-function findKey() {
-  for (let i = 0; i < localStorage.length; i++) {
-    const v = localStorage.getItem(localStorage.key(i)) || '';
-    if (v.startsWith('gsk_')) return v.trim();
-  }
-  return '';
-}
-let apiKey = findKey();
-
-function updBadge() {
-  const b = document.getElementById('apiBadge');
-  b.textContent = apiKey.startsWith('gsk_') ? '✅ Groq API подключён' : '🔑 Ввести ключ Groq';
-}
-function toggleModal(show) {
-  document.getElementById('kField').value = apiKey;
-  document.getElementById('modal').classList.toggle('hidden', !show);
+<script src="app.js?v=5"></script>
+</body>
+</html>
