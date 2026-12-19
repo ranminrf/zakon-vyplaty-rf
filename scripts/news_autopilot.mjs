@@ -70,9 +70,29 @@ const newsDir = path.resolve('news');
 if (!fs.existsSync(newsDir)) fs.mkdirSync(newsDir, { recursive: true });
 
 const GROQ_URL = [H, 'api', '.', 'groq', '.', 'com', '/openai/v1/chat/completions'].join('');
+const MODELS_URL = [H, 'api', '.', 'groq', '.', 'com', '/openai/v1/models'].join('');
 const TW_URL = [H, 'cdn', '.', 'tailwindcss', '.', 'com'].join('');
 const TG_API = [H, 'api', '.', 'telegram', '.', 'org/bot'].join('');
 const TG_LINK = [H, 't', '.', 'me/'].join('');
+
+async function getActiveModel() {
+    try {
+        const res = await fetch(MODELS_URL, {
+            headers: { 'Authorization': `Bearer ${GROQ_API_KEY}` }
+        });
+        const data = await res.json();
+        const ids = (data.data || []).map(m => m.id).filter(id => !id.includes('whisper') && !id.includes('guard') && !id.includes('tts'));
+        const preferred = ['openai/gpt-oss-120b', 'llama-3.1-8b-instant', 'openai/gpt-oss-20b', 'qwen/qwen3-32b', 'gemma2-9b-it'];
+        for (const p of preferred) {
+            if (ids.includes(p)) return p;
+        }
+        if (ids.length > 0) return ids[0];
+    } catch (e) {}
+    return 'openai/gpt-oss-120b';
+}
+
+const activeModel = await getActiveModel();
+console.log('Используем модель Groq:', activeModel);
 
 for (const item of selected) {
     console.log('Обработка новости:', item.title);
@@ -96,7 +116,7 @@ for (const item of selected) {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                model: 'llama-3.3-70b-versatile',
+                model: activeModel,
                 messages: [{ role: 'user', content: prompt }],
                 temperature: 0.6
             })
@@ -109,7 +129,8 @@ for (const item of selected) {
         }
 
         let rawText = aiData.choices[0].message.content.replace(/```json/g, '').replace(/```/g, '').trim();
-        const parsed = JSON.parse(rawText);
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
 
         const slug = 'news-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
         const channelClean = TG_CHANNEL.replace('@', '');
