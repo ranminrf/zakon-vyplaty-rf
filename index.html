@@ -295,64 +295,59 @@
         return;
       }
 
-      var xhr = new XMLHttpRequest();
-      xhr.open('POST', 'https://api.groq.com/openai/v1/chat/completions', true);
-      xhr.setRequestHeader('Content-Type', 'application/json');
-      xhr.setRequestHeader('Authorization', 'Bearer ' + key);
-      xhr.timeout = 20000;
-
-      xhr.onreadystatechange = function () {
-        if (xhr.readyState === 4) {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-              var data = JSON.parse(xhr.responseText);
-              if (data && data.choices && data.choices[0] && data.choices[0].message) {
-                callback(data.choices[0].message.content);
-                return;
-              }
-            } catch (e) {
-              callback('Ошибка разбора ответа Groq: ' + e.message);
-              return;
-            }
-          }
-          var errMsg = 'Ошибка Groq API (код ' + xhr.status + ')';
-          try {
-            var errObj = JSON.parse(xhr.responseText);
-            if (errObj && errObj.error && errObj.error.message) {
-              errMsg += ': ' + errObj.error.message;
-            }
-          } catch (e2) {}
-          if (xhr.status === 0) {
-            errMsg = 'Нет связи с api.groq.com (проверьте VPN или интернет).';
-          }
-          callback(errMsg);
-        }
-      };
-
-      xhr.ontimeout = function () {
-        callback('Превышено время ожидания ответа от Groq API (20 сек). Проверьте соединение или VPN.');
-      };
-
-      xhr.onerror = function () {
-        callback('Сетевая ошибка при подключении к Groq API. Проверьте VPN.');
-      };
-
+      var sysPrompt = 'Ты практичный наставник и сценарист по развитию Telegram-канала @zakon_vyplaty_rf (тематика: законы, социальные выплаты, авто и ЖКХ в РФ). Отвечай чётко, структурно и по делу на русском языке.';
       var payload = JSON.stringify({
         model: 'llama-3.3-70b-versatile',
         messages: [
-          {
-            role: 'system',
-            content: 'Ты практичный наставник и сценарист по развитию Telegram-канала @zakon_vyplaty_rf (тематика: законы, социальные выплаты, авто и ЖКХ в РФ). Отвечай чётко, структурно и по делу на русском языке.'
-          },
-          {
-            role: 'user',
-            content: promptText
-          }
+          { role: 'system', content: sysPrompt },
+          { role: 'user', content: promptText }
         ],
         temperature: 0.7
       });
 
-      xhr.send(payload);
+      // Цепочка адресов: прямой Groq -> CORS-прокси allorigins/corsproxy (если браузер или сеть в РФ режет прямой preflight OPTIONS)
+      var endpoints = [
+        'https://api.groq.com/openai/v1/chat/completions',
+        'https://corsproxy.io/?' + encodeURIComponent('https://api.groq.com/openai/v1/chat/completions')
+      ];
+
+      function tryEndpoint(idx) {
+        if (idx >= endpoints.length) {
+          callback('Не удалось достучаться до Groq API (проверьте, включён ли VPN или переключите страну в VPN).');
+          return;
+        }
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', endpoints[idx], true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.setRequestHeader('Authorization', 'Bearer ' + key);
+        xhr.timeout = 12000;
+
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4) {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                var data = JSON.parse(xhr.responseText);
+                if (data && data.choices && data.choices[0] && data.choices[0].message) {
+                  callback(data.choices[0].message.content);
+                  return;
+                }
+              } catch (e) {}
+            }
+            if (xhr.status === 401) {
+              callback('Ошибка Groq API (401): неверный API-ключ. Проверьте ключ gsk_... в настройках.');
+              return;
+            }
+            tryEndpoint(idx + 1);
+          }
+        };
+
+        xhr.ontimeout = function () { tryEndpoint(idx + 1); };
+        xhr.onerror = function () { tryEndpoint(idx + 1); };
+        xhr.send(payload);
+      }
+
+      tryEndpoint(0);
     }
 
     function addMsg(author, text, isUser) {
