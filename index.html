@@ -1,335 +1,148 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Комбайн Трафика РФ — Законы, Выплаты, Авто, ЖКХ + ИИ-Наставник</title>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#090d16">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { background-color: #090d16; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
-        .glass { background: rgba(17, 24, 39, 0.85); border: 1px solid rgba(51, 65, 85, 0.75); backdrop-filter: blur(12px); }
-        .input { background-color: #090d16; border: 1px solid #334155; color: #f8fafc; border-radius: 10px; padding: 11px 14px; width: 100%; transition: 0.2s; }
-        .input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
-        .btn-primary { background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%); color: white; font-weight: 700; transition: 0.2s; }
-        .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
-        .btn-soft { background-color: #1e293b; color: #e2e8f0; border: 1px solid #334155; transition: 0.2s; }
-        .btn-soft:hover { background-color: #334155; }
-        .nav-pill.active { background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%); color: white; border-color: transparent; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35); }
-        .chat-scroll::-webkit-scrollbar { width: 6px; }
-        .chat-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Комбайн Трафика & Новостей — Законы и выплаты РФ</title>
+<script src="https://tailwindcss.com"></script>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-12">
+<div class="max-w-3xl mx-auto p-4 space-y-5">
 
-    <!-- Верхняя панель -->
-    <header class="border-b border-slate-800/80 bg-slate-950/80 sticky top-0 z-30 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-xl font-black shadow-lg">
-                    РФ
-                </div>
-                <div>
-                    <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
-                        Комбайн Трафика & Новостей
-                        <span class="text-[11px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold">Без вложений</span>
-                    </h1>
-                    <p class="text-xs text-slate-400">Ниша: Законы, выплаты, авто, ЖКХ • Перелив аудитории в Telegram</p>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                <a href="news/index.html" target="_blank" class="btn-soft px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
-                    <span>📰 Лента сайта</span>
-                </a>
-                <button onclick="openSettings()" id="settingsBtn" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border-amber-500/40 text-amber-300">
-                    <span>⚙️ Настройки (API и Канал)</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Главное меню с понятными описаниями -->
-    <div class="max-w-7xl mx-auto px-4 pt-5 w-full">
-        <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-            <button onclick="switchTab('mentor')" id="tab-mentor" class="nav-pill active p-3 rounded-xl border border-slate-800 text-left transition">
-                <div class="text-sm font-bold flex items-center gap-1.5">💬 1. ИИ-Наставник</div>
-                <div class="text-[11px] opacity-80 mt-0.5">Задайте любой вопрос по работе</div>
-            </button>
-            <button onclick="switchTab('factory')" id="tab-factory" class="nav-pill p-3 rounded-xl border border-slate-800 text-left transition bg-slate-900/50">
-                <div class="text-sm font-bold flex items-center gap-1.5">🎬 2. Завод Подписчиков</div>
-                <div class="text-[11px] opacity-80 mt-0.5">Сценарии Shorts, посты и Дзен</div>
-            </button>
-            <button onclick="switchTab('guide')" id="tab-guide" class="nav-pill p-3 rounded-xl border border-slate-800 text-left transition bg-slate-900/50">
-                <div class="text-sm font-bold flex items-center gap-1.5">🧭 3. Пошаговый План</div>
-                <div class="text-[11px] opacity-80 mt-0.5">Как всё устроено и как запустить</div>
-            </button>
-            <button onclick="switchTab('money')" id="tab-money" class="nav-pill p-3 rounded-xl border border-slate-800 text-left transition bg-slate-900/50">
-                <div class="text-sm font-bold flex items-center gap-1.5">💰 4. Доход и Реклама</div>
-                <div class="text-[11px] opacity-80 mt-0.5">Калькулятор и биржи рекламы</div>
-            </button>
-        </nav>
+  <!-- Шапка -->
+  <header class="flex items-start justify-between gap-3 pt-2">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center font-extrabold text-lg shadow-lg shrink-0">РФ</div>
+      <div>
+        <h1 class="text-xl font-bold leading-tight">Комбайн Трафика & Новостей</h1>
+        <p class="text-xs text-slate-400 mt-0.5">Ниша: Законы, выплаты, авто, ЖКХ • Канал @zakon_vyplaty_rf</p>
+      </div>
     </div>
+    <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-medium shrink-0">Без вложений</span>
+  </header>
 
-    <!-- ОСНОВНОЙ КОНТЕНТ -->
-    <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
+  <!-- Верхние кнопки -->
+  <div class="flex flex-wrap gap-2">
+    <button onclick="showSection('feedSec')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium transition">📰 Лента сайта</button>
+    <button id="apiBadge" onclick="openModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-medium transition">✅ API подключён</button>
+    <a href="https://t.me" target="_blank" class="px-3.5 py-2 rounded-xl bg-sky-600/20 text-sky-300 border border-sky-500/40 text-xs font-medium transition">✈️ Открыть канал</a>
+  </div>
 
-        <!-- ВКЛАДКА 1: ВСТРОЕННЫЙ ИИ-НАСТАВНИК (ЧАТ) -->
-        <section id="section-mentor" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Левая панель: Быстрые вопросы и подсказки -->
-            <div class="glass p-5 rounded-2xl space-y-4 h-fit">
-                <div class="space-y-1">
-                    <h2 class="text-base font-bold text-blue-400">🤖 Ваш личный помощник</h2>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        Не нужно искать ответы в интернете — спрашивайте прямо здесь. ИИ знает всю структуру вашего комбайна, настройки GitHub, Telegram и способы набора подписчиков.
-                    </p>
-                </div>
+  <!-- Меню 4 разделов -->
+  <div class="grid grid-cols-2 gap-2.5">
+    <button onclick="showSection('mentorSec')" class="text-left p-3.5 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 shadow-md">
+      <div class="font-bold text-sm">💬 1. ИИ-Наставник</div>
+      <div class="text-xs text-sky-100/80 mt-0.5">Задайте любой вопрос</div>
+    </button>
+    <button onclick="showSection('factorySec')" class="text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800">
+      <div class="font-bold text-sm">🎬 2. Завод Подписчиков</div>
+      <div class="text-xs text-slate-400 mt-0.5">Shorts, посты и Дзен</div>
+    </button>
+    <button onclick="showSection('planSec')" class="text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800">
+      <div class="font-bold text-sm">🧭 3. Пошаговый План</div>
+      <div class="text-xs text-slate-400 mt-0.5">Как всё работает</div>
+    </button>
+    <button onclick="showSection('incomeSec')" class="text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800">
+      <div class="font-bold text-sm">💰 4. Доход и Реклама</div>
+      <div class="text-xs text-slate-400 mt-0.5">Калькулятор и биржи</div>
+    </button>
+  </div>
 
-                <div class="space-y-2">
-                    <div class="text-xs font-semibold text-slate-300">Нажмите на готовый вопрос:</div>
-                    <button onclick="askQuick('Как пошагово запустить автопостер новостей на GitHub, чтобы он сам публиковал посты в мой Telegram-канал?')" class="w-full text-left text-xs p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-200 transition">
-                        🔹 Как запустить автопостер новостей в мой канал?
-                    </button>
-                    <button onclick="askQuick('Придумай 5 цепляющих тем для коротких видео (Shorts / VK Клипы) на тему новых законов, штрафов и выплат, чтобы зрители переходили в мой Telegram-канал.')" class="w-full text-left text-xs p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-200 transition">
-                        🔹 Дай 5 идей для Shorts, чтобы люди подписывались
-                    </button>
-                    <button onclick="askQuick('Какое название и описание сделать для открытого Telegram-канала про законы, выплаты, авто и ЖКХ, чтобы люди охотно подписывались?')" class="w-full text-left text-xs p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-200 transition">
-                        🔹 Придумай название и описание для канала
-                    </button>
-                    <button onclick="askQuick('Когда и как начинать продавать рекламу в моём канале, сколько брать за пост и где искать первых рекламодателей?')" class="w-full text-left text-xs p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-200 transition">
-                        🔹 Когда и как начать зарабатывать на рекламе?
-                    </button>
-                </div>
-
-                <div class="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-blue-200 space-y-1">
-                    <div class="font-bold">💡 Подсказка:</div>
-                    <p class="text-[11px] opacity-90">Чтобы чат отвечал, нажмите «⚙️ Настройки» вверху и один раз вставьте свой бесплатный ключ Google Gemini API.</p>
-                </div>
-            </div>
-
-            <!-- Правая панель: Окно диалога -->
-            <div class="lg:col-span-2 glass rounded-2xl flex flex-col h-[560px] overflow-hidden">
-                <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="text-sm font-bold text-white">Чат с ИИ-Наставником по трафику</span>
-                    </div>
-                    <button onclick="clearChat()" class="text-xs text-slate-400 hover:text-white">Очистить чат</button>
-                </div>
-
-                <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-4 chat-scroll">
-                    <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl rounded-tl-none p-4 max-w-[88%] text-sm text-slate-200 space-y-2">
-                        <div class="font-bold text-blue-400 text-xs">ИИ-Наставник</div>
-                        <p>Привет! Я встроен прямо в ваш комбайн. Помогу настроить автопубликацию новостей, написать сценарии для перелива трафика из Shorts и расскажу, как монетизировать канал.</p>
-                        <p class="text-xs text-slate-400">Напишите любой вопрос внизу или выберите готовый вопрос слева 👇</p>
-                    </div>
-                </div>
-
-                <div class="p-3.5 border-t border-slate-800 bg-slate-950/70 flex gap-2">
-                    <input type="text" id="chatInput" onkeydown="if(event.key==='Enter') sendChatMessage()" placeholder="Напишите ваш вопрос сюда..." class="input text-sm">
-                    <button onclick="sendChatMessage()" id="chatSendBtn" class="btn-primary px-5 py-2.5 rounded-xl text-sm shrink-0">
-                        Отправить
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ВКЛАДКА 2: ЗАВОД ПОДПИСЧИКОВ (КОНТЕНТ-ГЕНЕРАТОР) -->
-        <section id="section-factory" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="glass p-5 rounded-2xl space-y-4 h-fit">
-                <div class="space-y-1">
-                    <h2 class="text-base font-bold text-sky-400">🧲 Перелив зрителей в канал</h2>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        Введите любую свежую новость или тему (например, про новые штрафы, выплаты или ЖКХ) — ИИ сделает 3 готовых материала, которые уводят людей подписаться на ваш Telegram-канал.
-                    </p>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Ссылка на ваш Telegram-канал</label>
-                    <input type="text" id="channelLinkInput" placeholder="https://t.me/ваш_канал" class="input text-sm">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Новость или тема для разбора</label>
-                    <textarea id="newsTopicInput" rows="4" placeholder="Например: С 1 января меняются правила расчёта платы за отопление и вывоз мусора — кто заплатит меньше" class="input text-sm"></textarea>
-                </div>
-
-                <button onclick="generateTrafficPack()" id="factoryBtn" class="btn-primary w-full py-3.5 rounded-xl text-sm shadow-lg">
-                    ⚡ Создать Shorts + Пост + Статью Дзен
-                </button>
-            </div>
-
-            <div class="lg:col-span-2 space-y-4">
-                <div class="glass p-4 rounded-2xl space-y-2">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <span class="text-xs font-bold text-rose-400">🎬 1. Сценарий для YouTube Shorts / VK Клипов / Reels (20–30 сек)</span>
-                            <p class="text-[11px] text-slate-400">Озвучьте этот текст, наложите на фоновое видео и поставьте ссылку на канал в профиль/закреп</p>
-                        </div>
-                        <button onclick="copyField('outShorts')" class="btn-soft px-3 py-1.5 rounded-lg text-xs">📋 Копировать</button>
-                    </div>
-                    <textarea id="outShorts" rows="5" placeholder="Здесь появится сценарий короткого ролика с интригой..." class="input text-xs leading-relaxed"></textarea>
-                </div>
-
-                <div class="glass p-4 rounded-2xl space-y-2">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <span class="text-xs font-bold text-sky-400">✈️ 2. Пост с опросом для вашего Telegram-канала</span>
-                            <p class="text-[11px] text-slate-400">Повышает охваты и вовлечённость подписчиков</p>
-                        </div>
-                        <button onclick="copyField('outTg')" class="btn-soft px-3 py-1.5 rounded-lg text-xs">📋 Копировать</button>
-                    </div>
-                    <textarea id="outTg" rows="5" placeholder="Здесь появится готовый новостной пост для Telegram..." class="input text-xs leading-relaxed"></textarea>
-                </div>
-
-                <div class="glass p-4 rounded-2xl space-y-2">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <span class="text-xs font-bold text-amber-400">📰 3. Статья для Яндекс Дзена (бесплатный трафик из поиска)</span>
-                            <p class="text-[11px] text-slate-400">Опубликуйте в Дзене — алгоритмы Яндекса сами покажут статью заинтересованным людям</p>
-                        </div>
-                        <button onclick="copyField('outDzen')" class="btn-soft px-3 py-1.5 rounded-lg text-xs">📋 Копировать</button>
-                    </div>
-                    <textarea id="outDzen" rows="6" placeholder="Здесь появится развёрнутая статья со ссылкой на ваш Telegram..." class="input text-xs leading-relaxed"></textarea>
-                </div>
-            </div>
-        </section>
-
-        <!-- ВКЛАДКА 3: ПОШАГОВЫЙ ПЛАН И ОБЪЯСНЕНИЯ -->
-        <section id="section-guide" class="hidden space-y-6">
-            <div class="glass p-6 rounded-2xl space-y-2">
-                <h2 class="text-xl font-extrabold text-white">🧭 Как работает ваш новостной комбайн от А до Я</h2>
-                <p class="text-sm text-slate-400">Простая схема без сложных терминов: что делает робот сам, а что делаете вы за 15 минут в день.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="glass p-5 rounded-2xl space-y-3 border-l-4 border-l-blue-500">
-                    <div class="flex items-center gap-2">
-                        <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Шаг 1</span>
-                        <h3 class="font-bold text-base">Создаём открытый канал в Telegram</h3>
-                    </div>
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        В Telegram создайте именно <b>Публичный канал</b> (с красивой ссылкой, например <code>@zakon_vyplaty_rf</code>), чтобы любой человек мог подписаться в 1 клик без одобрения заявок. Добавьте туда вашего бота администратором с правом <b>«Публиковать сообщения»</b>.
-                    </p>
-                </div>
-
-                <div class="glass p-5 rounded-2xl space-y-3 border-l-4 border-l-emerald-500">
-                    <div class="flex items-center gap-2">
-                        <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Шаг 2</span>
-                        <h3 class="font-bold text-base">Включаем автопостер на GitHub (работает 24/7)</h3>
-                    </div>
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        В настройках репозитория на GitHub (<b>Settings → Secrets and variables → Actions</b>) добавьте 4 ключа: <code>GEMINI_API_KEY</code>, <code>SITE_URL</code>, <code>TG_BOT_TOKEN</code> и <code>TG_CHANNEL</code>. Каждые 3 часа робот сам будет находить свежие новости по законам, выплатам, авто и ЖКХ, переписывать их простым языком и публиковать в канал и на сайт.
-                    </p>
-                </div>
-
-                <div class="glass p-5 rounded-2xl space-y-3 border-l-4 border-l-amber-500">
-                    <div class="flex items-center gap-2">
-                        <span class="bg-amber-500 text-slate-950 text-xs font-bold px-2.5 py-1 rounded-lg">Шаг 3</span>
-                        <h3 class="font-bold text-base">Заливаем бесплатных подписчиков через видео</h3>
-                    </div>
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        Свежие посты в канале уже есть — теперь нужны зрители. Во вкладке <b>«2. Завод Подписчиков»</b> берите сценарии для <b>YouTube Shorts, VK Клипов и TikTok</b>. Формула простая: громкая новость за 15 секунд + фраза <i>«Полный список изменений и таблица выплат уже в нашем Telegram по ссылке в профиле»</i>.
-                    </p>
-                </div>
-
-                <div class="glass p-5 rounded-2xl space-y-3 border-l-4 border-l-purple-500">
-                    <div class="flex items-center gap-2">
-                        <span class="bg-purple-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Шаг 4</span>
-                        <h3 class="font-bold text-base">Подключаем монетизацию и рекламу</h3>
-                    </div>
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        Когда в канале соберётся от 1 000–2 000 живых подписчиков, добавьте канал на рекламные биржи (<b>Telega.in, Telegrator</b>) и в официальную биржу <b>Telegram Ads / РСЯ</b>. Параллельно вы можете бесплатно рекламировать в канале свои собственные проекты или партнёрские карты/сервисы.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ВКЛАДКА 4: ДОХОД И КАЛЬКУЛЯТОР РЕКЛАМЫ -->
-        <section id="section-money" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="glass p-6 rounded-2xl space-y-5">
-                <h2 class="text-lg font-bold text-emerald-400">💰 Калькулятор дохода от рекламы в канале</h2>
-                <p class="text-xs text-slate-400">Посмотрите ориентировочную доходность тематического канала «Законы, выплаты, авто, ЖКХ» (средний CPM в этой нише — 450–700 ₽ за 1 000 просмотров поста):</p>
-
-                <div class="space-y-4">
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-slate-300">Количество подписчиков в канале:</span>
-                            <span id="subsVal" class="font-bold text-blue-400 text-sm">5 000 чел.</span>
-                        </div>
-                        <input type="range" id="subsRange" min="1000" max="50000" step="1000" value="5000" oninput="calcIncome()" class="w-full accent-blue-500">
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="text-slate-300">Рекламных постов в месяц:</span>
-                            <span id="postsVal" class="font-bold text-emerald-400 text-sm">15 постов</span>
-                        </div>
-                        <input type="range" id="postsRange" min="4" max="30" step="1" value="15" oninput="calcIncome()" class="w-full accent-emerald-500">
-                    </div>
-                </div>
-
-                <div class="p-5 rounded-xl bg-slate-900 border border-slate-800 grid grid-cols-2 gap-4 text-center">
-                    <div>
-                        <div class="text-xs text-slate-400">Цена 1 рекламного поста</div>
-                        <div id="onePostPrice" class="text-xl font-extrabold text-white mt-1">~ 1 100 ₽</div>
-                    </div>
-                    <div>
-                        <div class="text-xs text-slate-400">Ориентир дохода в месяц</div>
-                        <div id="monthIncome" class="text-xl font-extrabold text-emerald-400 mt-1">~ 16 500 ₽</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="glass p-6 rounded-2xl space-y-4">
-                <h2 class="text-lg font-bold text-amber-400">🤝 3 способа зарабатывать на этом канале</h2>
-                <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
-                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                        <div class="font-bold text-white mb-1">1. Биржи рекламы Telegram (от 1 000 подписчиков)</div>
-                        <p>Регистрируете канал на <b>Telega.in</b> или <b>Epicstars</b> — рекламодатели сами присылают заявки и оплачивают размещение постов через безопасную сделку.</p>
-                    </div>
-                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                        <div class="font-bold text-white mb-1">2. Рекламная сеть Яндекса (РСЯ для Telegram)</div>
-                        <p>Официальный бот Яндекса сам публикует в вашем канале короткие рекламные объявления с пометкой «Реклама» и платит вам за каждый клик читателей.</p>
-                    </div>
-                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
-                        <div class="font-bold text-white mb-1">3. Продвижение своих проектов и партнёрок</div>
-                        <p>В любой момент вы можете поставить закреплённый пост со ссылкой на свой магазин приложений, партнёрские банковские карты или закрытый VIP-клуб без затрат на рекламу.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК -->
-    <div id="settingsModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50 backdrop-blur-sm">
-        <div class="glass p-6 rounded-2xl max-w-md w-full space-y-4 border-slate-700">
-            <div class="flex justify-between items-center">
-                <h3 class="text-lg font-bold text-white">⚙️ Настройки приложения</h3>
-                <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-lg">✕</button>
-            </div>
-            <p class="text-xs text-slate-400">Данные сохраняются только в памяти вашего браузера (`localStorage`).</p>
-
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Ваш бесплатный ключ Google Gemini API</label>
-                    <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="input text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Ссылка на ваш открытый Telegram-канал</label>
-                    <input type="text" id="savedChannelInput" placeholder="https://t.me/ваш_канал" class="input text-sm">
-                </div>
-            </div>
-
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeSettings()" class="btn-soft px-4 py-2 rounded-xl text-xs font-semibold">Отмена</button>
-                <button onclick="saveSettings()" class="btn-primary px-5 py-2 rounded-xl text-xs">Сохранить</button>
-            </div>
-        </div>
+  <!-- РАЗДЕЛ 1: ИИ-НАСТАВНИК -->
+  <section id="mentorSec" class="sec-block bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <span class="text-sm font-semibold text-emerald-400">● Чат с ИИ-Наставником по трафику</span>
+      <button onclick="clearChat()" class="text-xs text-slate-400 hover:text-white">Очистить чат</button>
     </div>
+    <div id="chatBox" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+      <div class="bg-slate-800/90 rounded-2xl p-3.5 text-sm text-slate-200 space-y-1">
+        <div class="text-xs font-bold text-sky-400">ИИ-Наставник</div>
+        <p>Привет! Я работаю на вашем ключе Groq. Помогу придумать идеи для роликов Shorts, оформить посты и подсказать, как монетизировать канал @zakon_vyplaty_rf.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-1.5 pt-1">
+      <button onclick="sendChat('Дай 5 цепляющих идей для Shorts по законам и выплатам')" class="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg text-slate-300">💡 5 идей для Shorts</button>
+      <button onclick="sendChat('Как подключить РСЯ для Telegram и начать зарабатывать?')" class="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg text-slate-300">💰 Как подключить рекламу</button>
+    </div>
+    <div class="flex gap-2 pt-1">
+      <input id="chatInput" type="text" placeholder="Напишите ваш вопрос сюда..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-500">
+      <button onclick="sendChat()" class="bg-sky-500 hover:bg-sky-400 text-white font-semibold px-4 py-2.5 rounded-xl text-sm">Отправить</button>
+    </div>
+  </section>
 
-    <script src="app.js"></script>
-</body>
-</html>
+  <!-- РАЗДЕЛ 2: ЗАВОД ПОДПИСЧИКОВ -->
+  <section id="factorySec" class="sec-block hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+    <h2 class="font-bold text-base">🎬 Завод Подписчиков из 1 новости</h2>
+    <div>
+      <label class="text-xs text-slate-400 block mb-1">Вставьте заголовок или текст свежей новости из канала:</label>
+      <textarea id="newsTopic" rows="3" placeholder="Например: С 1 числа меняются правила расчёта детских пособий..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-sky-500"></textarea>
+    </div>
+    <button id="genBtn" onclick="runFactory()" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:opacity-95 text-white font-bold py-3 rounded-xl text-sm">⚡ Сгенерировать Shorts, пост и статью в Дзен</button>
+
+    <div class="space-y-3 pt-2">
+      <div>
+        <div class="flex justify-between text-xs text-slate-400 mb-1"><span>1. Сценарий 15-сек ролика (VK Клипы / Shorts)</span><button onclick="copyEl('resShorts')" class="text-sky-400">Копировать</button></div>
+        <textarea id="resShorts" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200"></textarea>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs text-slate-400 mb-1"><span>2. Пост-опрос для Telegram</span><button onclick="copyEl('resPoll')" class="text-sky-400">Копировать</button></div>
+        <textarea id="resPoll" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200"></textarea>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs text-slate-400 mb-1"><span>3. Статья для Яндекс Дзена</span><button onclick="copyEl('resDzen')" class="text-sky-400">Копировать</button></div>
+        <textarea id="resDzen" rows="5" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- РАЗДЕЛ 3: ПОШАГОВЫЙ ПЛАН -->
+  <section id="planSec" class="sec-block hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 text-sm text-slate-300">
+    <h2 class="font-bold text-base text-white">🧭 Как работает ваш конвейер 24/7</h2>
+    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+      <div class="font-semibold text-sky-400">Шаг 1. Автопостер (уже включён!)</div>
+      <p class="text-xs">Каждые 3 часа робот GitHub Actions сам ищет свежие законы и выплаты за последние 24 часа, переписывает их и постит в @zakon_vyplaty_rf и в «Ленту сайта».</p>
+    </div>
+    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+      <div class="font-semibold text-emerald-400">Шаг 2. Перелив зрителей из клипов (5 мин/день)</div>
+      <p class="text-xs">Берёте самую громкую новость дня, нажимаете «Завод Подписчиков» и выкладываете 15-секундный ролик в VK Клипы и Shorts со ссылкой на канал.</p>
+    </div>
+    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+      <div class="font-semibold text-amber-400">Шаг 3. Монетизация на рекламе</div>
+      <p class="text-xs">От 1 000–2 000 подписчиков подключаете Рекламную сеть Яндекса (РСЯ) для Telegram и биржи рекламы (Telega.in) — канал начинает приносить доход.</p>
+    </div>
+  </section>
+
+  <!-- РАЗДЕЛ 4: ДОХОД И РЕКЛАМА -->
+  <section id="incomeSec" class="sec-block hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+    <h2 class="font-bold text-base">💰 Калькулятор дохода канала</h2>
+    <div>
+      <div class="flex justify-between text-xs mb-1"><span>Подписчиков в канале:</span><b id="subsVal" class="text-sky-400">5 000</b></div>
+      <input id="subsRange" type="range" min="1000" max="50000" step="1000" value="5000" oninput="calcIncome()" class="w-full">
+    </div>
+    <div>
+      <div class="flex justify-between text-xs mb-1"><span>Рекламных постов в месяц:</span><b id="postsVal" class="text-emerald-400">12</b></div>
+      <input id="postsRange" type="range" min="4" max="30" step="1" value="12" oninput="calcIncome()" class="w-full">
+    </div>
+    <div class="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-center">
+      <div class="text-xs text-slate-300">Ориентировочный доход в месяц:</div>
+      <div id="incomeTotal" class="text-2xl font-extrabold text-emerald-400 mt-1">~ 18 000 ₽ / мес</div>
+    </div>
+  </section>
+
+  <!-- РАЗДЕЛ 5: ЛЕНТА САЙТА -->
+  <section id="feedSec" class="sec-block hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-bold text-base">📰 Опубликованные статьи на сайте</h2>
+      <button onclick="loadSiteFeed()" class="text-xs text-sky-400">Обновить</button>
+    </div>
+    <div id="siteFeedList" class="space-y-2">
+      <p class="text-xs text-slate-400">Загрузка свежих статей...</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- Модальное окно ключа -->
+<div id="keyModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-md w-full space-y-4">
+    <h3 class="font-bold text-base">🔑 Ключ бесплатной нейросети Groq</h3>
