@@ -1,15 +1,19 @@
 {
-  "name": "Законы, Выплаты, Авто и ЖКХ — Комбайн и Наставник",
-  "short_name": "Комбайн РФ",
+  "name": "Пульт: Законы • Выплаты • Авто • ЖКХ",
+  "short_name": "Пульт ТГ",
+  "description": "Автономный пульт трафика и монетизации канала @zakon_vyplaty_rf",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#2563eb",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2965/2965879.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
