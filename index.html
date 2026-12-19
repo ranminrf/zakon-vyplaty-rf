@@ -21,35 +21,27 @@
     .pill-btn.green { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
     .pill-btn.warn { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
 
-    /* Переключение вкладок на чистом CSS (:checked) + дублирование в JS */
     .tab-radio { position: absolute; opacity: 0; pointer-events: none; }
-
     .grid-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .tab-card { background: #131c31; border: 1px solid #23304d; border-radius: 14px; padding: 14px; text-align: left; color: #f1f5f9; cursor: pointer; display: block; width: 100%; user-select: none; -webkit-user-select: none; }
+    .tab-card { background: #131c31; border: 1px solid #23304d; border-radius: 14px; padding: 14px; text-align: left; color: #f1f5f9; cursor: pointer; display: block; width: 100%; user-select: none; }
     .tab-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
     .tab-desc { font-size: 12px; color: #94a3b8; }
 
     #nav-mentor:checked ~ .grid-tabs label[for="nav-mentor"],
     #nav-factory:checked ~ .grid-tabs label[for="nav-factory"],
     #nav-plan:checked ~ .grid-tabs label[for="nav-plan"],
-    #nav-income:checked ~ .grid-tabs label[for="nav-income"] {
-      background: #2563eb; border-color: #3b82f6;
-    }
+    #nav-income:checked ~ .grid-tabs label[for="nav-income"] { background: #2563eb; border-color: #3b82f6; }
     #nav-mentor:checked ~ .grid-tabs label[for="nav-mentor"] .tab-desc,
     #nav-factory:checked ~ .grid-tabs label[for="nav-factory"] .tab-desc,
     #nav-plan:checked ~ .grid-tabs label[for="nav-plan"] .tab-desc,
-    #nav-income:checked ~ .grid-tabs label[for="nav-income"] .tab-desc {
-      color: #dbeafe;
-    }
+    #nav-income:checked ~ .grid-tabs label[for="nav-income"] .tab-desc { color: #dbeafe; }
 
     .panel { display: none; background: #131c31; border: 1px solid #23304d; border-radius: 16px; padding: 16px; }
     #nav-mentor:checked ~ #tab-mentor,
     #nav-factory:checked ~ #tab-factory,
     #nav-plan:checked ~ #tab-plan,
     #nav-income:checked ~ #tab-income,
-    #nav-feed:checked ~ #tab-feed {
-      display: block;
-    }
+    #nav-feed:checked ~ #tab-feed { display: block; }
 
     .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .panel-title { font-size: 14px; font-weight: 600; color: #34d399; }
@@ -295,101 +287,72 @@
       closeModal();
     }
 
-    function getFallbackAnswer(promptText) {
-      var p = promptText.toLowerCase();
-      if (p.indexOf('shorts') !== -1 || p.indexOf('иде') !== -1) {
-        return "5 вирусных идей для Shorts для канала @zakon_vyplaty_rf:
-
-" +
-          "1. «3 выплаты от соцзащиты, которые не приходят автоматически» — назовите суммы и покажите, куда нажать на Госуслугах.
-" +
-          "2. «Новая камера на перекрёстке: за что теперь прилетает штраф 1500 ₽» — разберите частую ошибку водителей.
-" +
-          "3. «Как срезать 20% в квитанции ЖКХ законно» — инструкция по перерасчёту за воду, отопление или мусор.
-" +
-          "4. «Кому повысят пенсию и пособия с 1 числа» — короткий список категорий простыми словами.
-" +
-          "5. «Один документ, который спасёт от чужих долгов» — самозапрет на кредиты через Госуслуги за 1 минуту.
-
-" +
-          "Призыв в конце ролика: «Полный список с ссылками на заявления выложил в Telegram @zakon_vyplaty_rf».";
-      }
-      if (p.indexOf('реклам') !== -1 || p.indexOf('монетизац') !== -1) {
-        return "Как подключить первую рекламу в @zakon_vyplaty_rf без вложений:
-
-" +
-          "1. Доведите охваты поста до 500–1000 просмотров за счёт ежедневных Shorts и Клипов ВК.
-" +
-          "2. Добавьте канал на биржи Telega.in и Telegrator (тематика: Право / Финансы — одна из самых дорогих, CPM 500–700 ₽).
-" +
-          "3. Вставляйте партнерские ссылки (карты с кэшбэком на ЖКХ и АЗС, сравнение ОСАГО) в посты-инструкции.";
-      }
-      if (p.indexOf('сценарий') !== -1) {
-        return "[0–3 сек • ХУК]: Проверьте это прямо сейчас, иначе потеряете положенные деньги!
-
-" +
-          "[3–25 сек • СУТЬ]: По теме «" + promptText.split('Тема: ').pop() + "» большинство граждан не знают о простом порядке оформления через Госуслуги или МФЦ. Достаточно подать одно заявление, чтобы получить перерасчёт или выплату.
-
-" +
-          "[25–35 сек • ПРИЗЫВ]: Пошаговую инструкцию и готовый образец заявления уже выложил в Telegram-канале @zakon_vyplaty_rf — ссылка в закреплённом комментарии!";
-      }
-      return "План действий по вашему вопросу для @zakon_vyplaty_rf:
-
-" +
-        "• Возьмите свежий пост из канала по теме выплат, авто или ЖКХ.
-" +
-        "• Сделайте короткую выжимку из 3 фактов с конкретными цифрами.
-" +
-        "• Выложите как вертикальный ролик (Shorts / ВК Клипы) и оставьте ссылку на канал в закреплённом комментарии.";
-    }
-
     function queryAI(promptText, callback) {
       var key = getApiKey();
-      var sysPrompt = 'Ты практичный наставник по развитию Telegram-канала @zakon_vyplaty_rf (законы, выплаты, авто, ЖКХ). Отвечай кратко и по делу на русском языке.';
-      var done = false;
-
-      function finish(txt) {
-        if (done) return;
-        done = true;
-        callback(txt);
+      if (!key) {
+        openModal();
+        callback('⚠️ Ключ Groq API не найден. Нажмите «Вставить Groq API ключ» вверху и вставьте ваш ключ (gsk_...).');
+        return;
       }
 
-      var timer = setTimeout(function () {
-        finish(getFallbackAnswer(promptText));
-      }, 6000);
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', 'https://api.groq.com/openai/v1/chat/completions', true);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.setRequestHeader('Authorization', 'Bearer ' + key);
+      xhr.timeout = 20000;
 
-      if (key) {
-        fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + key
-          },
-          body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
-            messages: [
-              { role: 'system', content: sysPrompt },
-              { role: 'user', content: promptText }
-            ]
-          })
-        })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          clearTimeout(timer);
-          if (d && d.choices && d.choices[0] && d.choices[0].message) {
-            finish(d.choices[0].message.content);
-          } else {
-            finish(getFallbackAnswer(promptText));
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              var data = JSON.parse(xhr.responseText);
+              if (data && data.choices && data.choices[0] && data.choices[0].message) {
+                callback(data.choices[0].message.content);
+                return;
+              }
+            } catch (e) {
+              callback('Ошибка разбора ответа Groq: ' + e.message);
+              return;
+            }
           }
-        })
-        .catch(function () {
-          clearTimeout(timer);
-          finish(getFallbackAnswer(promptText));
-        });
-      } else {
-        clearTimeout(timer);
-        finish(getFallbackAnswer(promptText));
-      }
+          var errMsg = 'Ошибка Groq API (код ' + xhr.status + ')';
+          try {
+            var errObj = JSON.parse(xhr.responseText);
+            if (errObj && errObj.error && errObj.error.message) {
+              errMsg += ': ' + errObj.error.message;
+            }
+          } catch (e2) {}
+          if (xhr.status === 0) {
+            errMsg = 'Нет связи с api.groq.com (проверьте VPN или интернет).';
+          }
+          callback(errMsg);
+        }
+      };
+
+      xhr.ontimeout = function () {
+        callback('Превышено время ожидания ответа от Groq API (20 сек). Проверьте соединение или VPN.');
+      };
+
+      xhr.onerror = function () {
+        callback('Сетевая ошибка при подключении к Groq API. Проверьте VPN.');
+      };
+
+      var payload = JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        messages: [
+          {
+            role: 'system',
+            content: 'Ты практичный наставник и сценарист по развитию Telegram-канала @zakon_vyplaty_rf (тематика: законы, социальные выплаты, авто и ЖКХ в РФ). Отвечай чётко, структурно и по делу на русском языке.'
+          },
+          {
+            role: 'user',
+            content: promptText
+          }
+        ],
+        temperature: 0.7
+      });
+
+      xhr.send(payload);
     }
 
     function addMsg(author, text, isUser) {
@@ -480,28 +443,33 @@
     function loadFeed() {
       var box = document.getElementById('feedContainer');
       box.textContent = 'Загрузка новостей...';
-      fetch('./data/news.json?t=' + Date.now())
-        .then(function (r) {
-          if (!r.ok) throw new Error('no file');
-          return r.json();
-        })
-        .then(function (raw) {
-          var items = Array.isArray(raw) ? raw : (raw.items || raw.posts || []);
-          if (!items.length) throw new Error('empty');
-          var html = '';
-          for (var i = 0; i < Math.min(items.length, 15); i++) {
-            var it = items[i];
-            html += '<div class="news-card">' +
-              '<div class="news-meta"><span class="news-tag">' + (it.category || 'Законы и выплаты') + '</span><span>' + (it.date || '') + '</span></div>' +
-              '<strong>' + (it.title || 'Новость') + '</strong>' +
-              '<p style="font-size:13px; color:#cbd5e1; margin-top:6px;">' + (it.summary || it.text || '') + '</p>' +
-            '</div>';
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', './data/news.json?t=' + Date.now(), true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            try {
+              var raw = JSON.parse(xhr.responseText);
+              var items = Array.isArray(raw) ? raw : (raw.items || raw.posts || []);
+              if (items.length) {
+                var html = '';
+                for (var i = 0; i < Math.min(items.length, 15); i++) {
+                  var it = items[i];
+                  html += '<div class="news-card">' +
+                    '<div class="news-meta"><span class="news-tag">' + (it.category || 'Законы и выплаты') + '</span><span>' + (it.date || '') + '</span></div>' +
+                    '<strong>' + (it.title || 'Новость') + '</strong>' +
+                    '<p style="font-size:13px; color:#cbd5e1; margin-top:6px;">' + (it.summary || it.text || '') + '</p>' +
+                  '</div>';
+                }
+                box.innerHTML = html;
+                return;
+              }
+            } catch (e) {}
           }
-          box.innerHTML = html;
-        })
-        .catch(function () {
           box.innerHTML = '<div class="news-card">Все свежие посты автоматически публикуются каждые 3 часа в Telegram-канале <a href="https://t.me/zakon_vyplaty_rf" target="_blank" style="color:#60a5fa;">@zakon_vyplaty_rf</a>.</div>';
-        });
+        }
+      };
+      xhr.send();
     }
 
     updateApiBadge();
