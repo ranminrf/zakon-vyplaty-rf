@@ -1,205 +1,174 @@
-if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
+const H = 'https://';
+const GROQ_URL = [H, 'api', '.', 'groq', '.', 'com', '/openai/v1/chat/completions'].join('');
+const MODELS_URL = [H, 'api', '.', 'groq', '.', 'com', '/openai/v1/models'].join('');
 
-let chatHistory = [];
+let apiKey = localStorage.getItem('groq_api_key') || localStorage.getItem('gemini_api_key') || '';
 
-function init() {
-    const savedKey = localStorage.getItem('gemini_api_key') || '';
-    const savedChannel = localStorage.getItem('tg_channel_url') || '';
-
-    document.getElementById('apiKeyInput').value = savedKey;
-    document.getElementById('savedChannelInput').value = savedChannel;
-    if (savedChannel) {
-        document.getElementById('channelLinkInput').value = savedChannel;
+function updateApiBadge() {
+    const btn = document.getElementById('apiStatusBtn');
+    if (!btn) return;
+    if (apiKey && apiKey.startsWith('gsk_')) {
+        btn.innerHTML = '✅ Groq API подключён';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-medium';
+    } else {
+        btn.innerHTML = '🔑 Ввести ключ Groq';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-medium';
     }
-
-    if (savedKey) {
-        const btn = document.getElementById('settingsBtn');
-        btn.innerHTML = '<span>✅ API подключён</span>';
-        btn.classList.remove('text-amber-300', 'border-amber-500/40');
-        btn.classList.add('text-emerald-400', 'border-emerald-500/40');
-    }
-    calcIncome();
 }
 
-function switchTab(tab) {
-    ['mentor', 'factory', 'guide', 'money'].forEach(t => {
-        document.getElementById('section-' + t).classList.add('hidden');
-        const pill = document.getElementById('tab-' + t);
-        pill.classList.remove('active');
-        pill.classList.add('bg-slate-900/50');
-    });
-    document.getElementById('section-' + tab).classList.remove('hidden');
-    const activePill = document.getElementById('tab-' + tab);
-    activePill.classList.add('active');
-    activePill.classList.remove('bg-slate-900/50');
-}
+window.openApiModal = function () {
+    const modal = document.getElementById('apiModal');
+    const input = document.getElementById('apiKeyInput');
+    if (input) input.value = apiKey;
+    if (modal) modal.classList.remove('hidden');
+};
 
-function openSettings() {
-    const m = document.getElementById('settingsModal');
-    m.classList.remove('hidden');
-    m.classList.add('flex');
-}
+window.closeApiModal = function () {
+    const modal = document.getElementById('apiModal');
+    if (modal) modal.classList.add('hidden');
+};
 
-function closeSettings() {
-    const m = document.getElementById('settingsModal');
-    m.classList.add('hidden');
-    m.classList.remove('flex');
-}
+window.saveApiKey = function () {
+    const input = document.getElementById('apiKeyInput');
+    if (!input) return;
+    apiKey = input.value.trim();
+    localStorage.setItem('groq_api_key', apiKey);
+    updateApiBadge();
+    window.closeApiModal();
+};
 
-function saveSettings() {
-    const key = document.getElementById('apiKeyInput').value.trim();
-    const channel = document.getElementById('savedChannelInput').value.trim();
-    localStorage.setItem('gemini_api_key', key);
-    localStorage.setItem('tg_channel_url', channel);
-    if (channel) {
-        document.getElementById('channelLinkInput').value = channel;
-    }
-    closeSettings();
-    init();
-}
-
-function copyField(id) {
-    const val = document.getElementById(id).value;
-    if (!val) return;
-    navigator.clipboard.writeText(val);
-    alert('Текст скопирован!');
-}
-
-async function callGemini(promptText) {
-    const apiKey = localStorage.getItem('gemini_api_key');
+async function askGroq(prompt, temp = 0.5) {
     if (!apiKey) {
-        openSettings();
-        throw new Error('Сначала вставьте ваш бесплатный ключ Google Gemini API в настройках.');
+        window.openApiModal();
+        throw new Error('Введите бесплатный ключ Groq API (начинается с gsk_...)');
     }
+    let model = 'openai/gpt-oss-120b';
+    try {
+        const mRes = await fetch(MODELS_URL, { headers: { 'Authorization': `Bearer ${apiKey}` } });
+        const mData = await mRes.json();
+        const ids = (mData.data || []).map(m => m.id).filter(id => !id.includes('whisper') && !id.includes('guard') && !id.includes('tts'));
+        const pref = ['openai/gpt-oss-120b', 'llama-3.1-8b-instant', 'openai/gpt-oss-20b', 'qwen/qwen3-32b'];
+        for (const p of pref) { if (ids.includes(p)) { model = p; break; } }
+    } catch (e) {}
 
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+    const res = await fetch(GROQ_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json'
+        },
         body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }]
+            model,
+            messages: [{ role: 'user', content: prompt }],
+            temperature: temp
         })
     });
     const data = await res.json();
-    if (data.error) throw new Error(data.error.message);
-    return data.candidates[0].content.parts[0].text;
-}
-
-// 1. ВСТРОЕННЫЙ ЧАТ-НАСТАВНИК
-function appendChatBubble(sender, text, isUser = false) {
-    const box = document.getElementById('chatMessages');
-    const div = document.createElement('div');
-    if (isUser) {
-        div.className = 'bg-blue-600 text-white rounded-2xl rounded-tr-none p-3.5 max-w-[85%] ml-auto text-sm shadow';
-        div.innerText = text;
-    } else {
-        div.className = 'bg-slate-800/90 border border-slate-700/70 rounded-2xl rounded-tl-none p-4 max-w-[90%] text-sm text-slate-200 space-y-1.5 whitespace-pre-wrap leading-relaxed';
-        div.innerHTML = `<div class="font-bold text-blue-400 text-xs mb-1">${sender}</div><div>${escapeHtml(text)}</div>`;
+    if (!data.choices) {
+        throw new Error(data.error?.message || 'Ошибка ответа Groq API. Проверьте ключ gsk_...');
     }
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
+    return data.choices[0].message.content;
 }
 
-function escapeHtml(str) {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
+window.switchTab = function (tabId) {
+    document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+    const target = document.getElementById(tabId);
+    if (target) target.classList.remove('hidden');
+};
 
-function askQuick(question) {
-    document.getElementById('chatInput').value = question;
-    sendChatMessage();
-}
+window.askMentor = async function (presetText) {
+    const input = document.getElementById('mentorInput');
+    const chatBox = document.getElementById('mentorChat');
+    const question = presetText || (input ? input.value.trim() : '');
+    if (!question) return;
+    if (input && !presetText) input.value = '';
 
-function clearChat() {
-    chatHistory = [];
-    document.getElementById('chatMessages').innerHTML = `
-        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl rounded-tl-none p-4 max-w-[88%] text-sm text-slate-200">
-            <div class="font-bold text-blue-400 text-xs mb-1">ИИ-Наставник</div>
-            <div>Чат очищен. Задайте любой новый вопрос по развитию канала и трафику!</div>
-        </div>`;
-}
+    if (chatBox) {
+        chatBox.innerHTML += `<div class="bg-sky-900/40 border border-sky-500/30 rounded-xl p-3 text-sm text-sky-100 ml-6"><b>Вы:</b> ${question}</div>`;
+        const loadId = 'load-' + Date.now();
+        chatBox.innerHTML += `<div id="${loadId}" class="bg-slate-800/80 rounded-xl p-3 text-sm text-slate-400 mr-6">⏳ ИИ-Наставник готовит ответ...</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
 
-async function sendChatMessage() {
-    const input = document.getElementById('chatInput');
-    const q = input.value.trim();
-    if (!q) return;
+        try {
+            const prompt = `Ты — опытный наставник по развитию и монетизации российского Telegram-канала «Законы и выплаты РФ» (@zakon_vyplaty_rf). Отвечай кратко, по делу и с практическими советами. Вопрос владельца канала: ${question}`;
+            const answer = await askGroq(prompt, 0.5);
+            const loader = document.getElementById(loadId);
+            if (loader) loader.innerHTML = `<b>🤖 Наставник:</b><br>${answer.replace(/\n/g, '<br>')}`;
+        } catch (err) {
+            const loader = document.getElementById(loadId);
+            if (loader) loader.innerHTML = `<span class="text-rose-400">Ошибка: ${err.message}</span>`;
+        }
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+};
 
-    input.value = '';
-    appendChatBubble('Вы', q, true);
+window.generateFactory = async function () {
+    const topicEl = document.getElementById('factoryTopic');
+    const btn = document.getElementById('generateBtn');
+    const topic = topicEl ? topicEl.value.trim() : '';
+    if (!topic) return alert('Вставьте новость или тему для разбора');
 
-    const btn = document.getElementById('chatSendBtn');
-    btn.disabled = true;
-    btn.innerText = 'Думаю...';
+    const origText = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Генерируем материалы...'; }
 
     try {
-        const systemContext = `Ты — дружелюбный и практичный ИИ-наставник, встроенный в веб-приложение «Комбайн Трафика и Новостей» для владельца открытого Telegram-канала по теме «Законы, выплаты, авто и ЖКХ».
-Отвечай простым, понятным человеческим языком без сложного жаргона, по шагам и с конкретными примерами.
-Пользователь использует GitHub Pages, GitHub Actions (автопостер новостей каждые 3 часа из RSS) и перелив бесплатного трафика из YouTube Shorts, VK Клипов и Яндекс Дзена, чтобы набрать большую аудиторию и зарабатывать на рекламе.
-История диалога: ${chatHistory.slice(-4).join('\n')}
-Вопрос пользователя: ${q}`;
+        const prompt = `Ты — контент-продюсер российского Telegram-канала «Законы и выплаты РФ» (@zakon_vyplaty_rf).
+На основе этой новости/темы создай 3 материала для привлечения подписчиков:
+Новость: ${topic}
 
-        const answer = await callGemini(systemContext);
-        chatHistory.push(`Пользователь: ${q}`, `Наставник: ${answer}`);
-        appendChatBubble('ИИ-Наставник', answer, false);
-    } catch (e) {
-        appendChatBubble('Система', '⚠️ ' + e.message, false);
-    } finally {
-        btn.disabled = false;
-        btn.innerText = 'Отправить';
-    }
-}
-
-// 2. ЗАВОД ПОДПИСЧИКОВ
-async function generateTrafficPack() {
-    const topic = document.getElementById('newsTopicInput').value.trim();
-    const channel = document.getElementById('channelLinkInput').value.trim() || 'https://t.me/ваш_канал';
-    if (!topic) return alert('Напишите новость или тему для разбора');
-
-    const btn = document.getElementById('factoryBtn');
-    btn.disabled = true;
-    btn.innerText = '⏳ ИИ готовит сценарий, пост и статью...';
-
-    try {
-        const prompt = `Ты — опытный контент-мейкер и трафик-менеджер в нише «Законы, выплаты, авто и ЖКХ».
-Тема: "${topic}".
-Ссылка на открытый Telegram-канал: ${channel}.
-
-Верни ответ СТРОГО в формате чистого JSON без markdown-разметки:
+Верни ответ СТРОГО в формате JSON без markdown:
 {
-  "shorts": "Сценарий короткого вертикального видео на 25 секунд (цепляющий заголовок в первые 2 секунды, суть новости простыми словами, и призыв в конце: 'Подробный разбор и таблицы уже выложили в нашем Telegram по ссылке в профиле').",
-  "telegram": "Готовый пост для Telegram-канала (цепляющий заголовок с эмодзи, 3-4 коротких абзаца с пользой, и вопрос в конце для комментариев/реакций).",
-  "dzen": "Статья для Яндекс Дзена (заголовок, подзаголовки, понятное объяснение для людей и нативный призыв подписаться на оперативные новости в Telegram: ${channel})."
+  "shorts": "Сценарий 15-секундного ролика для VK Клипов / YouTube Shorts (3 коротких кадра с цепляющим началом и призывом перейти в Telegram @zakon_vyplaty_rf)",
+  "poll": "Пост-опрос для Telegram-канала (короткий подводящий текст + вопрос + 3 варианта ответа)",
+  "dzen": "Статья для Яндекс Дзена (цепляющий заголовок + 3 абзаца понятного разбора для россиян + призыв подписаться на @zakon_vyplaty_rf)"
 }`;
-        let raw = await callGemini(prompt);
-        raw = raw.replace(/```json/g, '').replace(/```/g, '').trim();
-        const parsed = JSON.parse(raw);
+        const raw = await askGroq(prompt, 0.5);
+        const clean = raw.replace(/```json/g, '').replace(/```/g, '').trim();
+        const jsonMatch = clean.match(/\{[\s\S]*\}/);
+        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : clean);
 
-        document.getElementById('outShorts').value = parsed.shorts;
-        document.getElementById('outTg').value = parsed.telegram;
-        document.getElementById('outDzen').value = parsed.dzen;
-    } catch (e) {
-        alert('Ошибка: ' + e.message);
+        const sEl = document.getElementById('outShorts');
+        const pEl = document.getElementById('outPoll');
+        const dEl = document.getElementById('outDzen');
+        if (sEl) sEl.value = parsed.shorts || '';
+        if (pEl) pEl.value = parsed.poll || '';
+        if (dEl) dEl.value = parsed.dzen || '';
+    } catch (err) {
+        alert('Ошибка: ' + err.message);
     } finally {
-        btn.disabled = false;
-        btn.innerText = '⚡ Создать Shorts + Пост + Статью Дзен';
+        if (btn) { btn.disabled = false; btn.innerHTML = origText; }
     }
-}
+};
 
-// 3. КАЛЬКУЛЯТОР ДОХОДА
-function calcIncome() {
-    const subs = Number(document.getElementById('subsRange').value);
-    const posts = Number(document.getElementById('postsRange').value);
+window.copyField = function (id) {
+    const el = document.getElementById(id);
+    if (!el || !el.value) return;
+    navigator.clipboard.writeText(el.value);
+    alert('Скопировано в буфер обмена!');
+};
 
-    document.getElementById('subsVal').innerText = subs.toLocaleString('ru-RU') + ' чел.';
-    document.getElementById('postsVal').innerText = posts + ' постов';
+window.loadFeed = async function () {
+    const box = document.getElementById('feedContainer');
+    if (!box) return;
+    try {
+        const res = await fetch('feed.json?t=' + Date.now());
+        const items = await res.json();
+        if (!items || items.length === 0) {
+            box.innerHTML = '<p class="text-slate-400 text-sm">Лента пока пуста. Запустите автопостер в GitHub Actions.</p>';
+            return;
+        }
+        box.innerHTML = items.map(item => `
+            <a href="${item.url}" target="_blank" class="block p-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 transition">
+                <div class="text-xs text-sky-400 mb-1">${item.date || 'Свежая статья'}</div>
+                <div class="text-sm font-medium text-slate-100">${item.title}</div>
+            </a>
+        `).join('');
+    } catch (e) {
+        box.innerHTML = '<p class="text-slate-400 text-sm">Статьи появятся после первого выпуска новостей.</p>';
+    }
+};
 
-    // Средний охват поста в новостном канале ~35%, средний CPM в нише Законы/Авто/ЖКХ ~600 руб
-    const viewsPerPost = subs * 0.35;
-    const postPrice = Math.round((viewsPerPost / 1000) * 600);
-    const totalMonth = postPrice * posts;
-
-    document.getElementById('onePostPrice').innerText = '~ ' + postPrice.toLocaleString('ru-RU') + ' ₽';
-    document.getElementById('monthIncome').innerText = '~ ' + totalMonth.toLocaleString('ru-RU') + ' ₽';
-}
-
-init();
+document.addEventListener('DOMContentLoaded', () => {
+    updateApiBadge();
+    window.loadFeed();
+});
