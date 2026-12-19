@@ -14,14 +14,24 @@ if (!GROQ_API_KEY) {
 const H = 'https://';
 const RSS_SOURCES = [
     [H, 'rssexport', '.', 'rbc', '.', 'ru/rbcnews/news/30/full.rss'].join(''),
-    [H, 'lenta', '.', 'ru/rss/news'].join(''),
-    [H, 'www', '.', 'vedomosti', '.', 'ru/rss/news'].join('')
+    [H, 'lenta', '.', 'ru/rss/news/russia'].join(''),
+    [H, 'www', '.', 'vedomosti', '.', 'ru/rss/rubric/economics'].join('')
 ];
 
-const KEYWORDS = [
-    'выплат', 'пособи', 'пенси', 'штраф', 'гибдд', 'водител', 'осаго',
-    'жкх', 'тариф', 'налог', 'льгот', 'субсид', 'мрот', 'маткапитал',
-    'квартплат', 'ипотек', 'вклад', 'госдум', 'правительств', 'законопроект'
+// Строгие слова, касающиеся лично граждан РФ
+const MUST_KEYWORDS = [
+    'пособи', 'пенси', 'выплат', 'льгот', 'субсид', 'маткапитал', 'мрот',
+    'штраф', 'гибдд', 'водител', 'осаго', 'пдд', 'автомобилист',
+    'жкх', 'тариф', 'квартплат', 'капремонт', 'отоплен', 'счетчик',
+    'налог', 'ндфл', 'вычет', 'самозанят', 'ипотек', 'материнск',
+    'вступил в силу закон', 'подписал закон', 'госдума приняла'
+];
+
+// Стоп-слова (отсекаем бизнес-сделки, акции, спорт, заводы, зарубежные компании)
+const STOP_WORDS = [
+    'акци', 'дивиденд', 'выручк', 'прибыл', 'убыт', 'завод', 'производител',
+    'компани', 'холдинг', 'инвестор', 'бирж', 'нефт', 'газпром', 'сбербанк отчитался',
+    'сделку', 'продала', 'купила бизнес', 'ушла из россии', 'футбол', 'хоккей', 'матч'
 ];
 
 const postedPath = path.resolve('posted.json');
@@ -37,7 +47,7 @@ async function fetchRssItems() {
             const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
             const xml = await res.text();
             const itemMatches = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
-            for (const rawItem of itemMatches.slice(0, 20)) {
+            for (const rawItem of itemMatches.slice(0, 25)) {
                 const titleMatch = rawItem.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i);
                 const descMatch = rawItem.match(/<description>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/i);
                 const linkMatch = rawItem.match(/<link>([\s\S]*?)<\/link>/i);
@@ -56,16 +66,24 @@ async function fetchRssItems() {
 }
 
 const allItems = await fetchRssItems();
-console.log('Найдено новостей в RSS:', allItems.length);
+console.log('Всего свежих новостей в RSS:', allItems.length);
 
-let filtered = allItems.filter(item => {
-    const text = (item.title + ' ' + item.desc).toLowerCase();
-    return KEYWORDS.some(kw => text.includes(kw));
+const filtered = allItems.filter(item => {
+    const titleLow = item.title.toLowerCase();
+    const fullLow = (item.title + ' ' + item.desc).toLowerCase();
+    const hasStop = STOP_WORDS.some(sw => titleLow.includes(sw));
+    if (hasStop) return false;
+    return MUST_KEYWORDS.some(kw => fullLow.includes(kw));
 });
 
-if (filtered.length === 0) filtered = allItems;
-const selected = filtered.slice(0, 2);
+console.log('Прошло строгий фильтр для граждан:', filtered.length);
 
+if (filtered.length === 0) {
+    console.log('Подходящих горячих новостей для граждан сейчас нет — пропускаем выпуск без спама.');
+    process.exit(0);
+}
+
+const selected = filtered.slice(0, 2);
 const newsDir = path.resolve('news');
 if (!fs.existsSync(newsDir)) fs.mkdirSync(newsDir, { recursive: true });
 
@@ -92,16 +110,17 @@ async function getActiveModel() {
 }
 
 const activeModel = await getActiveModel();
-console.log('Используем модель Groq:', activeModel);
 
 for (const item of selected) {
-    console.log('Обработка новости:', item.title);
-    const prompt = `Ты — редактор российского Telegram-канала «Законы и выплаты РФ».
-Перепиши новость простым, понятным и полезным для россиян языком.
-Новость: ${item.title}. ${item.desc}
+    console.log('Проверяем и готовим новость:', item.title);
+    const prompt = `Ты — строгий редактор российского Telegram-канала «Законы и выплаты РФ» (темы: пособия, пенсии, ЖКХ, налоги, штрафы ГИБДД, авто и законы для обычных россиян).
+Оцени новость: ${item.title}. ${item.desc}
 
-Верни ответ СТРОГО в формате JSON без markdown:
+Если новость НЕ касается напрямую кошелька, прав, выплат, ЖКХ или авто обычных граждан РФ (например, это корпоративная сделка, статистика банков или отчёт завода), верни СТРОГО: {"skip": true}
+
+Если новость реально полезна обычным гражданам РФ, верни ответ СТРОГО в формате JSON без markdown:
 {
+  "skip": false,
   "tg_title": "Цепляющий заголовок с 1 эмодзи (до 80 символов)",
   "tg_body": "Суть новости в 2-3 коротких абзацах: что изменилось, кого касается и что важно знать гражданам РФ (до 600 символов)",
   "seo_title": "SEO-заголовок статьи для Яндекса и Google",
@@ -118,19 +137,25 @@ for (const item of selected) {
             body: JSON.stringify({
                 model: activeModel,
                 messages: [{ role: 'user', content: prompt }],
-                temperature: 0.6
+                temperature: 0.4
             })
         });
 
         const aiData = await aiRes.json();
-        if (!aiData.choices) {
-            console.error('Ошибка Groq:', JSON.stringify(aiData));
-            continue;
-        }
+        if (!aiData.choices) continue;
 
         let rawText = aiData.choices[0].message.content.replace(/```json/g, '').replace(/```/g, '').trim();
         const jsonMatch = rawText.match(/\{[\s\S]*\}/);
         const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
+
+        posted.push(item.link);
+        if (posted.length > 200) posted = posted.slice(-200);
+        fs.writeFileSync(postedPath, JSON.stringify(posted, null, 2), 'utf-8');
+
+        if (parsed.skip) {
+            console.log('Отсеяно ИИ-цензором как нецелевая новость:', item.title);
+            continue;
+        }
 
         const slug = 'news-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
         const channelClean = TG_CHANNEL.replace('@', '');
@@ -172,10 +197,6 @@ for (const item of selected) {
             const tgJson = await tgRes.json();
             console.log('Ответ Telegram:', tgJson.ok ? 'Успешно опубликовано!' : JSON.stringify(tgJson));
         }
-
-        posted.push(item.link);
-        if (posted.length > 200) posted = posted.slice(-200);
-        fs.writeFileSync(postedPath, JSON.stringify(posted, null, 2), 'utf-8');
     } catch (err) {
         console.error('Ошибка обработки:', err.message);
     }
