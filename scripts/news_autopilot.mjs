@@ -11,10 +11,11 @@ if (!GROQ_API_KEY) {
     process.exit(1);
 }
 
+const H = 'https://';
 const RSS_SOURCES = [
-    'https://rbc.ru',
-    'https://lenta.ru',
-    'https://vedomosti.ru'
+    H + 'rssexport.rbc.ru/rbcnews/news/30/full.rss',
+    H + 'lenta.ru/rss/news',
+    H + 'www.vedomosti.ru/rss/news'
 ];
 
 const KEYWORDS = [
@@ -55,6 +56,8 @@ async function fetchRssItems() {
 }
 
 const allItems = await fetchRssItems();
+console.log('Найдено новостей в RSS:', allItems.length);
+
 let filtered = allItems.filter(item => {
     const text = (item.title + ' ' + item.desc).toLowerCase();
     return KEYWORDS.some(kw => text.includes(kw));
@@ -81,7 +84,7 @@ for (const item of selected) {
 }`;
 
     try {
-        const aiRes = await fetch('https://groq.com', {
+        const aiRes = await fetch(H + 'https://groq.com', {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${GROQ_API_KEY}`,
@@ -112,7 +115,7 @@ for (const item of selected) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${parsed.seo_title} — Законы и выплаты РФ</title>
-<script src="https://tailwindcss.com"></script>
+<script src="${H}https://tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 p-4 md:p-8 max-w-3xl mx-auto font-sans">
 <a href="${SITE_URL}/" class="text-sky-400 text-sm">← На главную ленту</a>
@@ -121,7 +124,7 @@ for (const item of selected) {
 <div class="text-slate-300 space-y-3 leading-relaxed">${parsed.seo_article}</div>
 <div class="mt-6 p-5 rounded-xl bg-sky-950/60 border border-sky-500/40 text-center space-y-3">
 <p class="font-semibold">📲 Читайте важные новости о выплатах и законах первыми в Telegram!</p>
-<a href="https://t.me{channelClean}" class="inline-block bg-sky-500 text-white font-bold px-6 py-3 rounded-xl">Подписаться на @${channelClean}</a>
+<a href="${H}t.me/${channelClean}" class="inline-block bg-sky-500 text-white font-bold px-6 py-3 rounded-xl">Подписаться на @${channelClean}</a>
 </div>
 </article>
 </body>
@@ -129,8 +132,8 @@ for (const item of selected) {
         fs.writeFileSync(path.join(newsDir, `${slug}.html`), html, 'utf-8');
 
         if (TG_BOT_TOKEN && TG_CHANNEL) {
-            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n👉 <a href="https://t.me{channelClean}">Законы и выплаты РФ</a>`;
-            const tgRes = await fetch(`https://telegram.org{TG_BOT_TOKEN}/sendMessage`, {
+            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n👉 <a href="${H}t.me/${channelClean}">Законы и выплаты РФ</a>`;
+            const tgRes = await fetch(`${H}api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
