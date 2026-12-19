@@ -32,6 +32,7 @@
     .pill-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: 0.2s; }
     .pill-btn:hover { background: var(--card-hover); }
     .pill-btn.green { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .pill-btn.warn { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
 
     .grid-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .tab-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: left; color: var(--text); cursor: pointer; transition: 0.2s; }
@@ -103,7 +104,7 @@
 
   <div class="top-actions">
     <button type="button" class="pill-btn" data-open-tab="feed">📰 Лента сайта</button>
-    <button type="button" class="pill-btn green" id="btnApiKey">✅ <span id="apiStatusText">Groq API ключ</span></button>
+    <button type="button" class="pill-btn green" id="btnApiKey"><span id="apiStatusIcon">✅</span> <span id="apiStatusText">Groq API подключён</span></button>
     <a class="pill-btn" href="https://t.me/zakon_vyplaty_rf" target="_blank" rel="noopener">✈️ Открыть канал</a>
   </div>
 
@@ -221,8 +222,8 @@
   <div class="modal-bg" id="apiModal">
     <div class="modal">
       <h3>Настройка Groq API ключа</h3>
-      <p>Ключ хранится только локально в вашем браузере (localStorage) и никуда не передаётся, кроме официального API Groq.</p>
-      <input type="password" id="apiKeyInput" placeholder="gsk_..." />
+      <p>Ключ подхватывается автоматически из <code>config.js</code> (собирается из GitHub Secrets) или сохраняется локально в памяти вашего браузера.</p>
+      <input type="text" id="apiKeyInput" placeholder="gsk_..." />
       <div class="modal-actions">
         <button type="button" class="pill-btn" id="btnCloseModal">Отмена</button>
         <button type="button" class="btn-primary" id="btnSaveKey">Сохранить</button>
@@ -230,10 +231,42 @@
     </div>
   </div>
 
+  <script src="./config.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const STORAGE_KEY = 'groq_api_key_zakon';
       const INITIAL_MSG = 'Привет! Готов помочь с идеями для Shorts, оформлением постов и продвижением канала @zakon_vyplaty_rf.';
+
+      function resolveApiKey() {
+        // 1. Автоподхват из config.js (генерируется GitHub Actions из GROQ_API_KEY)
+        if (window.APP_CONFIG && typeof window.APP_CONFIG.GROQ_API_KEY === 'string') {
+          const cfgKey = window.APP_CONFIG.GROQ_API_KEY.trim();
+          if (cfgKey.startsWith('gsk_')) return cfgKey;
+        }
+
+        // 2. Из URL параметра (?key=gsk_...)
+        const params = new URLSearchParams(window.location.search);
+        const urlKey = params.get('key') || params.get('groq_key');
+        if (urlKey && urlKey.trim().startsWith('gsk_')) {
+          localStorage.setItem(STORAGE_KEY, urlKey.trim());
+          window.history.replaceState({}, document.title, window.location.pathname);
+          return urlKey.trim();
+        }
+
+        // 3. Из localStorage
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && saved.trim().startsWith('gsk_')) return saved.trim();
+
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          const v = localStorage.getItem(k) || '';
+          if (v.trim().startsWith('gsk_')) {
+            localStorage.setItem(STORAGE_KEY, v.trim());
+            return v.trim();
+          }
+        }
+        return '';
+      }
 
       // 1. Вкладки
       const tabs = document.querySelectorAll('.tab-card');
@@ -256,30 +289,47 @@
       // 2. Модальное окно API ключа
       const apiModal = document.getElementById('apiModal');
       const apiKeyInput = document.getElementById('apiKeyInput');
+      const btnApiKey = document.getElementById('btnApiKey');
+      const apiStatusIcon = document.getElementById('apiStatusIcon');
       const apiStatusText = document.getElementById('apiStatusText');
 
       function updateApiStatus() {
-        const key = localStorage.getItem(STORAGE_KEY) || '';
-        apiStatusText.textContent = key.startsWith('gsk_') ? 'Groq API подключён' : 'Указать Groq API';
+        const key = resolveApiKey();
+        if (key) {
+          btnApiKey.className = 'pill-btn green';
+          apiStatusIcon.textContent = '✅';
+          apiStatusText.textContent = 'Groq API подключён';
+        } else {
+          btnApiKey.className = 'pill-btn warn';
+          apiStatusIcon.textContent = '🔑';
+          apiStatusText.textContent = 'Вставить Groq API ключ';
+        }
       }
       updateApiStatus();
 
-      document.getElementById('btnApiKey').addEventListener('click', () => {
-        apiKeyInput.value = localStorage.getItem(STORAGE_KEY) || '';
+      btnApiKey.addEventListener('click', () => {
+        apiKeyInput.value = resolveApiKey();
         apiModal.classList.add('open');
+        setTimeout(() => apiKeyInput.focus(), 50);
       });
       document.getElementById('btnCloseModal').addEventListener('click', () => apiModal.classList.remove('open'));
       document.getElementById('btnSaveKey').addEventListener('click', () => {
-        localStorage.setItem(STORAGE_KEY, apiKeyInput.value.trim());
+        const val = apiKeyInput.value.trim();
+        if (val) {
+          localStorage.setItem(STORAGE_KEY, val);
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+        }
         updateApiStatus();
         apiModal.classList.remove('open');
       });
 
       // 3. Запрос к Groq API
       async function askGroq(promptText) {
-        const key = localStorage.getItem(STORAGE_KEY) || '';
+        const key = resolveApiKey();
         if (!key) {
-          return '⚠️ Ключ Groq API не задан. Нажмите на зелёную кнопку «Указать Groq API» вверху и вставьте ваш ключ (gsk_...).';
+          apiModal.classList.add('open');
+          return '⚠️ Ключ Groq API ещё не загружен. Запустите workflow «Deploy GitHub Pages with Groq Key» во вкладке Actions на GitHub или вставьте ключ gsk_... в открывшееся окно.';
         }
         try {
           const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
