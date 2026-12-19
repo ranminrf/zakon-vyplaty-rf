@@ -2,12 +2,12 @@ import fs from 'fs';
 import path from 'path';
 
 // Все секреты берутся ТОЛЬКО из GitHub Secrets
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const GROQ_API_KEY = process.env.GROQ_API_KEY || '';
 const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
 const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN || '';
 const TG_CHANNEL = process.env.TG_CHANNEL || ''; // Например: @zakon_vyplaty_rf
 
-if (!GEMINI_API_KEY) {
+if (!GROQ_API_KEY) {
     console.error('Ошибка: добавьте GEMINI_API_KEY в Settings -> Secrets and variables -> Actions');
     process.exit(1);
 }
