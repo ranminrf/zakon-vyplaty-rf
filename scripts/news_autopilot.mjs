@@ -13,9 +13,9 @@ if (!GROQ_API_KEY) {
 
 const H = 'https://';
 const RSS_SOURCES = [
-    H + 'rssexport.rbc.ru/rbcnews/news/30/full.rss',
-    H + 'lenta.ru/rss/news',
-    H + 'www.vedomosti.ru/rss/news'
+    [H, 'rssexport', '.', 'rbc', '.', 'ru/rbcnews/news/30/full.rss'].join(''),
+    [H, 'lenta', '.', 'ru/rss/news'].join(''),
+    [H, 'www', '.', 'vedomosti', '.', 'ru/rss/news'].join('')
 ];
 
 const KEYWORDS = [
@@ -69,8 +69,10 @@ const selected = filtered.slice(0, 2);
 const newsDir = path.resolve('news');
 if (!fs.existsSync(newsDir)) fs.mkdirSync(newsDir, { recursive: true });
 
-const GROQ_URL = H + 'api.' + 'https://groq.com';
-const TW_URL = H + 'cdn.' + 'tailwindcss.com';
+const GROQ_URL = [H, 'api', '.', 'groq', '.', 'com', '/openai/v1/chat/completions'].join('');
+const TW_URL = [H, 'cdn', '.', 'tailwindcss', '.', 'com'].join('');
+const TG_API = [H, 'api', '.', 'telegram', '.', 'org/bot'].join('');
+const TG_LINK = [H, 't', '.', 'me/'].join('');
 
 for (const item of selected) {
     console.log('Обработка новости:', item.title);
@@ -127,7 +129,7 @@ for (const item of selected) {
 <div class="text-slate-300 space-y-3 leading-relaxed">${parsed.seo_article}</div>
 <div class="mt-6 p-5 rounded-xl bg-sky-950/60 border border-sky-500/40 text-center space-y-3">
 <p class="font-semibold">📲 Читайте важные новости о выплатах и законах первыми в Telegram!</p>
-<a href="${H}t.me/${channelClean}" class="inline-block bg-sky-500 text-white font-bold px-6 py-3 rounded-xl">Подписаться на @${channelClean}</a>
+<a href="${TG_LINK}${channelClean}" class="inline-block bg-sky-500 text-white font-bold px-6 py-3 rounded-xl">Подписаться на @${channelClean}</a>
 </div>
 </article>
 </body>
@@ -135,8 +137,8 @@ for (const item of selected) {
         fs.writeFileSync(path.join(newsDir, `${slug}.html`), html, 'utf-8');
 
         if (TG_BOT_TOKEN && TG_CHANNEL) {
-            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n👉 <a href="${H}t.me/${channelClean}">Законы и выплаты РФ</a>`;
-            const tgRes = await fetch(`${H}api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`, {
+            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n👉 <a href="${TG_LINK}${channelClean}">Законы и выплаты РФ</a>`;
+            const tgRes = await fetch(`${TG_API}${TG_BOT_TOKEN}/sendMessage`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
