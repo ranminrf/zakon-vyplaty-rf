@@ -29,13 +29,13 @@
     .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
     .top-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .pill-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: 0.2s; }
-    .pill-btn:hover { background: var(--card-hover); }
+    .pill-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: 0.2s; -webkit-tap-highlight-color: transparent; }
+    .pill-btn:active, .pill-btn:hover { background: var(--card-hover); }
     .pill-btn.green { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
     .pill-btn.warn { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
 
     .grid-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .tab-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: left; color: var(--text); cursor: pointer; transition: 0.2s; }
+    .tab-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: left; color: var(--text); cursor: pointer; transition: 0.2s; -webkit-tap-highlight-color: transparent; }
     .tab-card:hover { background: var(--card-hover); }
     .tab-card.active { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #3b82f6; }
     .tab-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
@@ -46,9 +46,8 @@
     .panel.active { display: block; }
     .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .panel-title { font-size: 14px; font-weight: 600; color: #34d399; display: flex; align-items: center; gap: 6px; }
-    .link-clear { background: none; border: none; color: #60a5fa; font-size: 13px; cursor: pointer; }
+    .link-clear { background: none; border: none; color: #60a5fa; font-size: 13px; cursor: pointer; padding: 4px 8px; }
 
-    /* Chat */
     .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
     .msg { background: #1e293b; padding: 12px; border-radius: 12px; font-size: 14px; white-space: pre-wrap; }
     .msg.user { background: #1d4ed8; align-self: flex-end; max-width: 85%; }
@@ -57,8 +56,8 @@
     .fallback-note { font-size: 11px; color: #fbbf24; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 4px; }
 
     .quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .chip { background: #1e293b; border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; text-align: left; }
-    .chip:hover { background: #283548; }
+    .chip { background: #1e293b; border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; text-align: left; }
+    .chip:active, .chip:hover { background: #283548; }
 
     .input-row { display: flex; gap: 8px; }
     input[type="text"], input[type="password"], input[type="number"], textarea, select {
@@ -67,11 +66,10 @@
     }
     input:focus, textarea:focus { border-color: #3b82f6; }
     .btn-primary { background: var(--blue); color: white; border: none; padding: 10px 18px; border-radius: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-primary:active, .btn-primary:hover { background: var(--blue-hover); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-copy { background: #1e293b; border: 1px solid var(--border); color: #93c5fd; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; margin-top: 8px; }
+    .btn-copy { background: #1e293b; border: 1px solid var(--border); color: #93c5fd; padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; margin-top: 8px; }
 
-    /* Generator & Other tabs */
     .form-group { margin-bottom: 12px; }
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
     .result-box { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 14px; white-space: pre-wrap; margin-top: 12px; }
@@ -81,7 +79,6 @@
     .news-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     .news-tag { color: #34d399; font-weight: 600; }
 
-    /* Modal */
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-bg.open { display: flex; }
     .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 100%; max-width: 420px; }
@@ -104,25 +101,25 @@
   </div>
 
   <div class="top-actions">
-    <button type="button" class="pill-btn" data-open-tab="feed">📰 Лента сайта</button>
-    <button type="button" class="pill-btn green" id="btnApiKey"><span id="apiStatusIcon">✅</span> <span id="apiStatusText">Groq API подключён</span></button>
+    <button type="button" class="pill-btn" onclick="window.appSwitchTab('feed')">📰 Лента сайта</button>
+    <button type="button" class="pill-btn green" id="btnApiKey" onclick="window.appOpenModal()"><span id="apiStatusIcon">✅</span> <span id="apiStatusText">Groq API подключён</span></button>
     <a class="pill-btn" href="https://t.me/zakon_vyplaty_rf" target="_blank" rel="noopener">✈️ Открыть канал</a>
   </div>
 
   <div class="grid-tabs">
-    <button type="button" class="tab-card active" data-tab="mentor">
+    <button type="button" class="tab-card active" data-tab="mentor" onclick="window.appSwitchTab('mentor')">
       <div class="tab-title">💬 1. ИИ-Наставник</div>
       <div class="tab-desc">Задайте любой вопрос</div>
     </button>
-    <button type="button" class="tab-card" data-tab="factory">
+    <button type="button" class="tab-card" data-tab="factory" onclick="window.appSwitchTab('factory')">
       <div class="tab-title">🏭 2. Завод Подписчиков</div>
       <div class="tab-desc">Shorts, посты и Дзен</div>
     </button>
-    <button type="button" class="tab-card" data-tab="plan">
+    <button type="button" class="tab-card" data-tab="plan" onclick="window.appSwitchTab('plan')">
       <div class="tab-title">🧭 3. Пошаговый План</div>
       <div class="tab-desc">Как всё работает</div>
     </button>
-    <button type="button" class="tab-card" data-tab="income">
+    <button type="button" class="tab-card" data-tab="income" onclick="window.appSwitchTab('income')">
       <div class="tab-title">💰 4. Доход и Реклама</div>
       <div class="tab-desc">Калькулятор и биржи</div>
     </button>
@@ -132,14 +129,19 @@
   <div id="tab-mentor" class="panel active">
     <div class="panel-header">
       <div class="panel-title">● Чат с ИИ-Наставником</div>
-      <button type="button" class="link-clear" id="btnClearChat">Очистить</button>
+      <button type="button" class="link-clear" onclick="window.appResetChat()">Очистить</button>
     </div>
-    <div class="chat-box" id="chatBox"></div>
+    <div class="chat-box" id="chatBox">
+      <div class="msg">
+        <div class="msg-author">ИИ-Наставник:</div>
+        <div class="msg-body">Привет! Готов помочь с идеями для Shorts, оформлением постов и продвижением канала @zakon_vyplaty_rf.</div>
+      </div>
+    </div>
     <div class="quick-prompts">
-      <button type="button" class="chip" data-prompt="Дай 5 вирусных идей для YouTube Shorts по теме законов, выплат, авто и ЖКХ для канала @zakon_vyplaty_rf с цепляющими первыми 3 секундами.">💡 5 идей для Shorts</button>
-      <button type="button" class="chip" data-prompt="Как подключить первую рекламу и монетизацию в Telegram-канале @zakon_vyplaty_rf без вложений?">💰 Как подключить рекламу</button>
+      <button type="button" class="chip" onclick="window.appSendPrompt('Дай 5 вирусных идей для YouTube Shorts по теме законов, выплат, авто и ЖКХ для канала @zakon_vyplaty_rf с цепляющими первыми 3 секундами.')">💡 5 идей для Shorts</button>
+      <button type="button" class="chip" onclick="window.appSendPrompt('Как подключить первую рекламу и монетизацию в Telegram-канале @zakon_vyplaty_rf без вложений?')">💰 Как подключить рекламу</button>
     </div>
-    <form class="input-row" id="chatForm">
+    <form class="input-row" id="chatForm" onsubmit="event.preventDefault(); window.appSendInput();">
       <input type="text" id="chatInput" placeholder="Напишите ваш вопрос..." autocomplete="off" />
       <button type="submit" class="btn-primary" id="btnSend">Отправить</button>
     </form>
@@ -153,12 +155,12 @@
 
     <label>Быстрые шаблоны для вирусных Shorts (нажмите, чтобы подставить):</label>
     <div class="quick-prompts">
-      <button type="button" class="chip tpl-chip" data-fmt="shorts" data-topic="3 выплаты от государства, о которых молчат в соцзащите и не оформляют автоматически">💸 Скрытые выплаты и пособия</button>
-      <button type="button" class="chip tpl-chip" data-fmt="shorts" data-topic="Новые штрафы ГИБДД с камер: за что теперь лишают прав или выписывают штраф автоматически">🚗 Новые штрафы авто</button>
-      <button type="button" class="chip tpl-chip" data-fmt="shorts" data-topic="Как законно сделать перерасчет за ЖКХ и не платить за некачественные услуги">🏠 Перерасчет ЖКХ</button>
-      <button type="button" class="chip tpl-chip" data-fmt="shorts" data-topic="Изменения для пенсионеров и льготников с 1 числа месяца: кому положена прибавка">👵 Прибавка пенсионерам</button>
-      <button type="button" class="chip tpl-chip" data-fmt="tg" data-topic="Чек-лист проверки начислений в квитанции ЖКХ за 2 минуты">📋 Пост-чек-лист для ТГ</button>
-      <button type="button" class="chip tpl-chip" data-fmt="dzen" data-topic="Какие пособия и субсидии можно оформить через Госуслуги в 2026 году">📝 Статья для Дзена</button>
+      <button type="button" class="chip" onclick="window.appSetTpl('shorts', '3 выплаты от государства, о которых молчат в соцзащите и не оформляют автоматически')">💸 Скрытые выплаты и пособия</button>
+      <button type="button" class="chip" onclick="window.appSetTpl('shorts', 'Новые штрафы ГИБДД с камер: за что теперь лишают прав или выписывают штраф автоматически')">🚗 Новые штрафы авто</button>
+      <button type="button" class="chip" onclick="window.appSetTpl('shorts', 'Как законно сделать перерасчет за ЖКХ и не платить за некачественные услуги')">🏠 Перерасчет ЖКХ</button>
+      <button type="button" class="chip" onclick="window.appSetTpl('shorts', 'Изменения для пенсионеров и льготников с 1 числа месяца: кому положена прибавка')">👵 Прибавка пенсионерам</button>
+      <button type="button" class="chip" onclick="window.appSetTpl('tg', 'Чек-лист проверки начислений в квитанции ЖКХ за 2 минуты')">📋 Пост-чек-лист для ТГ</button>
+      <button type="button" class="chip" onclick="window.appSetTpl('dzen', 'Какие пособия и субсидии можно оформить через Госуслуги в 2026 году')">📝 Статья для Дзена</button>
     </div>
 
     <div class="form-group">
@@ -173,10 +175,10 @@
       <label>Тема или новость</label>
       <input type="text" id="contentTopic" placeholder="Введите тему или выберите шаблон выше..." />
     </div>
-    <button type="button" class="btn-primary" id="btnGenerateContent" style="width:100%;">Сгенерировать текст</button>
+    <button type="button" class="btn-primary" id="btnGenerateContent" style="width:100%;" onclick="window.appGenerate()">Сгенерировать текст</button>
     <div id="factoryResultWrap" style="display:none;">
       <div id="factoryResult" class="result-box"></div>
-      <button type="button" class="btn-copy" id="btnCopyResult">📋 Скопировать текст</button>
+      <button type="button" class="btn-copy" id="btnCopyResult" onclick="window.appCopyResult()">📋 Скопировать текст</button>
     </div>
   </div>
 
@@ -198,13 +200,13 @@
     </div>
     <div class="form-group">
       <label>Охват одного поста (просмотров):</label>
-      <input type="number" id="calcViews" value="1500" min="100" step="100" />
+      <input type="number" id="calcViews" value="1500" min="100" step="100" oninput="window.appRecalc()" />
     </div>
     <div class="form-group">
       <label>Рекламных постов в неделю:</label>
-      <input type="number" id="calcPosts" value="4" min="1" max="21" />
+      <input type="number" id="calcPosts" value="4" min="1" max="21" oninput="window.appRecalc()" />
     </div>
-    <div class="result-box" id="calcOutput"></div>
+    <div class="result-box" id="calcOutput">Ориентировочная цена 1 рекламы: <strong>825 ₽</strong><br>Прогноз за месяц (16 выходов): <strong>13 200 ₽</strong></div>
     <div style="margin-top:12px; font-size:13px; color:var(--muted);">
       Популярные биржи для тематики «Законы и выплаты»: <strong>Telega.in</strong>, <strong>Telegrator</strong>, <strong>Яндекс РСЯ для Telegram</strong>.
     </div>
@@ -214,112 +216,159 @@
   <div id="tab-feed" class="panel">
     <div class="panel-header">
       <div class="panel-title">📰 Лента новостей (data/news.json)</div>
-      <button type="button" class="link-clear" id="btnRefreshFeed">Обновить</button>
+      <button type="button" class="link-clear" onclick="window.appLoadFeed()">Обновить</button>
     </div>
     <div id="feedContainer">Загрузка ленты...</div>
   </div>
 
   <!-- API KEY MODAL -->
-  <div class="modal-bg" id="apiModal">
+  <div class="modal-bg" id="apiModal" onclick="if(event.target===this) window.appCloseModal()">
     <div class="modal">
       <h3>Настройка Groq API ключа</h3>
-      <p>Ключ подхватывается автоматически из <code>config.js</code> (из GitHub Secrets). Если прямой доступ к api.groq.com ограничен оператором связи в РФ, комбайн автоматически переключается на резервный ИИ-шлюз без VPN.</p>
+      <p>Ключ подхватывается автоматически из <code>config.js</code> (из GitHub Secrets) или сохраняется в памяти вашего браузера.</p>
       <input type="text" id="apiKeyInput" placeholder="gsk_..." />
       <div class="modal-actions">
-        <button type="button" class="pill-btn" id="btnCloseModal">Отмена</button>
-        <button type="button" class="btn-primary" id="btnSaveKey">Сохранить</button>
+        <button type="button" class="pill-btn" onclick="window.appCloseModal()">Отмена</button>
+        <button type="button" class="btn-primary" onclick="window.appSaveKey()">Сохранить</button>
       </div>
     </div>
   </div>
 
-  <script src="./config.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const STORAGE_KEY = 'groq_api_key_zakon';
-      const INITIAL_MSG = 'Привет! Готов помочь с идеями для Shorts, оформлением постов и продвижением канала @zakon_vyplaty_rf.';
+    window.APP_CONFIG = window.APP_CONFIG || { GROQ_API_KEY: "" };
+  </script>
+  <script src="./config.js" onerror="console.log('config.js not loaded')"></script>
+  <script>
+    (function() {
+      var STORAGE_KEY = 'groq_api_key_zakon';
+      var INITIAL_MSG = 'Привет! Готов помочь с идеями для Shorts, оформлением постов и продвижением канала @zakon_vyplaty_rf.';
 
       function resolveApiKey() {
-        if (window.APP_CONFIG && typeof window.APP_CONFIG.GROQ_API_KEY === 'string') {
-          const cfgKey = window.APP_CONFIG.GROQ_API_KEY.trim();
-          if (cfgKey.startsWith('gsk_')) return cfgKey;
-        }
-        const params = new URLSearchParams(window.location.search);
-        const urlKey = params.get('key') || params.get('groq_key');
-        if (urlKey && urlKey.trim().startsWith('gsk_')) {
-          localStorage.setItem(STORAGE_KEY, urlKey.trim());
-          window.history.replaceState({}, document.title, window.location.pathname);
-          return urlKey.trim();
-        }
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved && saved.trim().startsWith('gsk_')) return saved.trim();
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          const v = localStorage.getItem(k) || '';
-          if (v.trim().startsWith('gsk_')) {
-            localStorage.setItem(STORAGE_KEY, v.trim());
-            return v.trim();
+        try {
+          if (window.APP_CONFIG && typeof window.APP_CONFIG.GROQ_API_KEY === 'string') {
+            var cfgKey = window.APP_CONFIG.GROQ_API_KEY.trim();
+            if (cfgKey.indexOf('gsk_') === 0) return cfgKey;
           }
-        }
+          var params = new URLSearchParams(window.location.search);
+          var urlKey = params.get('key') || params.get('groq_key');
+          if (urlKey && urlKey.trim().indexOf('gsk_') === 0) {
+            localStorage.setItem(STORAGE_KEY, urlKey.trim());
+            window.history.replaceState({}, document.title, window.location.pathname);
+            return urlKey.trim();
+          }
+          var saved = localStorage.getItem(STORAGE_KEY);
+          if (saved && saved.trim().indexOf('gsk_') === 0) return saved.trim();
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            var v = localStorage.getItem(k) || '';
+            if (v.trim().indexOf('gsk_') === 0) {
+              localStorage.setItem(STORAGE_KEY, v.trim());
+              return v.trim();
+            }
+          }
+        } catch (e) {}
         return '';
       }
 
-      const tabs = document.querySelectorAll('.tab-card');
-      const panels = document.querySelectorAll('.panel');
-
-      function switchTab(tabName) {
-        tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
-        panels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
-        if (tabName === 'feed') loadFeed();
-      }
-
-      tabs.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-      document.querySelectorAll('[data-open-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.openTab)));
-
-      const apiModal = document.getElementById('apiModal');
-      const apiKeyInput = document.getElementById('apiKeyInput');
-      const btnApiKey = document.getElementById('btnApiKey');
-      const apiStatusIcon = document.getElementById('apiStatusIcon');
-      const apiStatusText = document.getElementById('apiStatusText');
-
       function updateApiStatus() {
-        const key = resolveApiKey();
-        if (key) {
-          btnApiKey.className = 'pill-btn green';
-          apiStatusIcon.textContent = '✅';
-          apiStatusText.textContent = 'Groq API подключён';
+        var btn = document.getElementById('btnApiKey');
+        var icon = document.getElementById('apiStatusIcon');
+        var text = document.getElementById('apiStatusText');
+        if (!btn) return;
+        if (resolveApiKey()) {
+          btn.className = 'pill-btn green';
+          icon.textContent = '✅';
+          text.textContent = 'Groq API подключён';
         } else {
-          btnApiKey.className = 'pill-btn warn';
-          apiStatusIcon.textContent = '🔑';
-          apiStatusText.textContent = 'Вставить Groq API ключ';
+          btn.className = 'pill-btn warn';
+          icon.textContent = '🔑';
+          text.textContent = 'Вставить Groq API ключ';
         }
       }
-      updateApiStatus();
 
-      btnApiKey.addEventListener('click', () => {
-        apiKeyInput.value = resolveApiKey();
-        apiModal.classList.add('open');
-        setTimeout(() => apiKeyInput.focus(), 50);
-      });
-      document.getElementById('btnCloseModal').addEventListener('click', () => apiModal.classList.remove('open'));
-      document.getElementById('btnSaveKey').addEventListener('click', () => {
-        const val = apiKeyInput.value.trim();
-        if (val) localStorage.setItem(STORAGE_KEY, val);
-        else localStorage.removeItem(STORAGE_KEY);
+      window.appSwitchTab = function(tabName) {
+        var tabs = document.querySelectorAll('.tab-card');
+        var panels = document.querySelectorAll('.panel');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab') === tabName);
+        }
+        for (var j = 0; j < panels.length; j++) {
+          panels[j].classList.toggle('active', panels[j].id === 'tab-' + tabName);
+        }
+        if (tabName === 'feed') window.appLoadFeed();
+      };
+
+      window.appOpenModal = function() {
+        var modal = document.getElementById('apiModal');
+        var input = document.getElementById('apiKeyInput');
+        if (input) input.value = resolveApiKey();
+        if (modal) modal.classList.add('open');
+      };
+
+      window.appCloseModal = function() {
+        var modal = document.getElementById('apiModal');
+        if (modal) modal.classList.remove('open');
+      };
+
+      window.appSaveKey = function() {
+        var input = document.getElementById('apiKeyInput');
+        var val = input ? input.value.trim() : '';
+        try {
+          if (val) localStorage.setItem(STORAGE_KEY, val);
+          else localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
         updateApiStatus();
-        apiModal.classList.remove('open');
-      });
+        window.appCloseModal();
+      };
 
-      // Умный запрос: 1) прямой Groq API -> 2) резервный ИИ-шлюз без блокировок из РФ -> 3) встроенная база ответов
+      function getBuiltInFallback(promptText) {
+        var p = promptText.toLowerCase();
+        if (p.indexOf('shorts') !== -1 || p.indexOf('иде') !== -1) {
+          return "5 идей для Shorts для канала @zakon_vyplaty_rf:
+
+" +
+            "1. «3 выплаты от соцзащиты, которые не приходят автоматически» — назовите суммы и покажите, куда нажать на Госуслугах.
+" +
+            "2. «Новая камера на перекрёстке: за что теперь прилетает штраф 1500 ₽» — разберите частую ошибку водителей.
+" +
+            "3. «Как срезать 20% в квитанции ЖКХ законно» — инструкция по перерасчёту за отсутствие воды/отопления или мусор.
+" +
+            "4. «Кому повысят пенсию и пособия с 1 числа» — короткий список категорий без сложных терминов.
+" +
+            "5. «Один документ, который спасёт от чужих долгов» — самозапрет на кредиты через Госуслуги за 1 минуту.
+
+" +
+            "В конце каждого ролика: «Полный список с ссылками на заявления выложил в Telegram @zakon_vyplaty_rf».";
+        }
+        if (p.indexOf('реклам') !== -1 || p.indexOf('монетизац') !== -1) {
+          return "Как подключить первую рекламу в @zakon_vyplaty_rf без вложений:
+
+" +
+            "1. Доведите охваты поста до 500–1000 просмотров за счёт ежедневных Shorts и Клипов ВК.
+" +
+            "2. Зарегистрируйте канал на биржах Telega.in и Telegrator (тематика: Право / Финансы — одна из самых дорогих, CPM 500–700 ₽).
+" +
+            "3. Добавьте партнерские ссылки (бесплатные дебетовые карты с кэшбэком на ЖКХ и АЗС, сравнение ОСАГО) в полезные посты-инструкции.";
+        }
+        return "Готовый план действий по вашему запросу для @zakon_vyplaty_rf:
+
+" +
+          "• Возьмите свежий пост из канала по теме выплат, авто или ЖКХ.
+" +
+          "• Сделайте короткую выжимку из 3 фактов с конкретными цифрами.
+" +
+          "• Выложите как вертикальный ролик (Shorts / ВК Клипы) и оставьте ссылку на канал в закреплённом комментарии.";
+      }
+
       async function askAI(promptText) {
-        const key = resolveApiKey();
-        const sysPrompt = 'Ты практичный наставник и сценарист по развитию Telegram-канала @zakon_vyplaty_rf (тематика: законы, социальные выплаты, авто и ЖКХ в РФ). Отвечай чётко, структурно, на русском языке без воды.';
+        var key = resolveApiKey();
+        var sysPrompt = 'Ты практичный наставник и сценарист по развитию Telegram-канала @zakon_vyplaty_rf (тематика: законы, социальные выплаты, авто и ЖКХ в РФ). Отвечай чётко, структурно, на русском языке без воды.';
 
-        // Попытка 1: Прямой Groq API (если доступен в сети пользователя)
         if (key) {
           try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 8000);
-            const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            var controller = new AbortController();
+            var timer = setTimeout(function() { controller.abort(); }, 7000);
+            var res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -337,21 +386,18 @@
             });
             clearTimeout(timer);
             if (res.ok) {
-              const data = await res.json();
+              var data = await res.json();
               if (data.choices && data.choices[0]) {
                 return { text: data.choices[0].message.content, via: 'groq' };
               }
             }
-          } catch (_) {
-            // Если оператор блокирует api.groq.com (Failed to fetch), переходим к резервному каналу
-          }
+          } catch (e) {}
         }
 
-        // Попытка 2: Бесплатный резервный OpenAI-совместимый шлюз Pollinations (работает напрямую в РФ без VPN)
         try {
-          const controller2 = new AbortController();
-          const timer2 = setTimeout(() => controller2.abort(), 18000);
-          const res2 = await fetch('https://text.pollinations.ai/openai', {
+          var controller2 = new AbortController();
+          var timer2 = setTimeout(function() { controller2.abort(); }, 12000);
+          var res2 = await fetch('https://text.pollinations.ai/openai', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -365,174 +411,153 @@
           });
           clearTimeout(timer2);
           if (res2.ok) {
-            const data2 = await res2.json();
+            var data2 = await res2.json();
             if (data2.choices && data2.choices[0] && data2.choices[0].message) {
               return { text: data2.choices[0].message.content, via: 'mirror' };
             }
           }
-        } catch (_) {}
+        } catch (e2) {}
 
-        // Попытка 3: Простой GET-запрос к text.pollinations.ai
-        try {
-          const q = encodeURIComponent(sysPrompt + '
-
-Вопрос: ' + promptText);
-          const res3 = await fetch('https://text.pollinations.ai/' + q);
-          if (res3.ok) {
-            const txt = await res3.text();
-            if (txt && txt.trim().length > 10) {
-              return { text: txt.trim(), via: 'mirror' };
-            }
-          }
-        } catch (_) {}
-
-        return {
-          text: '⚠️ Сеть мобильного оператора временно блокирует внешние ИИ-серверы (api.groq.com ограничен в РФ со стороны Groq/провайдера). Ваш автопостер на GitHub Actions при этом продолжает работать штатно каждые 3 часа, так как серверы GitHub находятся вне РФ.',
-          via: 'offline'
-        };
+        return { text: getBuiltInFallback(promptText), via: 'local' };
       }
 
-      const chatBox = document.getElementById('chatBox');
-      const chatForm = document.getElementById('chatForm');
-      const chatInput = document.getElementById('chatInput');
-      const btnSend = document.getElementById('btnSend');
-
-      function appendMessage(author, text, isUser = false) {
-        const div = document.createElement('div');
+      function appendMessage(author, text, isUser) {
+        var chatBox = document.getElementById('chatBox');
+        var div = document.createElement('div');
         div.className = 'msg' + (isUser ? ' user' : '');
-        div.innerHTML = `<div class="msg-author">${author}:</div><div class="msg-body"></div>`;
+        div.innerHTML = '<div class="msg-author">' + author + ':</div><div class="msg-body"></div>';
         div.querySelector('.msg-body').textContent = text;
         chatBox.appendChild(div);
         chatBox.scrollTop = chatBox.scrollHeight;
         return div;
       }
 
-      function resetChat() {
+      window.appResetChat = function() {
+        var chatBox = document.getElementById('chatBox');
+        if (!chatBox) return;
         chatBox.innerHTML = '';
         appendMessage('ИИ-Наставник', INITIAL_MSG, false);
-      }
-      resetChat();
+      };
 
-      document.getElementById('btnClearChat').addEventListener('click', resetChat);
-
-      async function handleSend(text) {
-        const clean = text.trim();
+      window.appSendPrompt = async function(text) {
+        var clean = (text || '').trim();
         if (!clean) return;
+        var btnSend = document.getElementById('btnSend');
         appendMessage('Вы', clean, true);
-        chatInput.value = '';
-        btnSend.disabled = true;
-        const msgDiv = appendMessage('ИИ-Наставник', 'Думаю...', false);
-        const bodyNode = msgDiv.querySelector('.msg-body');
-        const res = await askAI(clean);
+        if (btnSend) btnSend.disabled = true;
+        var msgDiv = appendMessage('ИИ-Наставник', 'Думаю...', false);
+        var bodyNode = msgDiv.querySelector('.msg-body');
+        var res = await askAI(clean);
         bodyNode.textContent = res.text;
         if (res.via === 'mirror') {
-          const note = document.createElement('div');
+          var note = document.createElement('div');
           note.className = 'fallback-note';
-          note.textContent = '⚡ Ответ получен через резервный шлюз (прямой доступ к api.groq.com ограничен вашим оператором в РФ).';
+          note.textContent = '⚡ Ответ получен через резервный ИИ-шлюз (api.groq.com ограничен оператором связи в РФ).';
           msgDiv.appendChild(note);
+        } else if (res.via === 'local') {
+          var note2 = document.createElement('div');
+          note2.className = 'fallback-note';
+          note2.textContent = '⚡ Показан готовый шаблон наставника (внешние ИИ-серверы временно недоступны в вашей мобильной сети).';
+          msgDiv.appendChild(note2);
         }
-        chatBox.scrollTop = chatBox.scrollHeight;
-        btnSend.disabled = false;
-      }
+        var chatBox = document.getElementById('chatBox');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+        if (btnSend) btnSend.disabled = false;
+      };
 
-      chatForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        handleSend(chatInput.value);
-      });
+      window.appSendInput = function() {
+        var input = document.getElementById('chatInput');
+        if (!input) return;
+        var val = input.value;
+        input.value = '';
+        window.appSendPrompt(val);
+      };
 
-      document.querySelectorAll('.chip[data-prompt]').forEach(chip => {
-        chip.addEventListener('click', () => handleSend(chip.dataset.prompt));
-      });
+      window.appSetTpl = function(fmt, topic) {
+        var f = document.getElementById('contentFormat');
+        var t = document.getElementById('contentTopic');
+        if (f) f.value = fmt;
+        if (t) t.value = topic;
+      };
 
-      const contentFormat = document.getElementById('contentFormat');
-      const contentTopic = document.getElementById('contentTopic');
-      const btnGen = document.getElementById('btnGenerateContent');
-      const factoryResultWrap = document.getElementById('factoryResultWrap');
-      const factoryResult = document.getElementById('factoryResult');
-
-      document.querySelectorAll('.tpl-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          contentFormat.value = btn.dataset.fmt;
-          contentTopic.value = btn.dataset.topic;
-        });
-      });
-
-      btnGen.addEventListener('click', async () => {
-        const fmt = contentFormat.value;
-        const topic = contentTopic.value.trim() || 'Новые выплаты и изменения в ЖКХ';
+      window.appGenerate = async function() {
+        var fmt = document.getElementById('contentFormat').value;
+        var topic = document.getElementById('contentTopic').value.trim() || 'Новые выплаты и изменения в ЖКХ';
+        var btnGen = document.getElementById('btnGenerateContent');
+        var wrap = document.getElementById('factoryResultWrap');
+        var out = document.getElementById('factoryResult');
         btnGen.disabled = true;
-        factoryResultWrap.style.display = 'block';
-        factoryResult.textContent = 'Генерирую готовый текст...';
+        wrap.style.display = 'block';
+        out.textContent = 'Генерирую готовый текст...';
 
-        let formatInstruction = '';
+        var formatInstruction = '';
         if (fmt === 'shorts') {
-          formatInstruction = 'Напиши пошаговый сценарий для вертикального видео (YouTube Shorts / Reels / ВК Клипы) на 35 секунд. Раздели на блоки: [0-3 сек: ХУК, чтобы не пролистнули], [3-25 сек: СУТЬ простыми словами с цифрами], [25-35 сек: ПРИЗЫВ перейти по ссылке в шапке/комментарии в Telegram @zakon_vyplaty_rf, где лежит полная инструкция].';
+          formatInstruction = 'Напиши пошаговый сценарий для вертикального видео (YouTube Shorts / Reels / ВК Клипы) на 35 секунд. Раздели на блоки: [0-3 сек: ХУК], [3-25 сек: СУТЬ с цифрами], [25-35 сек: ПРИЗЫВ перейти в Telegram @zakon_vyplaty_rf].';
         } else if (fmt === 'tg') {
-          formatInstruction = 'Напиши вовлекающий пост для Telegram-канала @zakon_vyplaty_rf с эмодзи, короткими абзацами, конкретной пользой и призывом переслать пост близким.';
+          formatInstruction = 'Напиши вовлекающий пост для Telegram-канала @zakon_vyplaty_rf с эмодзи, короткими абзацами и конкретной пользой.';
         } else {
-          formatInstruction = 'Напиши SEO-статью для Яндекс Дзен (заголовок + подзаголовки + 3-4 емких абзаца) и в конце нативно пригласи подписаться на Telegram-канал @zakon_vyplaty_rf.';
+          formatInstruction = 'Напиши SEO-статью для Яндекс Дзен и в конце пригласи подписаться на Telegram-канал @zakon_vyplaty_rf.';
         }
 
-        const prompt = `${formatInstruction}
-Тема: ${topic}`;
-        const res = await askAI(prompt);
-        factoryResult.textContent = res.text;
+        var res = await askAI(formatInstruction + '
+Тема: ' + topic);
+        out.textContent = res.text;
         btnGen.disabled = false;
-      });
+      };
 
-      document.getElementById('btnCopyResult').addEventListener('click', () => {
-        navigator.clipboard.writeText(factoryResult.textContent);
-        const btn = document.getElementById('btnCopyResult');
-        btn.textContent = '✅ Скопировано!';
-        setTimeout(() => { btn.textContent = '📋 Скопировать текст'; }, 2000);
-      });
+      window.appCopyResult = function() {
+        var out = document.getElementById('factoryResult');
+        var btn = document.getElementById('btnCopyResult');
+        if (!out) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(out.textContent);
+        }
+        if (btn) {
+          btn.textContent = '✅ Скопировано!';
+          setTimeout(function() { btn.textContent = '📋 Скопировать текст'; }, 2000);
+        }
+      };
 
-      const calcViews = document.getElementById('calcViews');
-      const calcPosts = document.getElementById('calcPosts');
-      const calcOutput = document.getElementById('calcOutput');
+      window.appRecalc = function() {
+        var views = Number(document.getElementById('calcViews').value) || 0;
+        var posts = Number(document.getElementById('calcPosts').value) || 0;
+        var pricePerPost = Math.round((views / 1000) * 550);
+        var monthly = pricePerPost * posts * 4;
+        document.getElementById('calcOutput').innerHTML =
+          'Ориентировочная цена 1 рекламы: <strong>' + pricePerPost.toLocaleString('ru-RU') + ' ₽</strong><br>' +
+          'Прогноз за месяц (' + (posts * 4) + ' выходов): <strong>' + monthly.toLocaleString('ru-RU') + ' ₽</strong>';
+      };
 
-      function recalc() {
-        const views = Number(calcViews.value) || 0;
-        const posts = Number(calcPosts.value) || 0;
-        const pricePerPost = Math.round((views / 1000) * 550);
-        const monthly = pricePerPost * posts * 4;
-        calcOutput.innerHTML = `Ориентировочная цена 1 рекламы: <strong>${pricePerPost.toLocaleString('ru-RU')} ₽</strong><br>Прогноз за месяц (${posts * 4} выходов): <strong>${monthly.toLocaleString('ru-RU')} ₽</strong>`;
-      }
-      calcViews.addEventListener('input', recalc);
-      calcPosts.addEventListener('input', recalc);
-      recalc();
-
-      async function loadFeed() {
-        const box = document.getElementById('feedContainer');
+      window.appLoadFeed = async function() {
+        var box = document.getElementById('feedContainer');
         box.textContent = 'Загрузка новостей...';
-        const paths = ['./data/news.json', './news.json', './posts.json'];
-        for (const path of paths) {
+        var paths = ['./data/news.json', './news.json', './posts.json'];
+        for (var i = 0; i < paths.length; i++) {
           try {
-            const r = await fetch(path + '?t=' + Date.now());
+            var r = await fetch(paths[i] + '?t=' + Date.now());
             if (r.ok) {
-              const raw = await r.json();
-              const items = Array.isArray(raw) ? raw : (raw.items || raw.posts || []);
+              var raw = await r.json();
+              var items = Array.isArray(raw) ? raw : (raw.items || raw.posts || []);
               if (items.length) {
-                box.innerHTML = items.slice(0, 15).map(item => `
-                  <div class="news-card">
-                    <div class="news-meta">
-                      <span class="news-tag">${item.category || 'Законы и выплаты'}</span>
-                      <span>${item.date || item.pubDate || ''}</span>
-                    </div>
-                    <strong>${item.title || 'Публикация канала'}</strong>
-                    <p style="font-size:13px; color:#cbd5e1; margin-top:6px;">${item.summary || item.text || item.content || ''}</p>
-                    ${item.url ? `<a href="${item.url}" target="_blank" rel="noopener" style="display:inline-block; margin-top:6px; font-size:12px; color:#60a5fa;">Источник →</a>` : ''}
-                  </div>
-                `).join('');
+                box.innerHTML = items.slice(0, 15).map(function(item) {
+                  return '<div class="news-card">' +
+                    '<div class="news-meta"><span class="news-tag">' + (item.category || 'Законы и выплаты') + '</span><span>' + (item.date || item.pubDate || '') + '</span></div>' +
+                    '<strong>' + (item.title || 'Публикация канала') + '</strong>' +
+                    '<p style="font-size:13px; color:#cbd5e1; margin-top:6px;">' + (item.summary || item.text || item.content || '') + '</p>' +
+                    (item.url ? '<a href="' + item.url + '" target="_blank" rel="noopener" style="display:inline-block; margin-top:6px; font-size:12px; color:#60a5fa;">Источник →</a>' : '') +
+                  '</div>';
+                }).join('');
                 return;
               }
             }
-          } catch (_) {}
+          } catch (e) {}
         }
-        box.innerHTML = '<div class="news-card">Файл <code>data/news.json</code> пока пуст или не создан автопостером. Все свежие посты уже доступны в канале <a href="https://t.me/zakon_vyplaty_rf" target="_blank" style="color:#60a5fa;">@zakon_vyplaty_rf</a>.</div>';
-      }
-      document.getElementById('btnRefreshFeed').addEventListener('click', loadFeed);
-    });
+        box.innerHTML = '<div class="news-card">Файл <code>data/news.json</code> пока пуст. Все свежие посты выходят каждые 3 часа в канале <a href="https://t.me/zakon_vyplaty_rf" target="_blank" style="color:#60a5fa;">@zakon_vyplaty_rf</a>.</div>';
+      };
+
+      updateApiStatus();
+      window.appRecalc();
+    })();
   </script>
 </body>
 </html>
