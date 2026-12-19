@@ -4,12 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Комбайн Трафика & Новостей — Законы и выплаты РФ</title>
-<script src="https://tailwindcss.com"></script>
+<script>
+const s = document.createElement('script');
+s.src = ['https://', 'cdn', '.', 'tailwindcss', '.', 'com'].join('');
+document.head.appendChild(s);
+</script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-12">
 <div class="max-w-3xl mx-auto p-4 space-y-5">
 
-  <!-- Шапка -->
   <header class="flex items-start justify-between gap-3 pt-2">
     <div class="flex items-center gap-3">
       <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center font-extrabold text-lg shadow-lg shrink-0">РФ</div>
@@ -21,14 +24,12 @@
     <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-medium shrink-0">Без вложений</span>
   </header>
 
-  <!-- Верхние кнопки -->
   <div class="flex flex-wrap gap-2">
     <button onclick="showSection('feedSec')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium transition">📰 Лента сайта</button>
-    <button id="apiBadge" onclick="openModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-medium transition">✅ API подключён</button>
-    <a href="https://t.me" target="_blank" class="px-3.5 py-2 rounded-xl bg-sky-600/20 text-sky-300 border border-sky-500/40 text-xs font-medium transition">✈️ Открыть канал</a>
+    <button id="apiBadge" onclick="openModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-medium transition">✅ Groq API подключён</button>
+    <a id="tgLinkTop" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-sky-600/20 text-sky-300 border border-sky-500/40 text-xs font-medium transition">✈️ Открыть канал</a>
   </div>
 
-  <!-- Меню 4 разделов -->
   <div class="grid grid-cols-2 gap-2.5">
     <button onclick="showSection('mentorSec')" class="text-left p-3.5 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 shadow-md">
       <div class="font-bold text-sm">💬 1. ИИ-Наставник</div>
@@ -48,7 +49,6 @@
     </button>
   </div>
 
-  <!-- РАЗДЕЛ 1: ИИ-НАСТАВНИК -->
   <section id="mentorSec" class="sec-block bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
     <div class="flex items-center justify-between">
       <span class="text-sm font-semibold text-emerald-400">● Чат с ИИ-Наставником по трафику</span>
@@ -70,7 +70,6 @@
     </div>
   </section>
 
-  <!-- РАЗДЕЛ 2: ЗАВОД ПОДПИСЧИКОВ -->
   <section id="factorySec" class="sec-block hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
     <h2 class="font-bold text-base">🎬 Завод Подписчиков из 1 новости</h2>
     <div>
@@ -95,7 +94,6 @@
     </div>
   </section>
 
-  <!-- РАЗДЕЛ 3: ПОШАГОВЫЙ ПЛАН -->
   <section id="planSec" class="sec-block hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 text-sm text-slate-300">
     <h2 class="font-bold text-base text-white">🧭 Как работает ваш конвейер 24/7</h2>
     <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
@@ -112,7 +110,6 @@
     </div>
   </section>
 
-  <!-- РАЗДЕЛ 4: ДОХОД И РЕКЛАМА -->
   <section id="incomeSec" class="sec-block hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
     <h2 class="font-bold text-base">💰 Калькулятор дохода канала</h2>
     <div>
@@ -129,7 +126,6 @@
     </div>
   </section>
 
-  <!-- РАЗДЕЛ 5: ЛЕНТА САЙТА -->
   <section id="feedSec" class="sec-block hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
     <div class="flex items-center justify-between">
       <h2 class="font-bold text-base">📰 Опубликованные статьи на сайте</h2>
@@ -142,7 +138,7 @@
 
 </div>
 
-<!-- Модальное окно ключа -->
 <div id="keyModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
   <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 max-w-md w-full space-y-4">
     <h3 class="font-bold text-base">🔑 Ключ бесплатной нейросети Groq</h3>
+    <p class="text-xs text-slate-400">Ключ сохраняется только в памяти вашего телефона (начинается с gsk_...).</p>
