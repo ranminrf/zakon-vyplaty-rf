@@ -237,9 +237,9 @@ for (const item of selected) {
 </html>`;
         fs.writeFileSync(path.join(newsDir, `${slug}.html`), html, 'utf-8');
 
-        // 2. Публикация в Telegram с открытой ссылкой https://t.me/..., чтобы Синхробот Дзена делал её кликабельной
+        // 2. Публикация в Telegram: используем @username и ссылку на сайт-переходник, т.к. Дзен подменяет прямые ссылки t.me в постах на ссылку своего канала
         if (TG_BOT_TOKEN && TG_CHANNEL) {
-            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n📲 Таблицы выплат и образцы заявлений в нашем Telegram-канале:\n👉 ${tgUrlDirect}`;
+            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n📲 Таблицы выплат и образцы заявлений — в нашем Telegram-канале: <b>@${channelClean}</b>\n👉 Подробный разбор: ${SITE_URL}/news/${slug}.html`;
             const tgRes = await fetch(`${TG_API}${TG_BOT_TOKEN}/sendMessage`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
