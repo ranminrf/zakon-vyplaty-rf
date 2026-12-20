@@ -145,6 +145,19 @@ function escapeXml(str) {
         .replace(/'/g, '&apos;');
 }
 
+function stripHtml(html) {
+    return String(html || '')
+        .replace(/<\/p>\s*<p[^>]*>/gi, '\n\n')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&quot;/g, '"')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .trim();
+}
+
 const activeModel = await getActiveModel();
 const todayStr = new Date().toLocaleDateString('ru-RU');
 let publishedCount = 0;
@@ -198,13 +211,16 @@ for (const item of selected) {
         const channelClean = TG_CHANNEL.replace('@', '');
         const tgUrlWithUtm = `${TG_LINK}${channelClean}`;
 
-        // 1. Сохраняем HTML-страницу для сайта и RSS Яндекс Дзена
+        // 1. Сохраняем HTML-страницу для сайта и RSS (с мета-тегами для красивого предпросмотра в ВК)
         const html = `<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${parsed.seo_title} — Законы и выплаты РФ</title>
+<meta name="description" content="${escapeXml(parsed.tg_body.replace(/\n+/g, ' ').slice(0, 220))}">
+<meta property="og:title" content="${escapeXml(parsed.tg_title)}">
+<meta property="og:description" content="${escapeXml(parsed.tg_body.replace(/\n+/g, ' ').slice(0, 220))}">
 <script src="${TW_URL}"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 p-4 md:p-8 max-w-3xl mx-auto font-sans">
@@ -262,7 +278,7 @@ for (const item of selected) {
     }
 }
 
-// 4. Обновляем feed.json и генерируем dzen_rss.xml для автопостинга в Яндекс Дзен
+// 4. Обновляем feed.json и генерируем dzen_rss.xml с чистым <description> для ВКонтакте
 const files = fs.readdirSync(newsDir).filter(f => f.endsWith('.html')).reverse();
 const recentFiles = files.slice(0, 30);
 
@@ -271,9 +287,12 @@ const feed = recentFiles.map(f => {
     const h1 = content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
     const bodyMatch = content.match(/<div class="text-slate-300[^>]*>([\s\S]*?)<\/div>/i);
     const stat = fs.statSync(path.join(newsDir, f));
+    const articleHtml = bodyMatch ? bodyMatch[1].trim() : '';
+    const plainText = stripHtml(articleHtml);
     return {
         title: h1 ? h1[1].trim() : f,
-        articleHtml: bodyMatch ? bodyMatch[1].trim() : '',
+        articleHtml,
+        plainText,
         url: `${SITE_URL}/news/${f}`,
         date: todayStr,
         pubDate: stat.mtime.toUTCString()
@@ -282,15 +301,17 @@ const feed = recentFiles.map(f => {
 
 fs.writeFileSync('feed.json', JSON.stringify(feed.map(({ title, url, date }) => ({ title, url, date })), null, 2), 'utf-8');
 
-// Генерация полноценной RSS-ленты для Яндекс Дзена (https://ranminrf.github.io/zakon-vyplaty-rf/dzen_rss.xml)
+// Генерация RSS-ленты с чистым <description> (для красивых постов в ВК) и <content:encoded>
 const rssItemsXml = feed.map(item => {
     const channelClean = TG_CHANNEL.replace('@', '');
+    const vkCleanDesc = `${item.plainText.slice(0, 650)}\n\n📲 Подробные памятки, таблицы выплат и образцы заявлений — в нашем Telegram-канале: ${TG_LINK}${channelClean}?start=vk_rss`;
     const fullContent = `${item.articleHtml}<p><strong>📲 Подробные памятки, таблицы выплат и образцы заявлений — в нашем Telegram-канале: <a href="${TG_LINK}${channelClean}?start=dzen_rss">@${channelClean}</a></strong></p>`;
     return `  <item>
     <title>${escapeXml(item.title)}</title>
     <link>${escapeXml(item.url)}</link>
     <guid isPermaLink="true">${escapeXml(item.url)}</guid>
     <pubDate>${escapeXml(item.pubDate)}</pubDate>
+    <description>${escapeXml(vkCleanDesc)}</description>
     <content:encoded><![CDATA[${fullContent}]]></content:encoded>
   </item>`;
 }).join('\n');
@@ -307,4 +328,4 @@ ${rssItemsXml}
 </rss>`;
 
 fs.writeFileSync('dzen_rss.xml', dzenRssXml, 'utf-8');
-console.log('RSS-лента для Яндекс Дзена обновлена: dzen_rss.xml');
+console.log('RSS-лента для ВКонтакте и Дзена обновлена: dzen_rss.xml');
