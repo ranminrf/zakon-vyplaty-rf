@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Комбайн Pro • Telegram + MAX</title>
+  <title>Комбайн Pro • Telegram + ВК + Дзен</title>
   <style>
     :root {
       --bg-main: #070b14;
@@ -56,7 +56,7 @@
 
     .title-wrap { flex: 1; min-width: 0; }
     .title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    h1 { font-size: 18.5px; font-weight: 800; letter-spacing: -0.3px; color: #fff; }
+    h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; color: #fff; }
     .pill-live {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(16, 185, 129, 0.14); color: #34d399;
@@ -109,7 +109,7 @@
     #nav-autopilot:checked ~ .grid-tabs label[for="nav-autopilot"],
     #nav-constructor:checked ~ .grid-tabs label[for="nav-constructor"],
     #nav-links:checked ~ .grid-tabs label[for="nav-links"],
-    #nav-checklist:checked ~ .grid-tabs label[for="nav-checklist"],
+    #nav-traffic:checked ~ .grid-tabs label[for="nav-traffic"],
     #nav-ads:checked ~ .grid-tabs label[for="nav-ads"],
     #nav-income:checked ~ .grid-tabs label[for="nav-income"] {
       background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%);
@@ -119,7 +119,7 @@
     #nav-autopilot:checked ~ .grid-tabs label[for="nav-autopilot"] .tab-icon,
     #nav-constructor:checked ~ .grid-tabs label[for="nav-constructor"] .tab-icon,
     #nav-links:checked ~ .grid-tabs label[for="nav-links"] .tab-icon,
-    #nav-checklist:checked ~ .grid-tabs label[for="nav-checklist"] .tab-icon,
+    #nav-traffic:checked ~ .grid-tabs label[for="nav-traffic"] .tab-icon,
     #nav-ads:checked ~ .grid-tabs label[for="nav-ads"] .tab-icon,
     #nav-income:checked ~ .grid-tabs label[for="nav-income"] .tab-icon {
       background: rgba(255, 255, 255, 0.22);
@@ -127,7 +127,7 @@
     #nav-autopilot:checked ~ .grid-tabs label[for="nav-autopilot"] .tab-desc,
     #nav-constructor:checked ~ .grid-tabs label[for="nav-constructor"] .tab-desc,
     #nav-links:checked ~ .grid-tabs label[for="nav-links"] .tab-desc,
-    #nav-checklist:checked ~ .grid-tabs label[for="nav-checklist"] .tab-desc,
+    #nav-traffic:checked ~ .grid-tabs label[for="nav-traffic"] .tab-desc,
     #nav-ads:checked ~ .grid-tabs label[for="nav-ads"] .tab-desc,
     #nav-income:checked ~ .grid-tabs label[for="nav-income"] .tab-desc {
       color: #dbeafe;
@@ -145,7 +145,7 @@
     #nav-autopilot:checked ~ #tab-autopilot,
     #nav-constructor:checked ~ #tab-constructor,
     #nav-links:checked ~ #tab-links,
-    #nav-checklist:checked ~ #tab-checklist,
+    #nav-traffic:checked ~ #tab-traffic,
     #nav-ads:checked ~ #tab-ads,
     #nav-income:checked ~ #tab-income { display: block; }
 
@@ -163,7 +163,7 @@
       border-radius: 14px; padding: 12px;
     }
     .metric-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
-    .metric-val { font-size: 13.5px; font-weight: 700; color: #f8fafc; }
+    .metric-val { font-size: 13px; font-weight: 700; color: #f8fafc; }
     .metric-val.ok { color: #34d399; }
     .metric-val.err { color: #f87171; }
 
@@ -178,19 +178,19 @@
 
     .form-group { margin-bottom: 12px; }
     label.field-lbl { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
-    input[type="text"], input[type="number"], select, textarea {
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
       width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main);
       padding: 11px 14px; border-radius: 12px; font-size: 14px; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     textarea { min-height: 82px; resize: vertical; }
 
-    .quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip {
       background: var(--bg-input); border: 1px solid var(--border); color: #e2e8f0;
-      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .chip.active { background: rgba(37, 99, 235, 0.25); border-color: #60a5fa; color: #fff; }
+    .chip.active, .chip:active { background: rgba(37, 99, 235, 0.25); border-color: #60a5fa; color: #fff; }
 
     .preview-card {
       background: var(--bg-input); border: 1px solid rgba(99, 132, 255, 0.25);
@@ -205,6 +205,7 @@
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
     }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-copy {
       background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4);
       color: #6ee7b7; padding: 11px 16px; border-radius: 12px; font-size: 13px;
@@ -212,16 +213,22 @@
     }
     .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .progress-wrap { background: var(--bg-input); border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--border); }
-    .progress-bar { height: 100%; background: linear-gradient(90deg, #10b981, #3b82f6); width: 0%; transition: width 0.25s ease; }
-    .check-item {
-      display: flex; align-items: flex-start; gap: 10px;
+    .chart-box {
       background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; cursor: pointer;
+      border-radius: 14px; padding: 14px 12px 10px; margin-top: 12px;
     }
-    .check-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: #10b981; flex-shrink: 0; }
-    .check-text { font-size: 13.5px; color: #e2e8f0; }
-    .check-item.done .check-text { text-decoration: line-through; color: #64748b; }
+    .chart-bars {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 6px; height: 95px; padding-top: 18px;
+    }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .bar-val { font-size: 10px; color: #6ee7b7; font-weight: 700; margin-bottom: 3px; }
+    .bar-fill {
+      width: 100%; max-width: 28px; min-height: 6px;
+      background: linear-gradient(180deg, #3b82f6 0%, #10b981 100%);
+      border-radius: 6px 6px 2px 2px; transition: height 0.3s ease;
+    }
+    .bar-date { font-size: 9.5px; color: #64748b; margin-top: 5px; }
 
     .log-item {
       display: flex; justify-content: space-between; align-items: center;
@@ -229,6 +236,14 @@
       border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 13px;
     }
     .log-badge { background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 3px 8px; border-radius: 8px; font-weight: 700; }
+
+    .funnel-step {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px; margin-bottom: 10px;
+    }
+    .funnel-head { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #60a5fa; margin-bottom: 5px; }
+    .funnel-body { font-size: 13px; color: #cbd5e1; }
+    .funnel-body code { background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 6px; color: #6ee7b7; font-size: 12px; }
 
     .income-hero {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(37, 99, 235, 0.16));
@@ -242,6 +257,9 @@
     .exchange-item { background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
     .exchange-item strong { color: #60a5fa; }
 
+    .token-box {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
     .footer-note { text-align: center; font-size: 11px; color: #64748b; margin-top: 20px; }
   </style>
 </head>
@@ -250,7 +268,7 @@
   <input type="radio" name="nav" id="nav-autopilot" class="tab-radio" checked />
   <input type="radio" name="nav" id="nav-constructor" class="tab-radio" />
   <input type="radio" name="nav" id="nav-links" class="tab-radio" />
-  <input type="radio" name="nav" id="nav-checklist" class="tab-radio" />
+  <input type="radio" name="nav" id="nav-traffic" class="tab-radio" />
   <input type="radio" name="nav" id="nav-ads" class="tab-radio" />
   <input type="radio" name="nav" id="nav-income" class="tab-radio" />
 
@@ -259,7 +277,7 @@
       <div class="logo-badge">РФ</div>
       <div class="title-wrap">
         <div class="title-row">
-          <h1>Комбайн • ТГ + MAX</h1>
+          <h1>Комбайн • ТГ + ВК + Дзен</h1>
           <span class="pill-live"><span class="pulse-dot"></span>24/7 Автомат</span>
         </div>
         <div class="subtitle">Законы • Выплаты • Авто • ЖКХ</div>
@@ -273,24 +291,24 @@
 
   <div class="grid-tabs">
     <label for="nav-autopilot" class="tab-card">
-      <div class="tab-top"><div class="tab-icon">📡</div><div class="tab-title">1. Автопилот ТГ+MAX</div></div>
-      <div class="tab-desc">Пульс и ручной запуск</div>
+      <div class="tab-top"><div class="tab-icon">📡</div><div class="tab-title">1. Автопилот 3в1</div></div>
+      <div class="tab-desc">ТГ, ВК, Дзен • Пуск в 1 клик</div>
     </label>
     <label for="nav-constructor" class="tab-card">
       <div class="tab-top"><div class="tab-icon">✍️</div><div class="tab-title">2. Сборщик Поста</div></div>
-      <div class="tab-desc">Офлайн для ТГ, MAX, Shorts</div>
+      <div class="tab-desc">Тексты для ТГ, ВК и Дзена</div>
     </label>
     <label for="nav-links" class="tab-card">
-      <div class="tab-top"><div class="tab-icon">🔗</div><div class="tab-title">3. Ссылки и Трекер</div></div>
-      <div class="tab-desc">Метки трафика и рост</div>
+      <div class="tab-top"><div class="tab-icon">🔗</div><div class="tab-title">3. График и Ссылки</div></div>
+      <div class="tab-desc">Динамика роста и метки</div>
     </label>
-    <label for="nav-checklist" class="tab-card">
-      <div class="tab-top"><div class="tab-icon">✅</div><div class="tab-title">4. Чек-лист Роста</div></div>
-      <div class="tab-desc">Задачи на каждый день</div>
+    <label for="nav-traffic" class="tab-card">
+      <div class="tab-top"><div class="tab-icon">🧲</div><div class="tab-title">4. Авто-трафик</div></div>
+      <div class="tab-desc">Воронки из Дзена и ВК</div>
     </label>
     <label for="nav-ads" class="tab-card">
       <div class="tab-top"><div class="tab-icon">📣</div><div class="tab-title">5. Промо-шаблоны</div></div>
-      <div class="tab-desc">Тексты для рекламы</div>
+      <div class="tab-desc">Посты и хвосты для трафика</div>
     </label>
     <label for="nav-income" class="tab-card">
       <div class="tab-top"><div class="tab-icon">💎</div><div class="tab-title">6. Доход и Биржи</div></div>
@@ -298,17 +316,17 @@
     </label>
   </div>
 
-  <!-- TAB 1 -->
+  <!-- TAB 1: АВТОПИЛОТ -->
   <div id="tab-autopilot" class="panel">
     <div class="panel-header">
-      <div class="panel-title">📡 Состояние автопостера (Telegram + MAX)</div>
+      <div class="panel-title">📡 Состояние автопостера (ТГ + ВК + Дзен)</div>
       <button type="button" class="btn-ghost" onclick="checkGithubStatus()">↻ Обновить</button>
     </div>
 
     <div class="metrics-grid">
       <div class="metric-box">
-        <div class="metric-lbl">Площадки выгрузки</div>
-        <div class="metric-val ok">Telegram + MAX</div>
+        <div class="metric-lbl">Площадки</div>
+        <div class="metric-val ok">Telegram + ВК + Дзен</div>
       </div>
       <div class="metric-box">
         <div class="metric-lbl">Интервал постов</div>
@@ -325,19 +343,39 @@
     </div>
 
     <div class="info-banner">
-      Автопостер <code>scripts/news_autopilot.mjs</code> работает на серверах GitHub и автоматически отправляет посты в <strong>@zakon_vyplaty_rf</strong> (и в <strong>MAX</strong> после добавления <code>MAX_BOT_TOKEN</code> и <code>MAX_CHAT_ID</code>).
+      Робот <code>scripts/news_autopilot.mjs</code> постит в <strong>@zakon_vyplaty_rf</strong>, дублирует на стену <strong>ВКонтакте</strong> (через <code>VK_TOKEN</code>) и отдаёт в <strong>Яндекс Дзен</strong> (через RSS-ленту или автопостинг).
     </div>
 
     <div class="btn-grid">
-      <a class="btn-primary" href="https://github.com/ranminrf/zakon-vyplaty-rf/actions" target="_blank" rel="noopener">▶️ Запустить сейчас</a>
+      <button type="button" class="btn-primary" id="btnTriggerRun" onclick="triggerGithubWorkflow()">▶️ Опубликовать сейчас</button>
       <a class="action-chip tg" style="height:44px;" href="https://t.me/zakon_vyplaty_rf" target="_blank" rel="noopener">📲 Открыть канал</a>
+    </div>
+    <div id="triggerFeedback" style="font-size:12px; color:#94a3b8; margin-top:8px; text-align:center;"></div>
+
+    <div class="token-box">
+      <label class="field-lbl">🔑 GitHub Токен (для запуска кнопки выше в 1 клик):</label>
+      <div class="btn-grid">
+        <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxx" />
+        <button type="button" class="btn-ghost" style="height:43px;" onclick="saveGhToken()">💾 Сохранить ключ</button>
+      </div>
+      <div style="font-size:11px; color:#64748b; margin-top:6px;">
+        Создаётся в GitHub → Settings → Developer settings → Personal access tokens (права <code>workflow</code>). Хранится только в вашем телефоне.
+      </div>
     </div>
   </div>
 
-  <!-- TAB 2 -->
+  <!-- TAB 2: СБОРЩИК ПОСТА -->
   <div id="tab-constructor" class="panel">
     <div class="panel-header">
-      <div class="panel-title">✍️ Офлайн-сборщик поста / Shorts</div>
+      <div class="panel-title">✍️ Быстрый сборщик поста (ТГ / ВК / Дзен)</div>
+    </div>
+
+    <label class="field-lbl">⚡ Горячие темы (нажмите, чтобы подставить):</label>
+    <div class="quick-prompts">
+      <button type="button" class="chip" onclick="applyPreset(0)">💰 Новые выплаты</button>
+      <button type="button" class="chip" onclick="applyPreset(1)">🏠 Перерасчёт ЖКХ</button>
+      <button type="button" class="chip" onclick="applyPreset(2)">🚗 Штраф с камер</button>
+      <button type="button" class="chip" onclick="applyPreset(3)">👵 Доплата к пенсии</button>
     </div>
 
     <div class="form-group">
@@ -362,10 +400,11 @@
     </div>
 
     <div class="form-group">
-      <label class="field-lbl">Формат</label>
-      <select id="postMode" onchange="buildOfflinePost()">
-        <option value="tg">Пост для Telegram и MAX</option>
-        <option value="shorts">Текст-суфлёр для озвучки Shorts</option>
+      <label class="field-lbl">Площадка для текста</label>
+      <select id="postPlatform" onchange="buildOfflinePost()">
+        <option value="tg">Пост для Telegram (@zakon_vyplaty_rf)</option>
+        <option value="vk">Пост для ВКонтакте (со ссылкой на ТГ)</option>
+        <option value="dzen">Пост / статья для Яндекс Дзен (со ссылкой на ТГ)</option>
       </select>
     </div>
 
@@ -379,61 +418,72 @@
     <button type="button" class="btn-copy" id="btnCopyPost" onclick="copyBuiltPost()">📋 Скопировать готовый текст</button>
   </div>
 
-  <!-- TAB 3 -->
+  <!-- TAB 3: ГРАФИК И ССЫЛКИ -->
   <div id="tab-links" class="panel">
     <div class="panel-header">
-      <div class="panel-title">🔗 Генератор ссылок и учёт роста</div>
+      <div class="panel-title">📈 График роста и метки трафика</div>
     </div>
 
-    <div class="form-group">
-      <label class="field-lbl">Откуда идёт трафик (источник):</label>
-      <select id="utmSource" onchange="buildInviteLink()">
-        <option value="shorts">YouTube Shorts</option>
-        <option value="max">Канал / группа MAX</option>
-        <option value="dzen">Яндекс Дзен</option>
-        <option value="vp">Взаимопиар (ВП) в Telegram</option>
-        <option value="ok">Одноклассники</option>
-      </select>
+    <div class="btn-grid">
+      <input type="number" id="subsCount" placeholder="Подписчиков (напр. 420)" />
+      <button type="button" class="btn-primary" onclick="addSubsLog()">+ Записать</button>
     </div>
 
-    <div class="form-group">
-      <label class="field-lbl">Метка ролика или канала (латиницей, например: <code>vyplaty_1</code>):</label>
-      <input type="text" id="utmTag" value="promo_1" oninput="buildInviteLink()" />
+    <div class="chart-box" id="subsChartBox" style="display:none;">
+      <div style="font-size:11px; color:#94a3b8; margin-bottom:2px;">Динамика подписчиков:</div>
+      <div class="chart-bars" id="subsChartBars"></div>
     </div>
 
-    <div id="inviteLinkOut" class="preview-card" style="font-size:13px;">https://t.me/zakon_vyplaty_rf?start=shorts_promo_1</div>
-    <button type="button" class="btn-copy" id="btnCopyLink" onclick="copyInviteLink()">📋 Скопировать ссылку с меткой</button>
+    <div id="subsLogList"><div style="font-size:12px; color:#64748b; margin-top:8px;">Введите текущее число подписчиков, чтобы увидеть график роста.</div></div>
 
     <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
-      <div class="panel-title" style="margin-bottom:10px;">📈 Журнал подписчиков (в памяти телефона)</div>
+      <div class="panel-title" style="margin-bottom:10px;">🔗 Ссылка с меткой для Дзена, ВК и рекламы</div>
       <div class="btn-grid">
-        <input type="number" id="subsCount" placeholder="Подписчиков (напр. 350)" />
-        <button type="button" class="btn-primary" onclick="addSubsLog()">+ Записать</button>
+        <select id="utmSource" onchange="buildInviteLink()">
+          <option value="dzen">Яндекс Дзен</option>
+          <option value="vk">ВКонтакте (группа)</option>
+          <option value="vp">Взаимопиар (ВП) в ТГ</option>
+          <option value="ok">Одноклассники</option>
+        </select>
+        <input type="text" id="utmTag" value="auto_1" oninput="buildInviteLink()" />
       </div>
-      <div id="subsLogList"><div style="font-size:12px; color:#64748b; margin-top:8px;">Пока нет записей. Введите текущее число подписчиков, чтобы отслеживать рост.</div></div>
+      <div id="inviteLinkOut" class="preview-card" style="font-size:13px; margin-top:10px;">https://t.me/zakon_vyplaty_rf?start=dzen_auto_1</div>
+      <button type="button" class="btn-copy" id="btnCopyLink" onclick="copyInviteLink()">📋 Скопировать ссылку</button>
     </div>
   </div>
 
-  <!-- TAB 4 (Сразу заполненный HTML + сохранение в localStorage) -->
-  <div id="tab-checklist" class="panel">
+  <!-- TAB 4: АВТО-ТРАФИК -->
+  <div id="tab-traffic" class="panel">
     <div class="panel-header">
-      <div class="panel-title">✅ Чек-лист продвижения и монетизации</div>
-      <button type="button" class="btn-ghost" onclick="resetChecklist()">Сбросить</button>
+      <div class="panel-title">🧲 Как люди сами приходят в канал</div>
     </div>
 
-    <div class="progress-wrap"><div class="progress-bar" id="checkProgress"></div></div>
-    <div id="checklistItems">
-      <label class="check-item"><input type="checkbox" data-idx="0" onchange="toggleCheck(0)" /><span class="check-text">Проверить, что автопостер выложил свежие посты в Telegram и MAX</span></label>
-      <label class="check-item"><input type="checkbox" data-idx="1" onchange="toggleCheck(1)" /><span class="check-text">Взять самую громкую новость дня и собрать текст для 30-сек ролика в «Сборщике»</span></label>
-      <label class="check-item"><input type="checkbox" data-idx="2" onchange="toggleCheck(2)" /><span class="check-text">Выложить вертикальный ролик в YouTube Shorts со ссылкой в закрепе</span></label>
-      <label class="check-item"><input type="checkbox" data-idx="3" onchange="toggleCheck(3)" /><span class="check-text">Ответить на комментарии под роликами (поднимает охваты в рекомендации)</span></label>
-      <label class="check-item"><input type="checkbox" data-idx="4" onchange="toggleCheck(4)" /><span class="check-text">Предложить взаимопиар 1–2 каналам похожей тематики (от 300 подписчиков)</span></label>
-      <label class="check-item"><input type="checkbox" data-idx="5" onchange="toggleCheck(5)" /><span class="check-text">Зафиксировать прирост аудитории во вкладке «Ссылки и Трекер»</span></label>
-      <label class="check-item"><input type="checkbox" data-idx="6" onchange="toggleCheck(6)" /><span class="check-text">На 1 000+ подписчиков подать заявку в Telega.in и Яндекс РСЯ для Telegram</span></label>
+    <div class="info-banner">
+      Связка <strong>Telegram + Яндекс Дзен + ВКонтакте</strong> — идеальный автопилот для тем законов, ЖКХ и пособий. Алгоритмы Дзена и ВК сами находят читателей и переливают их в ваш Telegram:
+    </div>
+
+    <div class="funnel-step">
+      <div class="funnel-head">1. Яндекс Дзен — главный источник бесплатных людей</div>
+      <div class="funnel-body">В Дзене темы пенсий, субсидий на ЖКХ и штрафов набирают десятки тысяч показов в рекомендациях. В конце каждого поста ставится ссылка на <code>@zakon_vyplaty_rf</code> — самые заинтересованные читатели переходят и подписываются.</div>
+    </div>
+
+    <div class="funnel-step">
+      <div class="funnel-head">2. Автопостинг в группу ВКонтакте</div>
+      <div class="funnel-body">Робот дублирует новости на стену вашей группы ВК через API. Умная лента ВКонтакте сама подкидывает посты людям с интересом к авто и финансам, а кнопка/ссылка ведёт в Telegram.</div>
+    </div>
+
+    <div class="funnel-step">
+      <div class="funnel-head">3. Поисковое SEO внутри Telegram</div>
+      <div class="funnel-body">Каждый день люди ищут в поиске ТГ: <em>«выплаты 2026», «штрафы ГИБДД», «льготы ЖКХ»</em>. Впишите эти слова в название и описание канала — он начнёт сам собирать бесплатных подписчиков из поиска.</div>
+    </div>
+
+    <div class="funnel-step">
+      <div class="funnel-head">4. Нейро-комментинг от имени канала</div>
+      <div class="funnel-body">Комментируйте посты в крупных новостных каналах <strong>от имени канала</strong> (@zakon_vyplaty_rf). Читатели видят толковый комментарий по теме выплат, нажимают на аватарку и подписываются.</div>
     </div>
   </div>
 
-  <!-- TAB 5 -->
+  <!-- TAB 5: ПРОМО-ШАБЛОНЫ -->
   <div id="tab-ads" class="panel">
     <div class="panel-header">
       <div class="panel-title">📣 Шаблоны для привлечения людей</div>
@@ -441,9 +491,9 @@
 
     <div class="quick-prompts" id="adChips">
       <button type="button" class="chip active" onclick="selectAd(0, this)">🔥 Общий ВП-пост</button>
-      <button type="button" class="chip" onclick="selectAd(1, this)">💸 Выплаты и ЖКХ</button>
-      <button type="button" class="chip" onclick="selectAd(2, this)">🚗 Авто и штрафы</button>
-      <button type="button" class="chip" onclick="selectAd(3, this)">📌 Закреп под Shorts</button>
+      <button type="button" class="chip" onclick="selectAd(1, this)">🟡 Хвост для Дзена</button>
+      <button type="button" class="chip" onclick="selectAd(2, this)">🔵 Хвост для постов ВК</button>
+      <button type="button" class="chip" onclick="selectAd(3, this)">🚗 Авто и штрафы</button>
     </div>
 
     <div id="adPreview" class="preview-card">❗️ Чтобы не переплачивать за ЖКХ, не пропускать положенные выплаты и знать о новых штрафах заранее — подпишитесь на канал @zakon_vyplaty_rf
@@ -454,7 +504,7 @@
     <button type="button" class="btn-copy" id="btnCopyAd" onclick="copyAdText()">📋 Скопировать промо-текст</button>
   </div>
 
-  <!-- TAB 6 -->
+  <!-- TAB 6: ДОХОД -->
   <div id="tab-income" class="panel">
     <div class="panel-header">
       <div class="panel-title">💎 Расчёт дохода с рекламы</div>
@@ -478,21 +528,46 @@
     </div>
 
     <div class="exchange-list">
-      <div class="exchange-item"><strong>Telega.in</strong> — основная биржа рекламы для каналов про законы, выплаты и финансы.</div>
-      <div class="exchange-item"><strong>Telegrator</strong> — витрина для прямых заказов рекламы от юристов и автосервисов.</div>
-      <div class="exchange-item"><strong>Яндекс РСЯ для Telegram</strong> — автоматическая публикация рекламы ботом на пассиве.</div>
+      <div class="exchange-item"><strong>Яндекс РСЯ для Telegram</strong> — полный автомат: бот Яндекса сам ставит рекламу и платит за просмотры.</div>
+      <div class="exchange-item"><strong>Монетизация Яндекс Дзен</strong> — дополнительный пассивный доход за дочитывания ваших авто-постов в Дзене.</div>
+      <div class="exchange-item"><strong>Telega.in</strong> — главная биржа для каналов про законы, выплаты и финансы.</div>
     </div>
   </div>
 
-  <div class="footer-note">Автономный пульт Pro • Telegram + MAX • Без ключей и VPN</div>
+  <div class="footer-note">Автономный пульт Pro • Telegram + ВКонтакте + Яндекс Дзен</div>
 
   <script>
+    var PRESETS = [
+      {
+        rubric: "💰 ВЫПЛАТЫ И ПОСОБИЯ",
+        title: "Новые выплаты семьям и гражданам с 1 числа",
+        body: "Утверждён обновлённый порядок начисления пособий. Автоматически деньги придут не всем — проверьте, нужно ли подать заявление через Госуслуги."
+      },
+      {
+        rubric: "🏠 ЖКХ И КВИТАНЦИИ",
+        title: "Как законно снизить платёж за ЖКХ в этом месяце",
+        body: "Если расходы на коммуналку превышают региональный порог от дохода семьи, государство обязано компенсировать часть суммы. Рассказали, какие документы нужны."
+      },
+      {
+        rubric: "🚗 АВТО И ШТРАФЫ ГИБДД",
+        title: "Камеры начали фиксировать новое нарушение на дорогах",
+        body: "Водителям начали приходить постановления по новым алгоритмам фиксации. Проверьте, как не попасть на штраф и в какой срок действует скидка."
+      },
+      {
+        rubric: "👵 ПЕНСИИ И ЛЬГОТЫ",
+        title: "Кому положена прибавка к пенсии по стажу и возрасту",
+        body: "Социальный фонд напомнил о перерасчёте выплат при достижении определённого возраста и наличии северного или сельского стажа."
+      }
+    ];
+
     var AD_TEMPLATES = [
       "❗️ Чтобы не переплачивать за ЖКХ, не пропускать положенные выплаты и знать о новых штрафах заранее — подпишитесь на канал @zakon_vyplaty_rf\n\nБез воды и сложных терминов: только то, что касается вашего кошелька, семьи и автомобиля.\n\n👉 Перейти в канал: https://t.me/zakon_vyplaty_rf",
-      "💸 Государство регулярно обновляет списки пособий, субсидий на ЖКХ и льгот, но автоматически деньги почти никому не приходят — нужно знать, куда подать заявление.\n\nВ канале @zakon_vyplaty_rf каждый день публикуем короткие инструкции: кому положено, сколько платят и как оформить за 5 минут.\n\n👉 Подписаться: https://t.me/zakon_vyplaty_rf",
-      "🚗 Водителям на заметку: новые штрафы с камер, изменения в ОСАГО и правила на дорогах разбираем простым языком в @zakon_vyplaty_rf\n\nСохраните канал, чтобы не терять деньги на ровном месте:\n👉 https://t.me/zakon_vyplaty_rf",
-      "📌 Полный разбор, список документов и ссылки на оформление уже выложил в нашем Telegram-канале 👉 https://t.me/zakon_vyplaty_rf"
+      "📌 Важно: в Дзен попадает только часть срочных новостей. Полный список выплат на этот месяц, образцы заявлений на перерасчёт ЖКХ и разборы новых законов выходят без задержек в нашем Telegram-канале 👉 https://t.me/zakon_vyplaty_rf?start=dzen_auto",
+      "📌 Полные разборы, таблицы выплат и ссылки на оформление заявлений выходят раньше всего в нашем Telegram-канале 👉 https://t.me/zakon_vyplaty_rf?start=vk_auto",
+      "🚗 Водителям на заметку: новые штрафы с камер, изменения в ОСАГО и правила на дорогах разбираем простым языком в @zakon_vyplaty_rf\n\nСохраните канал, чтобы не терять деньги на ровном месте:\n👉 https://t.me/zakon_vyplaty_rf"
     ];
+
+    var cachedWorkflowId = null;
 
     function copyTextSafe(text, btn, defaultLabel, doneLabel) {
       if (navigator.clipboard && window.isSecureContext) {
@@ -512,6 +587,24 @@
         btn.textContent = doneLabel;
         setTimeout(function () { btn.textContent = defaultLabel; }, 2000);
       }
+    }
+
+    function saveGhToken() {
+      var val = document.getElementById('ghTokenInput').value.trim();
+      try {
+        if (val) localStorage.setItem('zakon_gh_token', val);
+        else localStorage.removeItem('zakon_gh_token');
+      } catch (e) {}
+      var fb = document.getElementById('triggerFeedback');
+      fb.textContent = val ? '✅ Ключ сохранён в памяти телефона' : 'Ключ удалён';
+      fb.style.color = '#34d399';
+    }
+
+    function loadGhToken() {
+      try {
+        var saved = localStorage.getItem('zakon_gh_token');
+        if (saved) document.getElementById('ghTokenInput').value = saved;
+      } catch (e) {}
     }
 
     function checkGithubStatus() {
@@ -534,6 +627,7 @@
                   var p = (data.workflow_runs[i].path || '').toLowerCase();
                   if (p.indexOf('pages') === -1) {
                     run = data.workflow_runs[i];
+                    cachedWorkflowId = run.workflow_id;
                     break;
                   }
                 }
@@ -553,17 +647,70 @@
       xhr.send();
     }
 
+    function triggerGithubWorkflow() {
+      var token = document.getElementById('ghTokenInput').value.trim();
+      var fb = document.getElementById('triggerFeedback');
+      var btn = document.getElementById('btnTriggerRun');
+
+      if (!token) {
+        fb.textContent = '⚠️ Сначала вставьте GitHub Токен в поле ниже (или откройте GitHub Actions вверху)';
+        fb.style.color = '#fbbf24';
+        return;
+      }
+
+      if (!cachedWorkflowId) {
+        fb.textContent = '⏳ Ищу задачу на GitHub... Нажмите «↻ Обновить» и повторите.';
+        checkGithubStatus();
+        return;
+      }
+
+      btn.disabled = true;
+      fb.textContent = '⏳ Отправляю команду запуска...';
+      fb.style.color = '#93c5fd';
+
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', 'https://api.github.com/repos/ranminrf/zakon-vyplaty-rf/actions/workflows/' + cachedWorkflowId + '/dispatches', true);
+      xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+      xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          btn.disabled = false;
+          if (xhr.status === 204) {
+            fb.textContent = '🚀 Команда принята! Пост выйдет через 30–60 секунд.';
+            fb.style.color = '#34d399';
+            setTimeout(checkGithubStatus, 5000);
+          } else {
+            fb.textContent = '❌ Ошибка (' + xhr.status + '). Проверьте, что у токена есть галочка workflow.';
+            fb.style.color = '#f87171';
+          }
+        }
+      };
+      xhr.send(JSON.stringify({ ref: 'main' }));
+    }
+
+    function applyPreset(idx) {
+      var p = PRESETS[idx];
+      if (!p) return;
+      document.getElementById('postRubric').value = p.rubric;
+      document.getElementById('postTitle').value = p.title;
+      document.getElementById('postBody').value = p.body;
+      buildOfflinePost();
+    }
+
     function buildOfflinePost() {
       var rubric = document.getElementById('postRubric').value;
       var title = document.getElementById('postTitle').value.trim() || 'Важное изменение для граждан РФ';
       var body = document.getElementById('postBody').value.trim() || 'Коротко о главном: проверьте свои начисления и подайте заявление вовремя, чтобы не потерять деньги.';
-      var mode = document.getElementById('postMode').value;
+      var platform = document.getElementById('postPlatform').value;
       var out = document.getElementById('builtOutput');
 
-      if (mode === 'tg') {
+      if (platform === 'tg') {
         out.textContent = rubric + "\n\n❗️ " + title + "\n\n" + body + "\n\n👉 Подписаться: @zakon_vyplaty_rf";
+      } else if (platform === 'vk') {
+        out.textContent = rubric + "\n\n❗️ " + title + "\n\n" + body + "\n\n📌 Полные разборы и образцы заявлений в нашем Telegram-канале: https://t.me/zakon_vyplaty_rf?start=vk_wall";
       } else {
-        out.textContent = "[0–3 сек • Хук]:\n" + title + "!\n\n[3–25 сек • Суть]:\n" + body + "\n\n[25–35 сек • Призыв]:\nПолную инструкцию оставил в канале «Законы, выплаты, авто, ЖКХ» — ссылка в закреплённом комментарии!";
+        out.textContent = title + "\n\n" + body + "\n\n💡 Подробную памятку, кому положено и куда подавать заявление, уже выложили в нашем Telegram-канале «Законы, выплаты, авто, ЖКХ»: https://t.me/zakon_vyplaty_rf?start=dzen_post";
       }
     }
 
@@ -582,14 +729,17 @@
     function copyInviteLink() {
       var txt = document.getElementById('inviteLinkOut').textContent;
       var btn = document.getElementById('btnCopyLink');
-      copyTextSafe(txt, btn, '📋 Скопировать ссылку с меткой', '✅ Ссылка скопирована!');
+      copyTextSafe(txt, btn, '📋 Скопировать ссылку', '✅ Ссылка скопирована!');
     }
 
     function renderSubsLog() {
       var box = document.getElementById('subsLogList');
+      var chartBox = document.getElementById('subsChartBox');
+      var chartBars = document.getElementById('subsChartBars');
       var list = [];
       try { list = JSON.parse(localStorage.getItem('zakon_subs_log') || '[]'); } catch (e) {}
       if (!list.length) return;
+
       var html = '';
       for (var i = 0; i < list.length; i++) {
         var diff = i < list.length - 1 ? (list[i].count - list[i + 1].count) : 0;
@@ -597,6 +747,23 @@
         html += '<div class="log-item"><span>📅 ' + list[i].date + '</span><span class="log-badge">' + list[i].count + ' подп.' + diffStr + '</span></div>';
       }
       box.innerHTML = html;
+
+      var slice = list.slice(0, 7).reverse();
+      var maxVal = 1;
+      for (var j = 0; j < slice.length; j++) {
+        if (slice[j].count > maxVal) maxVal = slice[j].count;
+      }
+      var barsHtml = '';
+      for (var k = 0; k < slice.length; k++) {
+        var pct = Math.max(12, Math.round((slice[k].count / maxVal) * 100));
+        barsHtml += '<div class="bar-col">' +
+          '<div class="bar-val">' + slice[k].count + '</div>' +
+          '<div class="bar-fill" style="height:' + pct + '%"></div>' +
+          '<div class="bar-date">' + slice[k].date.slice(0, 5) + '</div>' +
+        '</div>';
+      }
+      chartBars.innerHTML = barsHtml;
+      chartBox.style.display = 'block';
     }
 
     function addSubsLog() {
@@ -606,39 +773,10 @@
       try { list = JSON.parse(localStorage.getItem('zakon_subs_log') || '[]'); } catch (e) {}
       var now = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
       list.unshift({ date: now, count: val });
-      if (list.length > 10) list = list.slice(0, 10);
+      if (list.length > 14) list = list.slice(0, 14);
       try { localStorage.setItem('zakon_subs_log', JSON.stringify(list)); } catch (e) {}
       document.getElementById('subsCount').value = '';
       renderSubsLog();
-    }
-
-    function syncChecklistUI() {
-      var saved = {};
-      try { saved = JSON.parse(localStorage.getItem('zakon_checklist') || '{}'); } catch (e) {}
-      var labels = document.querySelectorAll('#checklistItems .check-item');
-      var doneCount = 0;
-      for (var i = 0; i < labels.length; i++) {
-        var cb = labels[i].querySelector('input[type="checkbox"]');
-        var isDone = !!saved[i];
-        cb.checked = isDone;
-        labels[i].className = isDone ? 'check-item done' : 'check-item';
-        if (isDone) doneCount++;
-      }
-      var pct = labels.length ? Math.round((doneCount / labels.length) * 100) : 0;
-      document.getElementById('checkProgress').style.width = pct + '%';
-    }
-
-    function toggleCheck(idx) {
-      var saved = {};
-      try { saved = JSON.parse(localStorage.getItem('zakon_checklist') || '{}'); } catch (e) {}
-      saved[idx] = !saved[idx];
-      try { localStorage.setItem('zakon_checklist', JSON.stringify(saved)); } catch (e) {}
-      syncChecklistUI();
-    }
-
-    function resetChecklist() {
-      try { localStorage.removeItem('zakon_checklist'); } catch (e) {}
-      syncChecklistUI();
     }
 
     function selectAd(idx, btnEl) {
@@ -665,9 +803,9 @@
         '<div class="income-one">Цена 1 рекламного поста: <strong>' + price.toLocaleString('ru-RU') + ' ₽</strong></div>';
     }
 
+    loadGhToken();
     checkGithubStatus();
     renderSubsLog();
-    syncChecklistUI();
   </script>
 </body>
 </html>
