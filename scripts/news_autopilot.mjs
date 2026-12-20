@@ -180,15 +180,17 @@ for (const item of selected) {
   "skip": false,
   "tg_title": "Цепляющий заголовок с 1 эмодзи (до 80 символов)",
   "tg_body": "Суть новости в 2-3 коротких абзацах простым языком: что изменилось и чем это важно для граждан РФ (до 600 символов)",
-  "seo_title": "SEO-заголовок статьи для Яндекса и Дзена",
-  "seo_article": "Подробная статья-разбор (3-4 абзаца в тегах <p>) строго по фактам из новости"
+  "seo_title": "SEO-заголовок статьи для Яндекса и Дзена (с ключевыми словами: кто получит, когда, размер)",
+  "seo_article": "Подробная статья-разбор (3-4 абзаца в тегах <p>) строго по фактам из новости",
+  "lead_magnet": "Конкретная польза/бонус в Telegram по теме этой новости (например: Таблица индексации выплат по регионам и образец заявления — уже закрепили в канале)",
+  "traffic_comment": "Готовый экспертный комментарий на 2-3 предложения по теме этой новости для вставки под чужими постами в Дзене и ВК с нативным упоминанием разбора в @zakon_vyplaty_rf"
 }`;
 
     try {
         const aiRes = await fetch(GROQ_URL, {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${GROQ_API_KEY}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: activeModel, messages: [{ role: 'user', content: prompt }], temperature: 0.2 })
+            body: JSON.stringify({ model: activeModel, messages: [{ role: 'user', content: prompt }], temperature: 0.25 })
         });
 
         const aiData = await aiRes.json();
@@ -211,14 +213,15 @@ for (const item of selected) {
         const channelClean = TG_CHANNEL.replace('@', '');
         const tgUrlDirect = `${TG_LINK}${channelClean}`;
         const tgDeepLink = `tg://resolve?domain=${channelClean}&start=dzen_auto`;
+        const leadHook = parsed.lead_magnet || 'Подробные таблицы выплат и образцы заявлений — уже в нашем Telegram-канале';
 
-        // 1. Сохраняем HTML-страницу с двойным переходом (tg://resolve + запасной https://t.me + копирование @username) для работы внутри WebView Дзена
+        // 1. Сохраняем SEO-страницу статьи с авто-редиректом в TG по кнопке и SEO-разметкой
         const html = `<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${parsed.seo_title} — Законы и выплаты РФ</title>
+<title>${escapeXml(parsed.seo_title)} — Законы и выплаты РФ</title>
 <meta name="description" content="${escapeXml(parsed.tg_body.replace(/\n+/g, ' ').slice(0, 220))}">
 <meta property="og:title" content="${escapeXml(parsed.tg_title)}">
 <meta property="og:description" content="${escapeXml(parsed.tg_body.replace(/\n+/g, ' ').slice(0, 220))}">
@@ -230,22 +233,21 @@ for (const item of selected) {
 <h1 class="text-2xl font-bold">${parsed.seo_title}</h1>
 <div class="text-slate-300 space-y-3 leading-relaxed">${parsed.seo_article}</div>
 <div class="mt-6 p-5 rounded-xl bg-sky-950/60 border border-sky-500/40 text-center space-y-3">
-<p class="font-semibold">📲 Читайте важные новости о выплатах и законах первыми в Telegram!</p>
-<a href="${tgDeepLink}" onclick="setTimeout(function(){ window.open('${tgUrlDirect}', '_blank'); }, 450);" class="inline-block w-full sm:w-auto bg-sky-500 hover:bg-sky-400 active:scale-95 transition text-white font-bold px-6 py-3.5 rounded-xl cursor-pointer">Открыть в приложении Telegram</a>
+<p class="font-semibold text-amber-300">🎁 ${escapeXml(leadHook)}</p>
+<a href="${tgDeepLink}" onclick="setTimeout(function(){ window.open('${tgUrlDirect}', '_blank'); }, 450);" class="inline-block w-full sm:w-auto bg-sky-500 hover:bg-sky-400 active:scale-95 transition text-white font-bold px-6 py-3.5 rounded-xl cursor-pointer">Забрать в Telegram (@${channelClean})</a>
 <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-slate-300">
 <span>Если кнопка не открыла приложение:</span>
 <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('@${channelClean}'); this.textContent='Скопировано: @${channelClean}';" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-sky-400 font-semibold">Скопировать @${channelClean}</button>
 </div>
-<p class="text-[11px] text-slate-400">Или нажмите «•••» в правом верхнем углу → «Открыть в браузере»</p>
 </div>
 </article>
 </body>
 </html>`;
         fs.writeFileSync(path.join(newsDir, `${slug}.html`), html, 'utf-8');
 
-        // 2. Публикация в Telegram: используем @username и ссылку на сайт-переходник, т.к. Дзен подменяет прямые ссылки t.me в постах на ссылку своего канала
+        // 2. Публикация в Telegram с тематическим лид-магнитом и ссылкой на полный разбор
         if (TG_BOT_TOKEN && TG_CHANNEL) {
-            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n📲 Таблицы выплат и образцы заявлений — в нашем Telegram-канале: <b>@${channelClean}</b>\n👉 Подробный разбор: ${SITE_URL}/news/${slug}.html`;
+            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n🎁 <b>${leadHook}</b> — подписывайтесь на <b>@${channelClean}</b>\n👉 Полный разбор: ${SITE_URL}/news/${slug}.html`;
             const tgRes = await fetch(`${TG_API}${TG_BOT_TOKEN}/sendMessage`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -260,7 +262,7 @@ for (const item of selected) {
         if (VK_TOKEN && VK_GROUP_ID) {
             try {
                 const ownerId = String(VK_GROUP_ID).startsWith('-') ? String(VK_GROUP_ID) : `-${VK_GROUP_ID}`;
-                const vkMessage = `${parsed.tg_title}\n\n${parsed.tg_body}\n\n📌 Полные разборы, таблицы выплат и образцы заявлений в нашем Telegram-канале: ${tgUrlDirect}?start=vk_auto`;
+                const vkMessage = `${parsed.tg_title}\n\n${parsed.tg_body}\n\n🎁 ${leadHook}: ${tgUrlDirect}?start=vk_auto`;
                 const params = new URLSearchParams({
                     owner_id: ownerId,
                     from_group: '1',
@@ -279,12 +281,28 @@ for (const item of selected) {
                 console.error('Ошибка отправки в ВК:', vkErr.message);
             }
         }
+
+        // Сохраняем свежий комментарий для вкладки Авто-трафик
+        if (parsed.traffic_comment) {
+            const trafficPath = path.resolve('traffic_pack.json');
+            let trafficPack = [];
+            if (fs.existsSync(trafficPath)) {
+                try { trafficPack = JSON.parse(fs.readFileSync(trafficPath, 'utf-8')); } catch (e) { trafficPack = []; }
+            }
+            trafficPack.unshift({
+                date: todayStr,
+                topic: parsed.tg_title,
+                comment: parsed.traffic_comment,
+                articleUrl: `${SITE_URL}/news/${slug}.html`
+            });
+            fs.writeFileSync(trafficPath, JSON.stringify(trafficPack.slice(0, 20), null, 2), 'utf-8');
+        }
     } catch (err) {
         console.error('Ошибка обработки:', err.message);
     }
 }
 
-// 4. Обновляем feed.json и генерируем dzen_rss.xml с чистым <description> для ВКонтакте
+// 4. Обновляем feed.json, dzen_rss.xml и sitemap.xml (для индексации в Яндекс и Google)
 const files = fs.readdirSync(newsDir).filter(f => f.endsWith('.html')).reverse();
 const recentFiles = files.slice(0, 30);
 
@@ -301,11 +319,28 @@ const feed = recentFiles.map(f => {
         plainText,
         url: `${SITE_URL}/news/${f}`,
         date: todayStr,
+        isoDate: stat.mtime.toISOString().split('T')[0],
         pubDate: stat.mtime.toUTCString()
     };
 });
 
 fs.writeFileSync('feed.json', JSON.stringify(feed.map(({ title, url, date }) => ({ title, url, date })), null, 2), 'utf-8');
+
+// Генерация sitemap.xml для бесплатного поискового трафика из Яндекса и Google
+const sitemapUrls = [
+    `  <url><loc>${escapeXml(SITE_URL)}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>`,
+    ...files.slice(0, 100).map(f => `  <url><loc>${escapeXml(SITE_URL)}/news/${escapeXml(f)}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`)
+].join('\n');
+
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapUrls}
+</urlset>`;
+fs.writeFileSync('sitemap.xml', sitemapXml, 'utf-8');
+
+// Генерация robots.txt
+const robotsTxt = `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`;
+fs.writeFileSync('robots.txt', robotsTxt, 'utf-8');
 
 // Генерация RSS-ленты с чистым <description> (для красивых постов в ВК) и <content:encoded>
 const rssItemsXml = feed.map(item => {
@@ -334,4 +369,4 @@ ${rssItemsXml}
 </rss>`;
 
 fs.writeFileSync('dzen_rss.xml', dzenRssXml, 'utf-8');
-console.log('RSS-лента для ВКонтакте и Дзена обновлена: dzen_rss.xml');
+console.log('Обновлены: dzen_rss.xml, sitemap.xml, robots.txt и traffic_pack.json');
