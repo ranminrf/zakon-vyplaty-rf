@@ -179,11 +179,11 @@ for (const item of selected) {
 {
   "skip": false,
   "tg_title": "Цепляющий заголовок с 1 эмодзи (до 80 символов)",
-  "tg_body": "Суть новости в 2-3 коротких абзацах простым языком: что изменилось и чем это важно для граждан РФ (до 600 символов)",
+  "tg_body": "Суть новости в 2-3 коротких абзацах простым языком: что изменилось и чем это важно для граждан РФ (до 550 символов)",
+  "tg_memo": "Реальная практическая памятка из 3-4 коротких пунктов (с эмодзи ✅) прямо по этой новости: кому положено, куда обращаться (Соцфонд, Госуслуги, МФЦ, ФНС, ГИБДД, УК) и что проверить/сделать гражданам (до 450 символов, строго без выдуманных цифр)",
   "seo_title": "SEO-заголовок статьи для Яндекса и Дзена (с ключевыми словами: кто получит, когда, размер)",
   "seo_article": "Подробная статья-разбор (3-4 абзаца в тегах <p>) строго по фактам из новости",
-  "lead_magnet": "Конкретная польза/бонус в Telegram по теме этой новости (например: Таблица индексации выплат по регионам и образец заявления — уже закрепили в канале)",
-  "traffic_comment": "Готовый экспертный комментарий на 2-3 предложения по теме этой новости для вставки под чужими постами в Дзене и ВК с нативным упоминанием разбора в @zakon_vyplaty_rf"
+  "traffic_comment": "Готовый экспертный комментарий на 2-3 предложения по теме этой новости для вставки под чужими постами в Дзене и ВК с нативным упоминанием канала @zakon_vyplaty_rf"
 }`;
 
     try {
@@ -213,9 +213,9 @@ for (const item of selected) {
         const channelClean = TG_CHANNEL.replace('@', '');
         const tgUrlDirect = `${TG_LINK}${channelClean}`;
         const tgDeepLink = `tg://resolve?domain=${channelClean}&start=dzen_auto`;
-        const leadHook = parsed.lead_magnet || 'Подробные таблицы выплат и образцы заявлений — уже в нашем Telegram-канале';
+        const memoBlock = parsed.tg_memo || '✅ Следите за обновлениями на Госуслугах и в личном кабинете Соцфонда (СФР).';
 
-        // 1. Сохраняем SEO-страницу статьи с авто-редиректом в TG по кнопке и SEO-разметкой
+        // 1. Сохраняем SEO-страницу статьи с авто-редиректом в TG по кнопке и реальной памяткой
         const html = `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -232,9 +232,13 @@ for (const item of selected) {
 <article class="mt-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
 <h1 class="text-2xl font-bold">${parsed.seo_title}</h1>
 <div class="text-slate-300 space-y-3 leading-relaxed">${parsed.seo_article}</div>
+<div class="p-4 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
+<p class="font-bold text-amber-300 text-sm">📌 Краткая памятка для граждан:</p>
+<div class="text-sm text-slate-200 whitespace-pre-line">${escapeXml(memoBlock)}</div>
+</div>
 <div class="mt-6 p-5 rounded-xl bg-sky-950/60 border border-sky-500/40 text-center space-y-3">
-<p class="font-semibold text-amber-300">🎁 ${escapeXml(leadHook)}</p>
-<a href="${tgDeepLink}" onclick="setTimeout(function(){ window.open('${tgUrlDirect}', '_blank'); }, 450);" class="inline-block w-full sm:w-auto bg-sky-500 hover:bg-sky-400 active:scale-95 transition text-white font-bold px-6 py-3.5 rounded-xl cursor-pointer">Забрать в Telegram (@${channelClean})</a>
+<p class="font-semibold">📲 Ещё больше разборов законов, льгот и выплат — в нашем Telegram-канале!</p>
+<a href="${tgDeepLink}" onclick="setTimeout(function(){ window.open('${tgUrlDirect}', '_blank'); }, 450);" class="inline-block w-full sm:w-auto bg-sky-500 hover:bg-sky-400 active:scale-95 transition text-white font-bold px-6 py-3.5 rounded-xl cursor-pointer">Подписаться на @${channelClean}</a>
 <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-slate-300">
 <span>Если кнопка не открыла приложение:</span>
 <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('@${channelClean}'); this.textContent='Скопировано: @${channelClean}';" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-sky-400 font-semibold">Скопировать @${channelClean}</button>
@@ -245,9 +249,9 @@ for (const item of selected) {
 </html>`;
         fs.writeFileSync(path.join(newsDir, `${slug}.html`), html, 'utf-8');
 
-        // 2. Публикация в Telegram с тематическим лид-магнитом и ссылкой на полный разбор
+        // 2. Публикация в Telegram: сама новость + реальная практическая памятка прямо внутри поста (без пустых обещаний)
         if (TG_BOT_TOKEN && TG_CHANNEL) {
-            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n🎁 <b>${leadHook}</b> — подписывайтесь на <b>@${channelClean}</b>\n👉 Полный разбор: ${SITE_URL}/news/${slug}.html`;
+            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n<b>📌 Что важно знать и сделать:</b>\n${memoBlock}\n\n👉 Подписаться на канал: <b>@${channelClean}</b>\n🔗 Подробный разбор: ${SITE_URL}/news/${slug}.html`;
             const tgRes = await fetch(`${TG_API}${TG_BOT_TOKEN}/sendMessage`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -262,7 +266,7 @@ for (const item of selected) {
         if (VK_TOKEN && VK_GROUP_ID) {
             try {
                 const ownerId = String(VK_GROUP_ID).startsWith('-') ? String(VK_GROUP_ID) : `-${VK_GROUP_ID}`;
-                const vkMessage = `${parsed.tg_title}\n\n${parsed.tg_body}\n\n🎁 ${leadHook}: ${tgUrlDirect}?start=vk_auto`;
+                const vkMessage = `${parsed.tg_title}\n\n${parsed.tg_body}\n\n📌 Что важно знать:\n${memoBlock}\n\n📲 Оперативные разборы законов и выплат в нашем Telegram: ${tgUrlDirect}?start=vk_auto`;
                 const params = new URLSearchParams({
                     owner_id: ownerId,
                     from_group: '1',
@@ -345,8 +349,8 @@ fs.writeFileSync('robots.txt', robotsTxt, 'utf-8');
 // Генерация RSS-ленты с чистым <description> (для красивых постов в ВК) и <content:encoded>
 const rssItemsXml = feed.map(item => {
     const channelClean = TG_CHANNEL.replace('@', '');
-    const vkCleanDesc = `${item.plainText.slice(0, 650)}\n\n📲 Подробные памятки, таблицы выплат и образцы заявлений — в нашем Telegram-канале: ${TG_LINK}${channelClean}?start=vk_rss`;
-    const fullContent = `${item.articleHtml}<p><strong>📲 Подробные памятки, таблицы выплат и образцы заявлений — в нашем Telegram-канале: <a href="${TG_LINK}${channelClean}?start=dzen_rss">@${channelClean}</a></strong></p>`;
+    const vkCleanDesc = `${item.plainText.slice(0, 650)}\n\n📲 Оперативные разборы законов, пособий и правил ЖКХ — в нашем Telegram-канале: ${TG_LINK}${channelClean}?start=vk_rss`;
+    const fullContent = `${item.articleHtml}<p><strong>📲 Оперативные разборы законов, пособий и правил ЖКХ — в нашем Telegram-канале: <a href="${TG_LINK}${channelClean}?start=dzen_rss">@${channelClean}</a></strong></p>`;
     return `  <item>
     <title>${escapeXml(item.title)}</title>
     <link>${escapeXml(item.url)}</link>
