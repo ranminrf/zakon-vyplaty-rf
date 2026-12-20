@@ -3,6 +3,7 @@ import path from 'path';
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY;
 const H = 'https://';
+const HTTP = 'http://';
 const DEFAULT_SITE = [H, 'ranminrf', '.', 'github', '.', 'io/zakon-vyplaty-rf'].join('');
 const SITE_URL = (process.env.SITE_URL || DEFAULT_SITE).replace(/\/$/, '');
 const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN || '';
@@ -17,25 +18,36 @@ if (!GROQ_API_KEY) {
     process.exit(1);
 }
 
+// Профильные официальные и парламентские RSS + проверенные федеральные ленты
 const RSS_SOURCES = [
-    [H, 'ria', '.', 'ru/export/rss2/archive/index.xml'].join(''),
+    [HTTP, 'duma', '.', 'gov', '.', 'ru/news/feed/'].join(''),
+    [HTTP, 'government', '.', 'ru/docs/rss/'].join(''),
+    [H, 'www', '.', 'pnp', '.', 'ru/rss/index.xml'].join(''),
     [H, 'rg', '.', 'ru/xml/index.xml'].join(''),
+    [H, 'ria', '.', 'ru/export/rss2/archive/index.xml'].join(''),
     [H, 'rssexport', '.', 'rbc', '.', 'ru/rbcnews/news/30/full.rss'].join(''),
     [H, 'lenta', '.', 'ru/rss/news/russia'].join('')
 ];
 
+// Строго тематические ключевые слова: законы, выплаты, пособия, ЖКХ, налоги, штрафы КоАП
 const MUST_KEYWORDS = [
     'пособи', 'пенси', 'выплат', 'льгот', 'субсид', 'маткапитал', 'мрот', 'индексац',
-    'штраф', 'гибдд', 'водител', 'осаго', 'пдд', 'автомобилист', 'авто', 'дорог', 'транспорт',
-    'жкх', 'тариф', 'квартплат', 'капремонт', 'отоплен', 'счетчик', 'квартир', 'жиль',
-    'налог', 'ндфл', 'вычет', 'самозанят', 'ипотек', 'кредит', 'вклад', 'банк', 'цен',
-    'закон', 'госдум', 'правительств', 'россиян', 'граждан', 'социальн', 'семейн', 'дет'
+    'прожиточн', 'соцфонд', 'сфр', 'больничн', 'декретн', 'алимент', 'наследств',
+    'штраф', 'гибдд', 'осаго', 'пдд', 'коап', 'водительск', 'техосмотр', 'утильсбор',
+    'жкх', 'тариф', 'квартплат', 'капремонт', 'отоплен', 'счетчик', 'квитанц', 'коммунал', 'жилплощад', 'собственник',
+    'налог', 'ндфл', 'вычет', 'самозанят', 'ипотек', 'кредит', 'вклад', 'ключев', 'ставк',
+    'закон', 'законопроект', 'госдум', 'постановлен', 'кодекс', 'указ', 'минтруд', 'минфин', 'минстрой'
 ];
 
+// Жёсткий фильтр против ДТП, происшествий, криминала, спорта и шоу-бизнеса
 const STOP_WORDS = [
+    'дтп', 'врезал', 'столкнул', 'тепловоз', 'поезд', 'локомотив', 'переезд', 'авари',
+    'погиб', 'пострадал', 'сбил', 'наехал', 'опрокинул', 'кювет', 'трасс', 'происшеств', 'чп',
+    'пожар', 'загорел', 'взрыв', 'обрушен', 'убийств', 'задержан', 'арестован', 'подозреваем',
+    'уголовн', 'колони', 'приговор', 'мошенник', 'ограблен', 'краж', 'наркотик',
     'акци', 'дивиденд', 'выручк', 'прибыл', 'убыт', 'завод', 'производител',
     'холдинг', 'инвестор', 'бирж', 'футбол', 'хоккей', 'матч', 'чемпионат',
-    'сериал', 'актер', 'певец', 'шоу-бизнес', 'гороскоп'
+    'сериал', 'актер', 'певец', 'шоу-бизнес', 'гороскоп', 'погод', 'синоптик'
 ];
 
 const postedPath = path.resolve('posted.json');
@@ -87,20 +99,19 @@ const allItems = await fetchRssItems();
 console.log('Свежих новостей за последние 24 часа:', allItems.length);
 
 const filtered = allItems.filter(item => {
-    const titleLow = item.title.toLowerCase();
     const fullLow = (item.title + ' ' + item.desc).toLowerCase();
-    if (STOP_WORDS.some(sw => titleLow.includes(sw))) return false;
+    if (STOP_WORDS.some(sw => fullLow.includes(sw))) return false;
     return MUST_KEYWORDS.some(kw => fullLow.includes(kw));
 });
 
-console.log('Прошло фильтр по законам, деньгам и правам:', filtered.length);
+console.log('Прошло строгий фильтр по законам, выплатам и ЖКХ:', filtered.length);
 
 if (filtered.length === 0) {
     console.log('Подходящих свежих новостей пока нет.');
     process.exit(0);
 }
 
-const selected = filtered.slice(0, 4);
+const selected = filtered.slice(0, 6);
 const newsDir = path.resolve('news');
 if (!fs.existsSync(newsDir)) fs.mkdirSync(newsDir, { recursive: true });
 
@@ -141,19 +152,21 @@ let publishedCount = 0;
 for (const item of selected) {
     if (publishedCount >= 2) break;
     console.log('Проверяем новость:', item.title);
-    const prompt = `Ты — редактор российского Telegram-канала «Законы и выплаты РФ». Сегодня ${todayStr}.
+    const prompt = `Ты — главный редактор юридического и социального канала «Законы и выплаты РФ». Сегодня ${todayStr}.
 Исходная новость: ${item.title}. ${item.desc}
 
-ПРАВИЛА:
-1. Используй ТОЛЬКО факты из исходной новости. Строго запрещено выдумывать должности, даты или цифры, которых нет в исходном тексте!
-2. Если новость касается законов, пособий, пенсий, выплат, ЖКХ, налогов, авто, финансов, тарифов, цен или повседневной жизни граждан РФ — верни "skip": false.
-3. Если это чистый криминал, спорт, шоу-бизнес или зарубежная политика без связи с жителями РФ — верни СТРОГО: {"skip": true}
+СТРОГИЕ ПРАВИЛА ОТБОРА:
+1. Используй ТОЛЬКО факты из исходной новости. Запрещено выдумывать даты, суммы или статьи законов.
+2. Пропускай в публикацию ("skip": false) ТОЛЬКО новости о принятых или готовящихся законах РФ, пособиях, пенсиях, социальных выплатах, льготах, налогах, правилах и тарифах ЖКХ, а также изменениях в ПДД и штрафах КоАП.
+3. ОБЯЗАТЕЛЬНО ОТКЛОНЯЙ ("skip": true) любые новости про ДТП, столкновения автомобилей или поездов, аварии, пожары, ЧП, криминал, задержания, уголовные приговоры, погоду, спорт, шоу-бизнес и частную бытовую хронику без конкретного нового закона или выплаты.
 
-Верни ответ СТРОГО в формате JSON без markdown:
+Если новость не подходит, верни СТРОГО: {"skip": true}
+
+Если новость подходит, верни ответ СТРОГО в формате JSON без markdown:
 {
   "skip": false,
   "tg_title": "Цепляющий заголовок с 1 эмодзи (до 80 символов)",
-  "tg_body": "Суть новости в 2-3 коротких абзацах простым языком: что произошло и чем это важно для граждан РФ (до 600 символов)",
+  "tg_body": "Суть новости в 2-3 коротких абзацах простым языком: что изменилось и чем это важно для граждан РФ (до 600 символов)",
   "seo_title": "SEO-заголовок статьи для Яндекса и Дзена",
   "seo_article": "Подробная статья-разбор (3-4 абзаца в тегах <p>) строго по фактам из новости"
 }`;
@@ -162,7 +175,7 @@ for (const item of selected) {
         const aiRes = await fetch(GROQ_URL, {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${GROQ_API_KEY}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: activeModel, messages: [{ role: 'user', content: prompt }], temperature: 0.3 })
+            body: JSON.stringify({ model: activeModel, messages: [{ role: 'user', content: prompt }], temperature: 0.2 })
         });
 
         const aiData = await aiRes.json();
@@ -177,7 +190,7 @@ for (const item of selected) {
         fs.writeFileSync(postedPath, JSON.stringify(posted, null, 2), 'utf-8');
 
         if (parsed.skip) {
-            console.log('Отсеяно ИИ-редактором:', item.title);
+            console.log('Отсеяно ИИ-редактором (не по теме законов/выплат/ЖКХ):', item.title);
             continue;
         }
 
