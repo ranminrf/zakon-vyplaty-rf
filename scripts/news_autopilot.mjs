@@ -8,6 +8,10 @@ const SITE_URL = (process.env.SITE_URL || DEFAULT_SITE).replace(/\/$/, '');
 const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN || '';
 const TG_CHANNEL = process.env.TG_CHANNEL || '@zakon_vyplaty_rf';
 
+// Ключи для ВКонтакте (добавляются в GitHub Secrets: VK_TOKEN и VK_GROUP_ID)
+const VK_TOKEN = process.env.VK_TOKEN || '';
+const VK_GROUP_ID = process.env.VK_GROUP_ID || '';
+
 if (!GROQ_API_KEY) {
     console.error('Ошибка: добавьте ключ в секрет GROQ_API_KEY или GEMINI_API_KEY');
     process.exit(1);
@@ -104,8 +108,8 @@ const GROQ_URL = [H, 'api', '.', 'groq', '.', 'com', '/openai/v1/chat/completion
 const MODELS_URL = [H, 'api', '.', 'groq', '.', 'com', '/openai/v1/models'].join('');
 const TW_URL = [H, 'cdn', '.', 'tailwindcss', '.', 'com'].join('');
 const TG_API = [H, 'api', '.', 'telegram', '.', 'org/bot'].join('');
+const VK_API = [H, 'api', '.', 'vk', '.', 'com/method/wall.post'].join('');
 const TG_LINK = [H, 't', '.', 'me/'].join('');
-const SITEMAP_NS = [H, 'www', '.', 'sitemaps', '.', 'org/schemas/sitemap/0.9'].join('');
 
 async function getActiveModel() {
     try {
@@ -119,6 +123,15 @@ async function getActiveModel() {
         if (ids.length > 0) return ids[0];
     } catch (e) {}
     return 'openai/gpt-oss-120b';
+}
+
+function escapeXml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
 }
 
 const activeModel = await getActiveModel();
@@ -141,7 +154,7 @@ for (const item of selected) {
   "skip": false,
   "tg_title": "Цепляющий заголовок с 1 эмодзи (до 80 символов)",
   "tg_body": "Суть новости в 2-3 коротких абзацах простым языком: что произошло и чем это важно для граждан РФ (до 600 символов)",
-  "seo_title": "SEO-заголовок статьи для Яндекса и Google",
+  "seo_title": "SEO-заголовок статьи для Яндекса и Дзена",
   "seo_article": "Подробная статья-разбор (3-4 абзаца в тегах <p>) строго по фактам из новости"
 }`;
 
@@ -170,7 +183,9 @@ for (const item of selected) {
 
         const slug = 'news-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
         const channelClean = TG_CHANNEL.replace('@', '');
+        const tgUrlWithUtm = `${TG_LINK}${channelClean}`;
 
+        // 1. Сохраняем HTML-страницу для сайта и RSS Яндекс Дзена
         const html = `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -186,15 +201,16 @@ for (const item of selected) {
 <div class="text-slate-300 space-y-3 leading-relaxed">${parsed.seo_article}</div>
 <div class="mt-6 p-5 rounded-xl bg-sky-950/60 border border-sky-500/40 text-center space-y-3">
 <p class="font-semibold">📲 Читайте важные новости о выплатах и законах первыми в Telegram!</p>
-<a href="${TG_LINK}${channelClean}" class="inline-block bg-sky-500 text-white font-bold px-6 py-3 rounded-xl">Подписаться на @${channelClean}</a>
+<a href="${tgUrlWithUtm}?start=dzen_auto" class="inline-block bg-sky-500 text-white font-bold px-6 py-3 rounded-xl">Подписаться на @${channelClean}</a>
 </div>
 </article>
 </body>
 </html>`;
         fs.writeFileSync(path.join(newsDir, `${slug}.html`), html, 'utf-8');
 
+        // 2. Публикация в Telegram
         if (TG_BOT_TOKEN && TG_CHANNEL) {
-            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n👉 <a href="${TG_LINK}${channelClean}">Законы и выплаты РФ</a>`;
+            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n👉 <a href="${tgUrlWithUtm}">Законы и выплаты РФ</a>`;
             const tgRes = await fetch(`${TG_API}${TG_BOT_TOKEN}/sendMessage`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -204,16 +220,78 @@ for (const item of selected) {
             console.log('Ответ Telegram:', tgJson.ok ? 'Успешно опубликовано!' : JSON.stringify(tgJson));
             if (tgJson.ok) publishedCount++;
         }
+
+        // 3. Автопостинг в группу ВКонтакте (если добавлены VK_TOKEN и VK_GROUP_ID)
+        if (VK_TOKEN && VK_GROUP_ID) {
+            try {
+                const ownerId = String(VK_GROUP_ID).startsWith('-') ? String(VK_GROUP_ID) : `-${VK_GROUP_ID}`;
+                const vkMessage = `${parsed.tg_title}\n\n${parsed.tg_body}\n\n📌 Полные разборы, таблицы выплат и образцы заявлений в нашем Telegram-канале: ${tgUrlWithUtm}?start=vk_auto`;
+                const params = new URLSearchParams({
+                    owner_id: ownerId,
+                    from_group: '1',
+                    message: vkMessage,
+                    access_token: VK_TOKEN,
+                    v: '5.199'
+                });
+                const vkRes = await fetch(VK_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params.toString()
+                });
+                const vkJson = await vkRes.json();
+                console.log('Ответ ВКонтакте:', vkJson.response ? `Опубликовано (ID поста: ${vkJson.response.post_id})` : JSON.stringify(vkJson));
+            } catch (vkErr) {
+                console.error('Ошибка отправки в ВК:', vkErr.message);
+            }
+        }
     } catch (err) {
         console.error('Ошибка обработки:', err.message);
     }
 }
 
+// 4. Обновляем feed.json и генерируем dzen_rss.xml для автопостинга в Яндекс Дзен
 const files = fs.readdirSync(newsDir).filter(f => f.endsWith('.html')).reverse();
-const feed = files.slice(0, 30).map(f => {
+const recentFiles = files.slice(0, 30);
+
+const feed = recentFiles.map(f => {
     const content = fs.readFileSync(path.join(newsDir, f), 'utf-8');
     const h1 = content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-    return { title: h1 ? h1[1].trim() : f, url: `${SITE_URL}/news/${f}`, date: todayStr };
+    const bodyMatch = content.match(/<div class="text-slate-300[^>]*>([\s\S]*?)<\/div>/i);
+    const stat = fs.statSync(path.join(newsDir, f));
+    return {
+        title: h1 ? h1[1].trim() : f,
+        articleHtml: bodyMatch ? bodyMatch[1].trim() : '',
+        url: `${SITE_URL}/news/${f}`,
+        date: todayStr,
+        pubDate: stat.mtime.toUTCString()
+    };
 });
-fs.writeFileSync('feed.json', JSON.stringify(feed, null, 2), 'utf-8');
 
+fs.writeFileSync('feed.json', JSON.stringify(feed.map(({ title, url, date }) => ({ title, url, date })), null, 2), 'utf-8');
+
+// Генерация полноценной RSS-ленты для Яндекс Дзена (https://ranminrf.github.io/zakon-vyplaty-rf/dzen_rss.xml)
+const rssItemsXml = feed.map(item => {
+    const channelClean = TG_CHANNEL.replace('@', '');
+    const fullContent = `${item.articleHtml}<p><strong>📲 Подробные памятки, таблицы выплат и образцы заявлений — в нашем Telegram-канале: <a href="${TG_LINK}${channelClean}?start=dzen_rss">@${channelClean}</a></strong></p>`;
+    return `  <item>
+    <title>${escapeXml(item.title)}</title>
+    <link>${escapeXml(item.url)}</link>
+    <guid isPermaLink="true">${escapeXml(item.url)}</guid>
+    <pubDate>${escapeXml(item.pubDate)}</pubDate>
+    <content:encoded><![CDATA[${fullContent}]]></content:encoded>
+  </item>`;
+}).join('\n');
+
+const dzenRssXml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+  <title>Законы, выплаты, авто, ЖКХ РФ</title>
+  <link>${escapeXml(SITE_URL)}</link>
+  <description>Разборы новых законов, пособий, пенсий, штрафов ГИБДД и правил ЖКХ простым языком.</description>
+  <language>ru</language>
+${rssItemsXml}
+</channel>
+</rss>`;
+
+fs.writeFileSync('dzen_rss.xml', dzenRssXml, 'utf-8');
+console.log('RSS-лента для Яндекс Дзена обновлена: dzen_rss.xml');
