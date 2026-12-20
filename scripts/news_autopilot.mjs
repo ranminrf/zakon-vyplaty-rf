@@ -209,7 +209,7 @@ for (const item of selected) {
 
         const slug = 'news-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
         const channelClean = TG_CHANNEL.replace('@', '');
-        const tgUrlWithUtm = `${TG_LINK}${channelClean}`;
+        const tgUrlDirect = `${TG_LINK}${channelClean}`;
 
         // 1. Сохраняем HTML-страницу для сайта и RSS (с мета-тегами для красивого предпросмотра в ВК)
         const html = `<!DOCTYPE html>
@@ -230,16 +230,16 @@ for (const item of selected) {
 <div class="text-slate-300 space-y-3 leading-relaxed">${parsed.seo_article}</div>
 <div class="mt-6 p-5 rounded-xl bg-sky-950/60 border border-sky-500/40 text-center space-y-3">
 <p class="font-semibold">📲 Читайте важные новости о выплатах и законах первыми в Telegram!</p>
-<a href="${tgUrlWithUtm}?start=dzen_auto" class="inline-block bg-sky-500 text-white font-bold px-6 py-3 rounded-xl">Подписаться на @${channelClean}</a>
+<a href="${tgUrlDirect}?start=dzen_auto" class="inline-block bg-sky-500 text-white font-bold px-6 py-3 rounded-xl">Подписаться на @${channelClean}</a>
 </div>
 </article>
 </body>
 </html>`;
         fs.writeFileSync(path.join(newsDir, `${slug}.html`), html, 'utf-8');
 
-        // 2. Публикация в Telegram
+        // 2. Публикация в Telegram с открытой ссылкой https://t.me/..., чтобы Синхробот Дзена делал её кликабельной
         if (TG_BOT_TOKEN && TG_CHANNEL) {
-            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n👉 <a href="${tgUrlWithUtm}">Законы и выплаты РФ</a>`;
+            const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n📲 Таблицы выплат и образцы заявлений в нашем Telegram-канале:\n👉 ${tgUrlDirect}`;
             const tgRes = await fetch(`${TG_API}${TG_BOT_TOKEN}/sendMessage`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -254,7 +254,7 @@ for (const item of selected) {
         if (VK_TOKEN && VK_GROUP_ID) {
             try {
                 const ownerId = String(VK_GROUP_ID).startsWith('-') ? String(VK_GROUP_ID) : `-${VK_GROUP_ID}`;
-                const vkMessage = `${parsed.tg_title}\n\n${parsed.tg_body}\n\n📌 Полные разборы, таблицы выплат и образцы заявлений в нашем Telegram-канале: ${tgUrlWithUtm}?start=vk_auto`;
+                const vkMessage = `${parsed.tg_title}\n\n${parsed.tg_body}\n\n📌 Полные разборы, таблицы выплат и образцы заявлений в нашем Telegram-канале: ${tgUrlDirect}?start=vk_auto`;
                 const params = new URLSearchParams({
                     owner_id: ownerId,
                     from_group: '1',
