@@ -210,8 +210,9 @@ for (const item of selected) {
         const slug = 'news-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
         const channelClean = TG_CHANNEL.replace('@', '');
         const tgUrlDirect = `${TG_LINK}${channelClean}`;
+        const tgDeepLink = `tg://resolve?domain=${channelClean}&start=dzen_auto`;
 
-        // 1. Сохраняем HTML-страницу для сайта и RSS (с мета-тегами для красивого предпросмотра в ВК)
+        // 1. Сохраняем HTML-страницу с двойным переходом (tg://resolve + запасной https://t.me + копирование @username) для работы внутри WebView Дзена
         const html = `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -230,7 +231,12 @@ for (const item of selected) {
 <div class="text-slate-300 space-y-3 leading-relaxed">${parsed.seo_article}</div>
 <div class="mt-6 p-5 rounded-xl bg-sky-950/60 border border-sky-500/40 text-center space-y-3">
 <p class="font-semibold">📲 Читайте важные новости о выплатах и законах первыми в Telegram!</p>
-<a href="${tgUrlDirect}?start=dzen_auto" class="inline-block bg-sky-500 text-white font-bold px-6 py-3 rounded-xl">Подписаться на @${channelClean}</a>
+<a href="${tgDeepLink}" onclick="setTimeout(function(){ window.open('${tgUrlDirect}', '_blank'); }, 450);" class="inline-block w-full sm:w-auto bg-sky-500 hover:bg-sky-400 active:scale-95 transition text-white font-bold px-6 py-3.5 rounded-xl cursor-pointer">Открыть в приложении Telegram</a>
+<div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-slate-300">
+<span>Если кнопка не открыла приложение:</span>
+<button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('@${channelClean}'); this.textContent='Скопировано: @${channelClean}';" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-sky-400 font-semibold">Скопировать @${channelClean}</button>
+</div>
+<p class="text-[11px] text-slate-400">Или нажмите «•••» в правом верхнем углу → «Открыть в браузере»</p>
 </div>
 </article>
 </body>
