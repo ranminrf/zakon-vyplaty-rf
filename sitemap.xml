@@ -1,9 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
-<url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/</loc><priority>1.0</priority></url>
-<url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797658777768-621.html</loc><priority>0.8</priority></url>
-<url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797656134451-748.html</loc><priority>0.8</priority></url>
-<url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797655664298-235.html</loc><priority>0.8</priority></url>
-<url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797655659172-765.html</loc><priority>0.8</priority></url>
-<url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/index.html</loc><priority>0.8</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797767841098-539.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797767838230-39.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797767127793-780.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797766570067-476.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797766567651-560.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797758708812-109.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797758706695-728.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797758224630-705.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797758222197-970.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797757681216-963.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797757679036-597.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797756865450-849.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797756862041-299.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797753690798-318.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797741589697-358.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797741586895-801.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797699188112-645.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797699186153-925.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797680970995-174.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797680968614-530.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797660140407-937.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797660138871-23.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797658777768-621.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797656134451-748.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797655664298-235.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/news-1797655659172-765.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ranminrf.github.io/zakon-vyplaty-rf/news/index.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

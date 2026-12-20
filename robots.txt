@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://ranminrf.github.io/zakon-vyplaty-rf/sitemap.xml
