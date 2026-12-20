@@ -18,7 +18,7 @@ if (!GROQ_API_KEY) {
     process.exit(1);
 }
 
-// Профильные официальные и парламентские RSS + проверенные федеральные ленты
+// Расширенный пул профильных, правовых, экономических и федеральных RSS-источников
 const RSS_SOURCES = [
     [HTTP, 'duma', '.', 'gov', '.', 'ru/news/feed/'].join(''),
     [HTTP, 'government', '.', 'ru/docs/rss/'].join(''),
@@ -26,28 +26,36 @@ const RSS_SOURCES = [
     [H, 'rg', '.', 'ru/xml/index.xml'].join(''),
     [H, 'ria', '.', 'ru/export/rss2/archive/index.xml'].join(''),
     [H, 'rssexport', '.', 'rbc', '.', 'ru/rbcnews/news/30/full.rss'].join(''),
-    [H, 'lenta', '.', 'ru/rss/news/russia'].join('')
+    [H, 'lenta', '.', 'ru/rss/news/russia'].join(''),
+    [H, 'tass', '.', 'ru/rss/v2.xml'].join(''),
+    [H, 'iz', '.', 'ru/xml/rss/all.xml'].join(''),
+    [H, 'www', '.', 'vedomosti', '.', 'ru/rss/news'].join(''),
+    [H, 'www', '.', 'kommersant', '.', 'ru/RSS/main.xml'].join(''),
+    [H, 'www', '.', 'kp', '.', 'ru/rss/allsections.xml'].join(''),
+    [H, 'aif', '.', 'ru/rss/news.php'].join(''),
+    [H, 'www', '.', 'mk', '.', 'ru/rss/index.xml'].join(''),
+    [H, 'pravo', '.', 'ru/rss/'].join(''),
+    [H, 'www', '.', 'garant', '.', 'ru/rss/news/'].join('')
 ];
 
-// Строго тематические ключевые слова: законы, выплаты, пособия, ЖКХ, налоги, штрафы КоАП
+// Расширенные тематические ключевые слова: законы, выплаты, пособия, ЖКХ, налоги, финансы граждан, штрафы
 const MUST_KEYWORDS = [
     'пособи', 'пенси', 'выплат', 'льгот', 'субсид', 'маткапитал', 'мрот', 'индексац',
-    'прожиточн', 'соцфонд', 'сфр', 'больничн', 'декретн', 'алимент', 'наследств',
-    'штраф', 'гибдд', 'осаго', 'пдд', 'коап', 'водительск', 'техосмотр', 'утильсбор',
-    'жкх', 'тариф', 'квартплат', 'капремонт', 'отоплен', 'счетчик', 'квитанц', 'коммунал', 'жилплощад', 'собственник',
-    'налог', 'ндфл', 'вычет', 'самозанят', 'ипотек', 'кредит', 'вклад', 'ключев', 'ставк',
-    'закон', 'законопроект', 'госдум', 'постановлен', 'кодекс', 'указ', 'минтруд', 'минфин', 'минстрой'
+    'прожиточн', 'соцфонд', 'сфр', 'больничн', 'декретн', 'алимент', 'наследств', 'стаж', 'балл',
+    'штраф', 'гибдд', 'осаго', 'пдд', 'коап', 'водительск', 'техосмотр', 'утильсбор', 'автомобилист',
+    'жкх', 'тариф', 'квартплат', 'капремонт', 'отоплен', 'счетчик', 'квитанц', 'коммунал', 'жилплощад', 'собственник', 'жиль', 'квартир',
+    'налог', 'ндфл', 'вычет', 'самозанят', 'ипотек', 'кредит', 'вклад', 'ключев', 'ставк', 'зарплат', 'оклад', 'трудов',
+    'закон', 'законопроект', 'госдум', 'постановлен', 'кодекс', 'указ', 'минтруд', 'минфин', 'минстрой', 'роспотребнадзор', 'госуслуг'
 ];
 
-// Жёсткий фильтр против ДТП, происшествий, криминала, спорта и шоу-бизнеса
+// Точечный фильтр против ДТП, происшествий, криминала, спорта и шоу-бизнеса (без лишних общих слов)
 const STOP_WORDS = [
-    'дтп', 'врезал', 'столкнул', 'тепловоз', 'поезд', 'локомотив', 'переезд', 'авари',
-    'погиб', 'пострадал', 'сбил', 'наехал', 'опрокинул', 'кювет', 'трасс', 'происшеств', 'чп',
+    'дтп', 'врезал', 'столкнул', 'тепловоз', 'локомотив', 'переезд', 'авари',
+    'погиб', 'сбил', 'наехал', 'опрокинул', 'кювет', 'чп',
     'пожар', 'загорел', 'взрыв', 'обрушен', 'убийств', 'задержан', 'арестован', 'подозреваем',
-    'уголовн', 'колони', 'приговор', 'мошенник', 'ограблен', 'краж', 'наркотик',
-    'акци', 'дивиденд', 'выручк', 'прибыл', 'убыт', 'завод', 'производител',
-    'холдинг', 'инвестор', 'бирж', 'футбол', 'хоккей', 'матч', 'чемпионат',
-    'сериал', 'актер', 'певец', 'шоу-бизнес', 'гороскоп', 'погод', 'синоптик'
+    'уголовн', 'колони', 'приговор', 'ограблен', 'краж', 'наркотик',
+    'дивиденд', 'выручк', 'прибыл', 'убыт', 'холдинг', 'инвестор', 'бирж',
+    'футбол', 'хоккей', 'матч', 'чемпионат', 'сериал', 'актер', 'певец', 'шоу-бизнес', 'гороскоп', 'синоптик'
 ];
 
 const postedPath = path.resolve('posted.json');
@@ -57,7 +65,7 @@ if (fs.existsSync(postedPath)) {
 }
 
 const NOW = Date.now();
-const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const MAX_AGE_MS = 36 * 60 * 60 * 1000; // Расширили окно до 36 часов для выходных дней
 
 async function fetchRssItems() {
     const items = [];
@@ -66,7 +74,7 @@ async function fetchRssItems() {
             const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
             const xml = await res.text();
             const itemMatches = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
-            for (const rawItem of itemMatches.slice(0, 35)) {
+            for (const rawItem of itemMatches.slice(0, 40)) {
                 const titleMatch = rawItem.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i);
                 const descMatch = rawItem.match(/<description>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/i);
                 const linkMatch = rawItem.match(/<link>([\s\S]*?)<\/link>/i);
@@ -96,7 +104,7 @@ async function fetchRssItems() {
 }
 
 const allItems = await fetchRssItems();
-console.log('Свежих новостей за последние 24 часа:', allItems.length);
+console.log('Свежих новостей за последние 36 часов:', allItems.length);
 
 const filtered = allItems.filter(item => {
     const fullLow = (item.title + ' ' + item.desc).toLowerCase();
@@ -104,14 +112,14 @@ const filtered = allItems.filter(item => {
     return MUST_KEYWORDS.some(kw => fullLow.includes(kw));
 });
 
-console.log('Прошло строгий фильтр по законам, выплатам и ЖКХ:', filtered.length);
+console.log('Прошло фильтр по законам, выплатам и ЖКХ:', filtered.length);
 
 if (filtered.length === 0) {
     console.log('Подходящих свежих новостей пока нет.');
     process.exit(0);
 }
 
-const selected = filtered.slice(0, 6);
+const selected = filtered.slice(0, 8);
 const newsDir = path.resolve('news');
 if (!fs.existsSync(newsDir)) fs.mkdirSync(newsDir, { recursive: true });
 
@@ -170,8 +178,8 @@ for (const item of selected) {
 
 СТРОГИЕ ПРАВИЛА ОТБОРА:
 1. Используй ТОЛЬКО факты из исходной новости. Запрещено выдумывать даты, суммы или статьи законов.
-2. Пропускай в публикацию ("skip": false) ТОЛЬКО новости о принятых или готовящихся законах РФ, пособиях, пенсиях, социальных выплатах, льготах, налогах, правилах и тарифах ЖКХ, а также изменениях в ПДД и штрафах КоАП.
-3. ОБЯЗАТЕЛЬНО ОТКЛОНЯЙ ("skip": true) любые новости про ДТП, столкновения автомобилей или поездов, аварии, пожары, ЧП, криминал, задержания, уголовные приговоры, погоду, спорт, шоу-бизнес и частную бытовую хронику без конкретного нового закона или выплаты.
+2. Пропускай в публикацию ("skip": false) новости о принятых или готовящихся законах РФ, пособиях, пенсиях, социальных выплатах, льготах, налогах, вкладах и кредитах граждан, зарплатах, правилах и тарифах ЖКХ, защите прав потребителей, работе Госуслуг, а также изменениях в ПДД и штрафах КоАП.
+3. ОБЯЗАТЕЛЬНО ОТКЛОНЯЙ ("skip": true) любые новости про ДТП, столкновения автомобилей или поездов, аварии, пожары, ЧП, криминал, задержания, уголовные приговоры, погоду, спорт, шоу-бизнес и частную бытовую хронику без связи с правами, деньгами или законами граждан.
 
 Если новость не подходит, верни СТРОГО: {"skip": true}
 
@@ -201,7 +209,7 @@ for (const item of selected) {
         const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
 
         posted.push(item.link);
-        if (posted.length > 250) posted = posted.slice(-250);
+        if (posted.length > 350) posted = posted.slice(-350);
         fs.writeFileSync(postedPath, JSON.stringify(posted, null, 2), 'utf-8');
 
         if (parsed.skip) {
@@ -249,7 +257,7 @@ for (const item of selected) {
 </html>`;
         fs.writeFileSync(path.join(newsDir, `${slug}.html`), html, 'utf-8');
 
-        // 2. Публикация в Telegram: сама новость + реальная практическая памятка прямо внутри поста (без пустых обещаний)
+        // 2. Публикация в Telegram: сама новость + реальная практическая памятка прямо внутри поста
         if (TG_BOT_TOKEN && TG_CHANNEL) {
             const tgText = `<b>${parsed.tg_title}</b>\n\n${parsed.tg_body}\n\n<b>📌 Что важно знать и сделать:</b>\n${memoBlock}\n\n👉 Подписаться на канал: <b>@${channelClean}</b>\n🔗 Подробный разбор: ${SITE_URL}/news/${slug}.html`;
             const tgRes = await fetch(`${TG_API}${TG_BOT_TOKEN}/sendMessage`, {
@@ -306,7 +314,7 @@ for (const item of selected) {
     }
 }
 
-// 4. Обновляем feed.json, dzen_rss.xml и sitemap.xml (для индексации в Яндекс и Google)
+// 4. Обновляем feed.json, dzen_rss.xml и sitemap.xml
 const files = fs.readdirSync(newsDir).filter(f => f.endsWith('.html')).reverse();
 const recentFiles = files.slice(0, 30);
 
@@ -330,7 +338,6 @@ const feed = recentFiles.map(f => {
 
 fs.writeFileSync('feed.json', JSON.stringify(feed.map(({ title, url, date }) => ({ title, url, date })), null, 2), 'utf-8');
 
-// Генерация sitemap.xml для бесплатного поискового трафика из Яндекса и Google
 const sitemapUrls = [
     `  <url><loc>${escapeXml(SITE_URL)}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>`,
     ...files.slice(0, 100).map(f => `  <url><loc>${escapeXml(SITE_URL)}/news/${escapeXml(f)}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`)
@@ -342,11 +349,9 @@ ${sitemapUrls}
 </urlset>`;
 fs.writeFileSync('sitemap.xml', sitemapXml, 'utf-8');
 
-// Генерация robots.txt
 const robotsTxt = `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`;
 fs.writeFileSync('robots.txt', robotsTxt, 'utf-8');
 
-// Генерация RSS-ленты с чистым <description> (для красивых постов в ВК) и <content:encoded>
 const rssItemsXml = feed.map(item => {
     const channelClean = TG_CHANNEL.replace('@', '');
     const vkCleanDesc = `${item.plainText.slice(0, 650)}\n\n📲 Оперативные разборы законов, пособий и правил ЖКХ — в нашем Telegram-канале: ${TG_LINK}${channelClean}?start=vk_rss`;
