@@ -1,5 +1,5 @@
 var bgImg = null;
-var DB_KEY = 'zv_boards_v9';
+var DB_KEY = 'zv_boards_v10';
 var variantIdx = 0;
 
 function toast(m) {
@@ -200,7 +200,7 @@ function makeBatch(city, topic, mode) {
   var c = (city || 'РФ').trim();
   var t = (topic || 'объявления').trim();
   var qOpenWall = encodeURIComponent('открытая стена объявления ' + c);
-  var qBoard = encodeURIComponent('доска объявлений стена открыта ' + c);
+  var qBoard = encodeURIComponent('доска объявлений ' + c);
   var qMain = encodeURIComponent(t + ' ' + c);
   var qBenefits = encodeURIComponent('выплаты пособия ' + c);
   var now = Date.now(), res = [];
@@ -210,9 +210,9 @@ function makeBatch(city, topic, mode) {
     res.push({ id: now + 3, p: 'TG', c: c, t: t, n: 'Открытые чаты t.me: «' + t + ' ' + c + '»', u: 'https://www.google.com/search?q=' + encodeURIComponent('site:t.me ' + t + ' ' + c), ok: false });
   }
   if (mode === 'ALL' || mode === 'VK') {
-    res.push({ id: now + 4, p: 'VK', c: c, t: 'Только открытая стена (не в ЛС!)', n: 'ВК группы с открытой стеной: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qOpenWall + '&c%5Bsection%5D=communities', ok: false });
-    res.push({ id: now + 5, p: 'VK', c: c, t: 'Доска объявлений (стена открыта)', n: 'ВК доски объявлений (стена открыта): ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qBoard + '&c%5Bsection%5D=communities', ok: false });
-    res.push({ id: now + 6, p: 'VK', c: c, t: 'Обсуждения / Комментарии', n: 'ВК открытые обсуждения выплат: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qBenefits + '&c%5Bsection%5D=statuses', ok: false });
+    res.push({ id: now + 4, p: 'VK', c: c, t: 'Только открытая стена (не в ЛС!)', n: 'ВК группы с открытой стеной: ' + c, u: 'https://vk.ru/search/communities?q=' + qOpenWall, ok: false });
+    res.push({ id: now + 5, p: 'VK', c: c, t: 'Доска объявлений (стена открыта)', n: 'ВК доски объявлений: ' + c, u: 'https://vk.ru/search/communities?q=' + qBoard, ok: false });
+    res.push({ id: now + 6, p: 'VK', c: c, t: 'Открытые посты и обсуждения', n: 'ВК открытые записи и обсуждения: ' + c, u: 'https://vk.ru/search/statuses?q=' + qBenefits, ok: false });
   }
   return res;
 }
@@ -297,7 +297,7 @@ function renderDB() {
     if (db[i].p === 'VK') vk++; else tg++;
     if (db[i].ok) done++;
   }
-  stat.innerHTML = 'Всего в базе: <strong>' + db.length + '</strong> • ВК (открытые стены): <strong>' + vk + '</strong> • ТГ: <strong>' + tg + '</strong> • Закинут фотопост: <strong>' + done + ' из ' + db.length + '</strong>';
+  stat.innerHTML = 'Всего в базе: <strong>' + db.length + '</strong> • ВК (vk.ru): <strong>' + vk + '</strong> • ТГ: <strong>' + tg + '</strong> • Закинут фотопост: <strong>' + done + ' из ' + db.length + '</strong>';
 
   var html = '';
   for (var k = 0; k < db.length; k++) {
@@ -310,7 +310,7 @@ function renderDB() {
     var pName = it.p === 'TG' ? 'Telegram' : 'ВКонтакте';
     var senderTip = it.p === 'TG'
       ? 'Чат -> аватарка слева -> канал @zakon_vyplaty_rf'
-      : 'На стене группы («Напишите что-нибудь») -> аватарка -> ваша группа ВК';
+      : 'На стене группы («Напишите что-нибудь») -> шестерёнка/аватарка -> ваша группа ВК';
     html += '<div class="gitem' + (it.ok ? ' done' : '') + '">' +
       '<div style="flex:1 1 250px">' +
         '<div class="gtitle"><span class="bdg ' + bCls + '">' + pName + '</span><a href="' + it.u + '" target="_blank">' + it.n + '</a></div>' +
