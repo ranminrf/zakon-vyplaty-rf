@@ -3,8 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="yandex-verification" content="7dab51cb752ea191" />
   <title>Пульт управления — @zakon_vyplaty_rf</title>
+  <script>
+    // Принудительное удаление старого Service Worker (sw.js) и очистка кэша браузера
+    (function() {
+      var reloaded = false;
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function(registrations) {
+          if (registrations && registrations.length > 0) {
+            Promise.all(registrations.map(function(reg) {
+              return reg.unregister();
+            })).then(function() {
+              if ('caches' in window) {
+                caches.keys().then(function(names) {
+                  Promise.all(names.map(function(name) {
+                    return caches.delete(name);
+                  })).then(function() {
+                    if (!sessionStorage.getItem('sw_cleared_v3')) {
+                      sessionStorage.setItem('sw_cleared_v3', '1');
+                      window.location.reload(true);
+                    }
+                  });
+                });
+              }
+            });
+          }
+        });
+      }
+    })();
+  </script>
   <style>
     :root {
       --bg: #0f172a;
@@ -14,7 +45,6 @@
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --primary: #3b82f6;
-      --primary-hover: #2563eb;
       --success: #10b981;
       --success-bg: rgba(16, 185, 129, 0.15);
       --danger: #ef4444;
@@ -103,15 +133,22 @@
       box-shadow: 0 0 8px var(--success);
     }
 
-    /* Tabs */
-    .tabs {
+    /* CSS Radio Tabs */
+    .tab-radio {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tabs-nav {
       display: flex;
       gap: 8px;
       margin-bottom: 22px;
       flex-wrap: wrap;
     }
 
-    .tab-btn {
+    .tab-label {
+      display: inline-block;
       background: var(--surface);
       color: var(--text-muted);
       border: 1px solid var(--border);
@@ -120,16 +157,14 @@
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
-    .tab-btn:active {
-      transform: scale(0.98);
-    }
-
-    .tab-btn.active {
+    #nav-autopilot:checked ~ .tabs-nav label[for="nav-autopilot"],
+    #nav-cardmaker:checked ~ .tabs-nav label[for="nav-cardmaker"],
+    #nav-boards:checked ~ .tabs-nav label[for="nav-boards"] {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
@@ -139,7 +174,9 @@
       display: none;
     }
 
-    .tab-panel.active {
+    #nav-autopilot:checked ~ #panel-autopilot,
+    #nav-cardmaker:checked ~ #panel-cardmaker,
+    #nav-boards:checked ~ #panel-boards {
       display: block;
     }
 
@@ -212,7 +249,7 @@
       margin-bottom: 14px;
     }
 
-    label {
+    .form-label {
       display: block;
       font-size: 0.85rem;
       font-weight: 600;
@@ -502,14 +539,18 @@
       </div>
     </header>
 
-    <nav class="tabs" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="autopilot" onclick="switchTab('autopilot', this)">1. Автопилот</button>
-      <button type="button" class="tab-btn" data-tab="cardmaker" onclick="switchTab('cardmaker', this)">2. Сборщик + Фото</button>
-      <button type="button" class="tab-btn" data-tab="boards" onclick="switchTab('boards', this)">3. Доски и Группы (ВК + ТГ)</button>
+    <input type="radio" name="main-tabs" id="nav-autopilot" class="tab-radio" checked />
+    <input type="radio" name="main-tabs" id="nav-cardmaker" class="tab-radio" />
+    <input type="radio" name="main-tabs" id="nav-boards" class="tab-radio" />
+
+    <nav class="tabs-nav" aria-label="Разделы пульта">
+      <label for="nav-autopilot" class="tab-label">1. Автопилот</label>
+      <label for="nav-cardmaker" class="tab-label">2. Сборщик + Фото</label>
+      <label for="nav-boards" class="tab-label">3. Доски и Группы (ВК + ТГ)</label>
     </nav>
 
     <!-- ВКЛАДКА 1: АВТОПИЛОТ -->
-    <section id="tab-autopilot" class="tab-panel active">
+    <section id="panel-autopilot" class="tab-panel">
       <div class="grid-3">
         <div class="card">
           <h2>
@@ -577,14 +618,14 @@
     </section>
 
     <!-- ВКЛАДКА 2: СБОРЩИК + ФОТО -->
-    <section id="tab-cardmaker" class="tab-panel">
+    <section id="panel-cardmaker" class="tab-panel">
       <div class="grid-2">
         <div class="card">
           <h2>Настройка фотокарточки (Canvas)</h2>
 
           <div class="form-group">
-            <label for="card-theme">Цветовая схема карточки</label>
-            <select id="card-theme" onchange="drawCard()">
+            <label class="form-label" for="card-theme">Цветовая схема карточки</label>
+            <select id="card-theme">
               <option value="navy">Государственный синий (строгий)</option>
               <option value="emerald">Изумрудный (выплаты и пособия)</option>
               <option value="crimson">Бордовый акцент (срочные изменения)</option>
@@ -593,28 +634,28 @@
           </div>
 
           <div class="form-group">
-            <label for="card-badge">Плашка сверху</label>
-            <input type="text" id="card-badge" value="ВАЖНО • ВЫПЛАТЫ И ЛЬГОТЫ РФ" maxlength="42" oninput="drawCard()" />
+            <label class="form-label" for="card-badge">Плашка сверху</label>
+            <input type="text" id="card-badge" value="ВАЖНО • ВЫПЛАТЫ И ЛЬГОТЫ РФ" maxlength="42" />
           </div>
 
           <div class="form-group">
-            <label for="card-title">Главный заголовок на картинке</label>
-            <textarea id="card-title" rows="3" maxlength="110" oninput="drawCard()">Новые размеры выплат и компенсаций: кому положено и как оформить заявление</textarea>
+            <label class="form-label" for="card-title">Главный заголовок на картинке</label>
+            <textarea id="card-title" rows="3" maxlength="110">Новые размеры выплат и компенсаций: кому положено и как оформить заявление</textarea>
           </div>
 
           <div class="form-group">
-            <label for="card-subtitle">Краткий тезис / сумма / закон</label>
-            <textarea id="card-subtitle" rows="2" maxlength="140" oninput="drawCard()">Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа</textarea>
+            <label class="form-label" for="card-subtitle">Краткий тезис / сумма / закон</label>
+            <textarea id="card-subtitle" rows="2" maxlength="140">Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа</textarea>
           </div>
 
           <div class="form-group">
-            <label for="card-footer">Подпись внизу карточки</label>
-            <input type="text" id="card-footer" value="Подробный разбор в Telegram: @zakon_vyplaty_rf" maxlength="60" oninput="drawCard()" />
+            <label class="form-label" for="card-footer">Подпись внизу карточки</label>
+            <input type="text" id="card-footer" value="Подробный разбор в Telegram: @zakon_vyplaty_rf" maxlength="60" />
           </div>
 
           <div class="btn-row">
-            <button type="button" class="btn btn-success" onclick="downloadCardPng()">Скачать PNG-карточку</button>
-            <button type="button" class="btn btn-secondary" onclick="resetCardForm()">Сбросить шаблон</button>
+            <button type="button" class="btn btn-success" id="btn-download-png">Скачать PNG-карточку</button>
+            <button type="button" class="btn btn-secondary" id="btn-reset-card">Сбросить шаблон</button>
           </div>
         </div>
 
@@ -625,20 +666,20 @@
           </div>
 
           <div class="form-group">
-            <label for="post-text">Готовый текст поста для ВК и Telegram-чатов</label>
+            <label class="form-label" for="post-text">Готовый текст поста для ВК и Telegram-чатов</label>
             <textarea id="post-text" rows="5"></textarea>
           </div>
 
           <div class="btn-row">
-            <button type="button" class="btn btn-primary" onclick="copyPostText()">Скопировать текст поста</button>
-            <button type="button" class="btn btn-secondary" onclick="syncPostText()">Обновить текст из карточки</button>
+            <button type="button" class="btn btn-primary" id="btn-copy-post">Скопировать текст поста</button>
+            <button type="button" class="btn btn-secondary" id="btn-sync-post">Обновить текст из карточки</button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ВКЛАДКА 3: ДОСКИ И ГРУППЫ (ВК + ТГ) -->
-    <section id="tab-boards" class="tab-panel">
+    <section id="panel-boards" class="tab-panel">
       <div class="card" style="margin-bottom: 20px;">
         <h2>Поиск открытых групп и чатов (ВКонтакте и Telegram)</h2>
         <p class="muted" style="margin-bottom: 14px;">
@@ -647,8 +688,8 @@
 
         <div class="search-bar-grid">
           <div class="form-group" style="margin-bottom: 0;">
-            <label for="search-platform">Площадка</label>
-            <select id="search-platform" onchange="renderQuickSearchLinks()">
+            <label class="form-label" for="search-platform">Площадка</label>
+            <select id="search-platform">
               <option value="ALL">ВК + Telegram (оба)</option>
               <option value="VK">Только ВКонтакте</option>
               <option value="TG">Только Telegram</option>
@@ -656,27 +697,31 @@
           </div>
 
           <div class="form-group" style="margin-bottom: 0;">
-            <label for="search-city">Город или регион</label>
-            <input type="text" id="search-city" placeholder="Например: Челябинск, Екатеринбург, Москва" value="Челябинск" oninput="renderQuickSearchLinks()" />
+            <label class="form-label" for="search-city">Город или регион</label>
+            <input type="text" id="search-city" placeholder="Например: Челябинск, Екатеринбург, Москва" value="Челябинск" />
           </div>
 
           <div class="form-group" style="margin-bottom: 0;">
-            <label for="search-topic">Тема / ключевое слово</label>
-            <input type="text" id="search-topic" placeholder="Например: объявления, выплаты, пособия, СВО" value="объявления" oninput="renderQuickSearchLinks()" />
+            <label class="form-label" for="search-topic">Тема / ключевое слово</label>
+            <input type="text" id="search-topic" placeholder="Например: объявления, выплаты, пособия, СВО" value="объявления" />
           </div>
 
-          <button type="button" class="btn btn-primary" onclick="triggerSearchUpdate()">Найти площадки</button>
+          <button type="button" class="btn btn-primary" id="btn-generate-search">Найти площадки</button>
         </div>
 
         <div class="quick-links-box">
           <div style="font-size: 0.88rem; font-weight: 600;">Быстрые ссылки поиска открытых площадок по запросу:</div>
-          <div class="quick-links-list" id="quick-search-links"></div>
+          <div class="quick-links-list" id="quick-search-links">
+            <a class="btn btn-sm btn-secondary" href="https://tgstat.ru/chats/search?q=%D0%BE%D0%B1%D1%8A%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%A7%D0%B5%D0%BB%D1%8F%D0%B1%D0%B8%D0%BD%D1%81%D0%BA" target="_blank" rel="noopener">ТГ-чаты (TGStat): «объявления Челябинск»</a>
+            <a class="btn btn-sm btn-secondary" href="https://telemetr.me/channels/?q=%D0%BE%D0%B1%D1%8A%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%A7%D0%B5%D0%BB%D1%8F%D0%B1%D0%B8%D0%BD%D1%81%D0%BA" target="_blank" rel="noopener">ТГ-группы (Telemetr): «объявления Челябинск»</a>
+            <a class="btn btn-sm btn-secondary" href="https://vk.com/search?c%5Bq%5D=%D0%BE%D0%B1%D1%8A%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%A7%D0%B5%D0%BB%D1%8F%D0%B1%D0%B8%D0%BD%D1%81%D0%BA&c%5Bsection%5D=communities" target="_blank" rel="noopener">Открытые группы ВК: «объявления Челябинск»</a>
+          </div>
         </div>
 
         <h3 style="margin-top: 16px;">Добавить найденную группу или чат в базу рассылки</h3>
         <div class="search-bar-grid" style="margin-top: 8px; margin-bottom: 0;">
           <div class="form-group" style="margin-bottom: 0;">
-            <label for="add-platform">Площадка</label>
+            <label class="form-label" for="add-platform">Площадка</label>
             <select id="add-platform">
               <option value="TG">Telegram (чат / группа)</option>
               <option value="VK">ВКонтакте (группа / доска)</option>
@@ -684,40 +729,40 @@
           </div>
 
           <div class="form-group" style="margin-bottom: 0;">
-            <label for="add-name">Название и город</label>
+            <label class="form-label" for="add-name">Название и город</label>
             <input type="text" id="add-name" placeholder="Например: Объявления Челябинск | Чат" />
           </div>
 
           <div class="form-group" style="margin-bottom: 0;">
-            <label for="add-url">Ссылка (https://t.me/... или https://vk.com/...)</label>
+            <label class="form-label" for="add-url">Ссылка (https://t.me/... или https://vk.com/...)</label>
             <input type="url" id="add-url" placeholder="https://t.me/..." />
           </div>
 
-          <button type="button" class="btn btn-success" onclick="addGroupToDb()">+ В базу</button>
+          <button type="button" class="btn btn-success" id="btn-add-group">+ В базу</button>
         </div>
       </div>
 
       <div class="card">
         <div class="filter-bar">
           <div class="stats-row" id="db-stats">
-            <span>Всего в базе: <strong>0</strong></span>
-            <span>ВК: <strong>0</strong></span>
-            <span>Telegram: <strong>0</strong></span>
-            <span>Фотопост закинут: <strong>0</strong></span>
+            <span>Всего в базе: <strong>5</strong></span>
+            <span>ВК: <strong>2</strong></span>
+            <span>Telegram: <strong>3</strong></span>
+            <span>Фотопост закинут: <strong>0 из 5</strong></span>
           </div>
 
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <select id="filter-platform" onchange="renderDatabase()" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+            <select id="filter-platform" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
               <option value="ALL">Все площадки</option>
               <option value="VK">Только ВК</option>
               <option value="TG">Только Telegram</option>
             </select>
-            <select id="filter-status" onchange="renderDatabase()" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+            <select id="filter-status" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
               <option value="ALL">Все статусы</option>
               <option value="UNPOSTED">Ещё не отправлено</option>
               <option value="POSTED">Уже закинут фотопост</option>
             </select>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="resetAllMarks()">Сбросить отметки</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-marks">Сбросить отметки</button>
           </div>
         </div>
 
@@ -729,394 +774,385 @@
   <div class="toast" id="toast">Готово!</div>
 
   <script>
-    function showToast(msg) {
-      var toast = document.getElementById('toast');
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.add('show');
-      setTimeout(function() {
-        toast.classList.remove('show');
-      }, 2200);
-    }
-
-    function switchTab(tabName, btnEl) {
-      var btns = document.querySelectorAll('.tab-btn');
-      var panels = document.querySelectorAll('.tab-panel');
-      for (var i = 0; i < btns.length; i++) {
-        btns[i].classList.remove('active');
+    (function() {
+      function showToast(msg) {
+        var toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(function() {
+          toast.classList.remove('show');
+        }, 2200);
       }
-      for (var j = 0; j < panels.length; j++) {
-        panels[j].classList.remove('active');
-      }
-      if (btnEl) {
-        btnEl.classList.add('active');
-      }
-      var target = document.getElementById('tab-' + tabName);
-      if (target) {
-        target.classList.add('active');
-      }
-      if (tabName === 'cardmaker') {
-        drawCard();
-      }
-    }
 
-    // --- ВКЛАДКА 2: CANVAS ФОТОКАРТОЧКА И ТЕКСТ ПОСТА ---
-    var themes = {
-      navy: { bg1: '#0f172a', bg2: '#1e3a8a', accent: '#38bdf8', badgeBg: 'rgba(56, 189, 248, 0.22)' },
-      emerald: { bg1: '#064e3b', bg2: '#0f172a', accent: '#34d399', badgeBg: 'rgba(52, 211, 153, 0.22)' },
-      crimson: { bg1: '#450a0a', bg2: '#1e1b4b', accent: '#fb7185', badgeBg: 'rgba(251, 113, 133, 0.22)' },
-      slate: { bg1: '#18181b', bg2: '#334155', accent: '#fbbf24', badgeBg: 'rgba(251, 191, 36, 0.22)' }
-    };
+      var themes = {
+        navy: { bg1: '#0f172a', bg2: '#1e3a8a', accent: '#38bdf8', badgeBg: 'rgba(56, 189, 248, 0.22)' },
+        emerald: { bg1: '#064e3b', bg2: '#0f172a', accent: '#34d399', badgeBg: 'rgba(52, 211, 153, 0.22)' },
+        crimson: { bg1: '#450a0a', bg2: '#1e1b4b', accent: '#fb7185', badgeBg: 'rgba(251, 113, 133, 0.22)' },
+        slate: { bg1: '#18181b', bg2: '#334155', accent: '#fbbf24', badgeBg: 'rgba(251, 191, 36, 0.22)' }
+      };
 
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
 
-    function wrapText(context, text, x, y, maxWidth, lineHeight) {
-      var words = text.split(' ');
-      var line = '';
-      var currentY = y;
+      function wrapText(context, text, x, y, maxWidth, lineHeight) {
+        var words = text.split(' ');
+        var line = '';
+        var currentY = y;
 
-      for (var n = 0; n < words.length; n++) {
-        var testLine = line + words[n] + ' ';
-        var metrics = context.measureText(testLine);
-        if (metrics.width > maxWidth && n > 0) {
-          context.fillText(line.trim(), x, currentY);
-          line = words[n] + ' ';
-          currentY += lineHeight;
-        } else {
-          line = testLine;
+        for (var n = 0; n < words.length; n++) {
+          var testLine = line + words[n] + ' ';
+          var metrics = context.measureText(testLine);
+          if (metrics.width > maxWidth && n > 0) {
+            context.fillText(line.trim(), x, currentY);
+            line = words[n] + ' ';
+            currentY += lineHeight;
+          } else {
+            line = testLine;
+          }
         }
-      }
-      context.fillText(line.trim(), x, currentY);
-      return currentY + lineHeight;
-    }
-
-    function drawCard() {
-      var canvas = document.getElementById('promo-canvas');
-      if (!canvas) return;
-      var ctx = canvas.getContext('2d');
-      var themeKey = document.getElementById('card-theme').value;
-      var t = themes[themeKey] || themes.navy;
-      var w = canvas.width;
-      var h = canvas.height;
-
-      var grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, t.bg1);
-      grad.addColorStop(1, t.bg2);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(48, 48, w - 96, h - 96);
-
-      ctx.fillStyle = t.accent;
-      ctx.fillRect(48, 120, 14, 720);
-
-      var badgeText = document.getElementById('card-badge').value.trim() || 'ЗАКОН И ВЫПЛАТЫ РФ';
-      ctx.font = 'bold 28px sans-serif';
-      var badgeWidth = ctx.measureText(badgeText).width + 48;
-      ctx.fillStyle = t.badgeBg;
-      drawRoundRect(ctx, 96, 110, Math.min(badgeWidth, w - 190), 58, 12);
-      ctx.fill();
-
-      ctx.fillStyle = t.accent;
-      ctx.fillText(badgeText, 120, 149);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 62px sans-serif';
-      var titleText = document.getElementById('card-title').value.trim() || 'Актуальные выплаты и пособия';
-      var afterTitleY = wrapText(ctx, titleText, 96, 265, w - 192, 78);
-
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '400 38px sans-serif';
-      var subText = document.getElementById('card-subtitle').value.trim();
-      if (subText) {
-        wrapText(ctx, subText, 96, afterTitleY + 36, w - 192, 52);
+        context.fillText(line.trim(), x, currentY);
+        return currentY + lineHeight;
       }
 
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-      drawRoundRect(ctx, 96, h - 185, w - 192, 92, 16);
-      ctx.fill();
+      function drawCard() {
+        var canvas = document.getElementById('promo-canvas');
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+        var themeKey = document.getElementById('card-theme').value;
+        var t = themes[themeKey] || themes.navy;
+        var w = canvas.width;
+        var h = canvas.height;
 
-      ctx.fillStyle = t.accent;
-      ctx.font = 'bold 32px sans-serif';
-      var footerText = document.getElementById('card-footer').value.trim() || 'Подробный разбор: @zakon_vyplaty_rf';
-      ctx.fillText(footerText, 126, h - 128);
-    }
+        var grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, t.bg1);
+        grad.addColorStop(1, t.bg2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
 
-    function updatePostText() {
-      var title = document.getElementById('card-title').value.trim();
-      var sub = document.getElementById('card-subtitle').value.trim();
-      document.getElementById('post-text').value =
-        '📌 ' + title + '
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(48, 48, w - 96, h - 96);
+
+        ctx.fillStyle = t.accent;
+        ctx.fillRect(48, 120, 14, 720);
+
+        var badgeText = document.getElementById('card-badge').value.trim() || 'ЗАКОН И ВЫПЛАТЫ РФ';
+        ctx.font = 'bold 28px sans-serif';
+        var badgeWidth = ctx.measureText(badgeText).width + 48;
+        ctx.fillStyle = t.badgeBg;
+        drawRoundRect(ctx, 96, 110, Math.min(badgeWidth, w - 190), 58, 12);
+        ctx.fill();
+
+        ctx.fillStyle = t.accent;
+        ctx.fillText(badgeText, 120, 149);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 62px sans-serif';
+        var titleText = document.getElementById('card-title').value.trim() || 'Актуальные выплаты и пособия';
+        var afterTitleY = wrapText(ctx, titleText, 96, 265, w - 192, 78);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '400 38px sans-serif';
+        var subText = document.getElementById('card-subtitle').value.trim();
+        if (subText) {
+          wrapText(ctx, subText, 96, afterTitleY + 36, w - 192, 52);
+        }
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        drawRoundRect(ctx, 96, h - 185, w - 192, 92, 16);
+        ctx.fill();
+
+        ctx.fillStyle = t.accent;
+        ctx.font = 'bold 32px sans-serif';
+        var footerText = document.getElementById('card-footer').value.trim() || 'Подробный разбор: @zakon_vyplaty_rf';
+        ctx.fillText(footerText, 126, h - 128);
+      }
+
+      function updatePostText() {
+        var title = document.getElementById('card-title').value.trim();
+        var sub = document.getElementById('card-subtitle').value.trim();
+        document.getElementById('post-text').value =
+          '📌 ' + title + '
 
 ' +
-        (sub ? sub + '
+          (sub ? sub + '
 
 ' : '') +
-        '👉 Подробные инструкции, образцы заявлений и свежие изменения по выплатам и льготам читайте в нашем Telegram-канале: https://t.me/zakon_vyplaty_rf (@zakon_vyplaty_rf)';
-    }
+          '👉 Подробные инструкции, образцы заявлений и свежие изменения по выплатам и льготам читайте в нашем Telegram-канале: https://t.me/zakon_vyplaty_rf (@zakon_vyplaty_rf)';
+      }
 
-    function syncPostText() {
-      updatePostText();
-      showToast('Текст поста обновлён');
-    }
+      var STORAGE_KEY = 'zakon_vyplaty_boards_v2';
+      var defaultGroups = [
+        { id: 1, platform: 'TG', city: 'РФ (Общий)', topic: 'Выплаты и льготы', name: 'Выплаты, пособия, льготы РФ — Чат помощи', url: 'https://t.me/s/vyplaty_posobiya_chat', posted: false },
+        { id: 2, platform: 'TG', city: 'Челябинск', topic: 'Объявления', name: 'Объявления Челябинск | Открытый чат', url: 'https://t.me/s/obyavleniya_chelyabinsk', posted: false },
+        { id: 3, platform: 'TG', city: 'Екатеринбург', topic: 'Объявления', name: 'Барахолка и объявления Екатеринбург ТГ', url: 'https://t.me/s/ekb_obyavleniya_chat', posted: false },
+        { id: 4, platform: 'VK', city: 'Челябинск', topic: 'Объявления', name: 'Доска объявлений Челябинск (открытая стена)', url: 'https://vk.com/search?c%5Bq%5D=%D0%BE%D0%B1%D1%8A%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%A7%D0%B5%D0%BB%D1%8F%D0%B1%D0%B8%D0%BD%D1%81%D0%BA&c%5Bsection%5D=communities', posted: false },
+        { id: 5, platform: 'VK', city: 'РФ (Общий)', topic: 'Пособия и выплаты', name: 'Социальные выплаты и пособия РФ — Обсуждения', url: 'https://vk.com/search?c%5Bq%5D=%D0%B2%D1%8B%D0%BF%D0%BB%D0%B0%D1%82%D1%8B%20%D0%BF%D0%BE%D1%81%D0%BE%D0%B1%D0%B8%D1%8F&c%5Bsection%5D=communities', posted: false }
+      ];
 
-    function copyPostText() {
-      var textEl = document.getElementById('post-text');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(textEl.value).then(function() {
-          showToast('Текст поста скопирован!');
-        }).catch(function() {
+      function loadGroups() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultGroups.slice();
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) && parsed.length ? parsed : defaultGroups.slice();
+        } catch (e) {
+          return defaultGroups.slice();
+        }
+      }
+
+      var groupsDB = loadGroups();
+
+      function saveGroups() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(groupsDB));
+        } catch (e) {}
+      }
+
+      function renderQuickSearchLinks() {
+        var platform = document.getElementById('search-platform').value;
+        var city = document.getElementById('search-city').value.trim();
+        var topic = document.getElementById('search-topic').value.trim();
+        var query = [topic, city].filter(Boolean).join(' ') || 'объявления';
+        var encQuery = encodeURIComponent(query);
+
+        var container = document.getElementById('quick-search-links');
+        container.innerHTML = '';
+
+        var links = [];
+        if (platform === 'ALL' || platform === 'TG') {
+          links.push({ label: 'ТГ-чаты (TGStat): «' + query + '»', url: 'https://tgstat.ru/chats/search?q=' + encQuery });
+          links.push({ label: 'ТГ-группы (Telemetr): «' + query + '»', url: 'https://telemetr.me/channels/?q=' + encQuery });
+          links.push({ label: 'Поиск t.me в Google: «' + query + '»', url: 'https://www.google.com/search?q=' + encodeURIComponent('site:t.me ' + query + ' чат OR группа') });
+        }
+        if (platform === 'ALL' || platform === 'VK') {
+          links.push({ label: 'Открытые группы ВК: «' + query + '»', url: 'https://vk.com/search?c%5Bq%5D=' + encQuery + '&c%5Bsection%5D=communities' });
+          links.push({ label: 'Посты и доски ВК: «' + query + '»', url: 'https://vk.com/search?c%5Bq%5D=' + encQuery + '&c%5Bsection%5D=statuses' });
+        }
+
+        for (var i = 0; i < links.length; i++) {
+          var a = document.createElement('a');
+          a.href = links[i].url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.className = 'btn btn-sm btn-secondary';
+          a.textContent = links[i].label;
+          container.appendChild(a);
+        }
+      }
+
+      function renderDatabase() {
+        var fPlatform = document.getElementById('filter-platform').value;
+        var fStatus = document.getElementById('filter-status').value;
+        var listEl = document.getElementById('group-database-list');
+
+        var totalCount = groupsDB.length;
+        var vkCount = groupsDB.filter(function(g) { return g.platform === 'VK'; }).length;
+        var tgCount = groupsDB.filter(function(g) { return g.platform === 'TG'; }).length;
+        var postedCount = groupsDB.filter(function(g) { return g.posted; }).length;
+
+        document.getElementById('db-stats').innerHTML =
+          '<span>Всего в базе: <strong>' + totalCount + '</strong></span>' +
+          '<span>ВК: <strong>' + vkCount + '</strong></span>' +
+          '<span>Telegram: <strong>' + tgCount + '</strong></span>' +
+          '<span>Фотопост закинут: <strong>' + postedCount + ' из ' + totalCount + '</strong></span>';
+
+        var filtered = groupsDB.filter(function(item) {
+          if (fPlatform !== 'ALL' && item.platform !== fPlatform) return false;
+          if (fStatus === 'POSTED' && !item.posted) return false;
+          if (fStatus === 'UNPOSTED' && item.posted) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<p class="muted">По выбранному фильтру площадок пока нет.</p>';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        for (var i = 0; i < filtered.length; i++) {
+          (function(item) {
+            var row = document.createElement('div');
+            row.className = 'group-item' + (item.posted ? ' posted' : '');
+
+            var badgeClass = item.platform === 'TG' ? 'badge-tg' : 'badge-vk';
+            var platformLabel = item.platform === 'TG' ? 'Telegram' : 'ВКонтакте';
+
+            var infoDiv = document.createElement('div');
+            infoDiv.className = 'group-info';
+            infoDiv.innerHTML =
+              '<div class="group-title">' +
+                '<span class="badge ' + badgeClass + '">' + platformLabel + '</span>' +
+                '<a href="' + item.url + '" target="_blank" rel="noopener">' + item.name + '</a>' +
+              '</div>' +
+              '<div class="group-meta">Город/регион: ' + (item.city || 'Не указан') + ' • Тема: ' + (item.topic || 'Общая') + '</div>';
+
+            var actionsDiv = document.createElement('div');
+            actionsDiv.className = 'group-actions';
+
+            var checkLabel = document.createElement('label');
+            checkLabel.className = 'check-pill';
+            var chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.checked = !!item.posted;
+            chk.addEventListener('change', function() {
+              item.posted = chk.checked;
+              saveGroups();
+              renderDatabase();
+            });
+            var spanTxt = document.createElement('span');
+            spanTxt.textContent = item.posted ? 'Фотопост закинут' : 'Отметить отправку';
+            checkLabel.appendChild(chk);
+            checkLabel.appendChild(spanTxt);
+
+            var goLink = document.createElement('a');
+            goLink.href = item.url;
+            goLink.target = '_blank';
+            goLink.rel = 'noopener';
+            goLink.className = 'btn btn-secondary btn-sm';
+            goLink.textContent = 'Перейти';
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-danger btn-sm';
+            delBtn.textContent = 'Удалить';
+            delBtn.addEventListener('click', function() {
+              groupsDB = groupsDB.filter(function(g) { return g.id !== item.id; });
+              saveGroups();
+              renderDatabase();
+              showToast('Площадка удалена');
+            });
+
+            actionsDiv.appendChild(checkLabel);
+            actionsDiv.appendChild(goLink);
+            actionsDiv.appendChild(delBtn);
+
+            row.appendChild(infoDiv);
+            row.appendChild(actionsDiv);
+            listEl.appendChild(row);
+          })(filtered[i]);
+        }
+      }
+
+      document.getElementById('nav-cardmaker').addEventListener('change', drawCard);
+      ['card-theme', 'card-badge', 'card-title', 'card-subtitle', 'card-footer'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('input', drawCard);
+      });
+
+      document.getElementById('btn-sync-post').addEventListener('click', function() {
+        updatePostText();
+        showToast('Текст поста обновлён');
+      });
+
+      document.getElementById('btn-copy-post').addEventListener('click', function() {
+        var textEl = document.getElementById('post-text');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textEl.value).then(function() {
+            showToast('Текст поста скопирован!');
+          }).catch(function() {
+            textEl.select();
+            document.execCommand('copy');
+            showToast('Текст поста скопирован!');
+          });
+        } else {
           textEl.select();
           document.execCommand('copy');
           showToast('Текст поста скопирован!');
+        }
+      });
+
+      document.getElementById('btn-download-png').addEventListener('click', function() {
+        drawCard();
+        var canvas = document.getElementById('promo-canvas');
+        var link = document.createElement('a');
+        link.download = 'zakon_vyplaty_rf_card.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('PNG-карточка скачана');
+      });
+
+      document.getElementById('btn-reset-card').addEventListener('click', function() {
+        document.getElementById('card-theme').value = 'navy';
+        document.getElementById('card-badge').value = 'ВАЖНО • ВЫПЛАТЫ И ЛЬГОТЫ РФ';
+        document.getElementById('card-title').value = 'Новые размеры выплат и компенсаций: кому положено и как оформить заявление';
+        document.getElementById('card-subtitle').value = 'Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа';
+        document.getElementById('card-footer').value = 'Подробный разбор в Telegram: @zakon_vyplaty_rf';
+        drawCard();
+        updatePostText();
+        showToast('Шаблон сброшен');
+      });
+
+      ['search-platform', 'search-city', 'search-topic'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('input', renderQuickSearchLinks);
+      });
+
+      document.getElementById('btn-generate-search').addEventListener('click', function() {
+        renderQuickSearchLinks();
+        showToast('Ссылки поиска обновлены');
+      });
+
+      document.getElementById('btn-add-group').addEventListener('click', function() {
+        var platform = document.getElementById('add-platform').value;
+        var name = document.getElementById('add-name').value.trim();
+        var url = document.getElementById('add-url').value.trim();
+        var city = document.getElementById('search-city').value.trim() || 'РФ';
+        var topic = document.getElementById('search-topic').value.trim() || 'Объявления';
+
+        if (!name || !url) {
+          showToast('Укажите название и ссылку');
+          return;
+        }
+
+        groupsDB.unshift({
+          id: Date.now(),
+          platform: platform,
+          city: city,
+          topic: topic,
+          name: name,
+          url: url,
+          posted: false
         });
-      } else {
-        textEl.select();
-        document.execCommand('copy');
-        showToast('Текст поста скопирован!');
-      }
-    }
 
-    function downloadCardPng() {
-      drawCard();
-      var canvas = document.getElementById('promo-canvas');
-      var link = document.createElement('a');
-      link.download = 'zakon_vyplaty_rf_card.png';
-      link.href = canvas.toDataURL('image/png');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('PNG-карточка скачана');
-    }
+        saveGroups();
+        renderDatabase();
+        document.getElementById('add-name').value = '';
+        document.getElementById('add-url').value = '';
+        showToast('Добавлено в базу!');
+      });
 
-    function resetCardForm() {
-      document.getElementById('card-theme').value = 'navy';
-      document.getElementById('card-badge').value = 'ВАЖНО • ВЫПЛАТЫ И ЛЬГОТЫ РФ';
-      document.getElementById('card-title').value = 'Новые размеры выплат и компенсаций: кому положено и как оформить заявление';
-      document.getElementById('card-subtitle').value = 'Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа';
-      document.getElementById('card-footer').value = 'Подробный разбор в Telegram: @zakon_vyplaty_rf';
+      document.getElementById('filter-platform').addEventListener('change', renderDatabase);
+      document.getElementById('filter-status').addEventListener('change', renderDatabase);
+
+      document.getElementById('btn-reset-marks').addEventListener('click', function() {
+        for (var i = 0; i < groupsDB.length; i++) {
+          groupsDB[i].posted = false;
+        }
+        saveGroups();
+        renderDatabase();
+        showToast('Все отметки сброшены');
+      });
+
       drawCard();
       updatePostText();
-      showToast('Шаблон сброшен');
-    }
-
-    // --- ВКЛАДКА 3: ПОИСК И БАЗА ГРУПП ВК И TELEGRAM ---
-    var STORAGE_KEY = 'zakon_vyplaty_boards_v2';
-
-    var defaultGroups = [
-      { id: 1, platform: 'TG', city: 'РФ (Общий)', topic: 'Выплаты и льготы', name: 'Выплаты, пособия, льготы РФ — Чат помощи', url: 'https://t.me/s/vyplaty_posobiya_chat', posted: false },
-      { id: 2, platform: 'TG', city: 'Челябинск', topic: 'Объявления', name: 'Объявления Челябинск | Открытый чат', url: 'https://t.me/s/obyavleniya_chelyabinsk', posted: false },
-      { id: 3, platform: 'TG', city: 'Екатеринбург', topic: 'Объявления', name: 'Барахолка и объявления Екатеринбург ТГ', url: 'https://t.me/s/ekb_obyavleniya_chat', posted: false },
-      { id: 4, platform: 'VK', city: 'Челябинск', topic: 'Объявления', name: 'Доска объявлений Челябинск (открытая стена)', url: 'https://vk.com/search?c%5Bq%5D=%D0%BE%D0%B1%D1%8A%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%A7%D0%B5%D0%BB%D1%8F%D0%B1%D0%B8%D0%BD%D1%81%D0%BA&c%5Bsection%5D=communities', posted: false },
-      { id: 5, platform: 'VK', city: 'РФ (Общий)', topic: 'Пособия и выплаты', name: 'Социальные выплаты и пособия РФ — Обсуждения', url: 'https://vk.com/search?c%5Bq%5D=%D0%B2%D1%8B%D0%BF%D0%BB%D0%B0%D1%82%D1%8B%20%D0%BF%D0%BE%D1%81%D0%BE%D0%B1%D0%B8%D1%8F&c%5Bsection%5D=communities', posted: false }
-    ];
-
-    function loadGroups() {
-      try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultGroups.slice();
-        var parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : defaultGroups.slice();
-      } catch (e) {
-        return defaultGroups.slice();
-      }
-    }
-
-    var groupsDB = loadGroups();
-
-    function saveGroups() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(groupsDB));
-      } catch (e) {}
-    }
-
-    function renderQuickSearchLinks() {
-      var platform = document.getElementById('search-platform').value;
-      var city = document.getElementById('search-city').value.trim();
-      var topic = document.getElementById('search-topic').value.trim();
-      var query = [topic, city].filter(Boolean).join(' ') || 'объявления';
-      var encQuery = encodeURIComponent(query);
-
-      var container = document.getElementById('quick-search-links');
-      container.innerHTML = '';
-
-      var links = [];
-
-      if (platform === 'ALL' || platform === 'TG') {
-        links.push({
-          label: 'ТГ-чаты через TGStat: «' + query + '»',
-          url: 'https://tgstat.ru/chats/search?q=' + encQuery
-        });
-        links.push({
-          label: 'ТГ-группы через Telemetr: «' + query + '»',
-          url: 'https://telemetr.me/channels/?q=' + encQuery
-        });
-        links.push({
-          label: 'Поиск t.me в Google: «' + query + '»',
-          url: 'https://www.google.com/search?q=' + encodeURIComponent('site:t.me ' + query + ' чат OR группа')
-        });
-      }
-
-      if (platform === 'ALL' || platform === 'VK') {
-        links.push({
-          label: 'Открытые группы ВК: «' + query + '»',
-          url: 'https://vk.com/search?c%5Bq%5D=' + encQuery + '&c%5Bsection%5D=communities'
-        });
-        links.push({
-          label: 'Посты и доски ВК: «' + query + '»',
-          url: 'https://vk.com/search?c%5Bq%5D=' + encQuery + '&c%5Bsection%5D=statuses'
-        });
-      }
-
-      for (var i = 0; i < links.length; i++) {
-        var a = document.createElement('a');
-        a.href = links[i].url;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.className = 'btn btn-sm btn-secondary';
-        a.textContent = links[i].label;
-        container.appendChild(a);
-      }
-    }
-
-    function triggerSearchUpdate() {
       renderQuickSearchLinks();
-      showToast('Ссылки поиска обновлены');
-    }
-
-    function toggleGroupPosted(id, checked) {
-      for (var i = 0; i < groupsDB.length; i++) {
-        if (groupsDB[i].id === id) {
-          groupsDB[i].posted = checked;
-          break;
-        }
-      }
-      saveGroups();
       renderDatabase();
-    }
-
-    function deleteGroupItem(id) {
-      groupsDB = groupsDB.filter(function(g) { return g.id !== id; });
-      saveGroups();
-      renderDatabase();
-      showToast('Площадка удалена');
-    }
-
-    function renderDatabase() {
-      var fPlatform = document.getElementById('filter-platform').value;
-      var fStatus = document.getElementById('filter-status').value;
-      var listEl = document.getElementById('group-database-list');
-
-      var totalCount = groupsDB.length;
-      var vkCount = groupsDB.filter(function(g) { return g.platform === 'VK'; }).length;
-      var tgCount = groupsDB.filter(function(g) { return g.platform === 'TG'; }).length;
-      var postedCount = groupsDB.filter(function(g) { return g.posted; }).length;
-
-      document.getElementById('db-stats').innerHTML =
-        '<span>Всего в базе: <strong>' + totalCount + '</strong></span>' +
-        '<span>ВК: <strong>' + vkCount + '</strong></span>' +
-        '<span>Telegram: <strong>' + tgCount + '</strong></span>' +
-        '<span>Фотопост закинут: <strong>' + postedCount + ' из ' + totalCount + '</strong></span>';
-
-      var filtered = groupsDB.filter(function(item) {
-        if (fPlatform !== 'ALL' && item.platform !== fPlatform) return false;
-        if (fStatus === 'POSTED' && !item.posted) return false;
-        if (fStatus === 'UNPOSTED' && item.posted) return false;
-        return true;
-      });
-
-      if (!filtered.length) {
-        listEl.innerHTML = '<p class="muted">По выбранному фильтру площадок пока нет.</p>';
-        return;
-      }
-
-      listEl.innerHTML = '';
-      for (var i = 0; i < filtered.length; i++) {
-        var item = filtered[i];
-        var row = document.createElement('div');
-        row.className = 'group-item' + (item.posted ? ' posted' : '');
-
-        var badgeClass = item.platform === 'TG' ? 'badge-tg' : 'badge-vk';
-        var platformLabel = item.platform === 'TG' ? 'Telegram' : 'ВКонтакте';
-
-        row.innerHTML =
-          '<div class="group-info">' +
-            '<div class="group-title">' +
-              '<span class="badge ' + badgeClass + '">' + platformLabel + '</span>' +
-              '<a href="' + item.url + '" target="_blank" rel="noopener">' + item.name + '</a>' +
-            '</div>' +
-            '<div class="group-meta">Город/регион: ' + (item.city || 'Не указан') + ' • Тема: ' + (item.topic || 'Общая') + '</div>' +
-          '</div>' +
-          '<div class="group-actions">' +
-            '<label class="check-pill">' +
-              '<input type="checkbox" ' + (item.posted ? 'checked' : '') + ' onchange="toggleGroupPosted(' + item.id + ', this.checked)" />' +
-              '<span>' + (item.posted ? 'Фотопост закинут' : 'Отметить отправку') + '</span>' +
-            '</label>' +
-            '<a href="' + item.url + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Перейти</a>' +
-            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteGroupItem(' + item.id + ')">Удалить</button>' +
-          '</div>';
-
-        listEl.appendChild(row);
-      }
-    }
-
-    function addGroupToDb() {
-      var platform = document.getElementById('add-platform').value;
-      var name = document.getElementById('add-name').value.trim();
-      var url = document.getElementById('add-url').value.trim();
-      var city = document.getElementById('search-city').value.trim() || 'РФ';
-      var topic = document.getElementById('search-topic').value.trim() || 'Объявления';
-
-      if (!name || !url) {
-        showToast('Укажите название и ссылку');
-        return;
-      }
-
-      groupsDB.unshift({
-        id: Date.now(),
-        platform: platform,
-        city: city,
-        topic: topic,
-        name: name,
-        url: url,
-        posted: false
-      });
-
-      saveGroups();
-      renderDatabase();
-      document.getElementById('add-name').value = '';
-      document.getElementById('add-url').value = '';
-      showToast('Добавлено в базу!');
-    }
-
-    function resetAllMarks() {
-      for (var i = 0; i < groupsDB.length; i++) {
-        groupsDB[i].posted = false;
-      }
-      saveGroups();
-      renderDatabase();
-      showToast('Все отметки сброшены');
-    }
-
-    // Первичная инициализация
-    drawCard();
-    updatePostText();
-    renderQuickSearchLinks();
-    renderDatabase();
+    })();
   </script>
 </body>
 </html>
