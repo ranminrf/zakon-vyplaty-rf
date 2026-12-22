@@ -17,10 +17,7 @@
       --primary-hover: #2563eb;
       --success: #10b981;
       --success-bg: rgba(16, 185, 129, 0.15);
-      --warning: #f59e0b;
       --danger: #ef4444;
-      --vk: #0077ff;
-      --tg: #24a1de;
       --radius: 12px;
     }
 
@@ -72,6 +69,7 @@
       font-weight: 800;
       font-size: 18px;
       color: #fff;
+      flex-shrink: 0;
     }
 
     .brand h1 {
@@ -117,17 +115,18 @@
       background: var(--surface);
       color: var(--text-muted);
       border: 1px solid var(--border);
-      padding: 11px 18px;
+      padding: 12px 18px;
       border-radius: var(--radius);
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
-    .tab-btn:hover {
-      color: var(--text);
-      border-color: #475569;
+    .tab-btn:active {
+      transform: scale(0.98);
     }
 
     .tab-btn.active {
@@ -154,7 +153,7 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 20px;
     }
 
@@ -231,7 +230,7 @@
       color: var(--text);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 0.93rem;
+      font-size: 0.95rem;
       font-family: inherit;
     }
 
@@ -252,13 +251,14 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 16px;
+      padding: 11px 16px;
       border-radius: 8px;
       font-size: 0.9rem;
       font-weight: 600;
       border: none;
       cursor: pointer;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       text-decoration: none;
     }
 
@@ -267,17 +267,9 @@
       color: #fff;
     }
 
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
     .btn-success {
       background: var(--success);
       color: #052e16;
-    }
-
-    .btn-success:hover {
-      opacity: 0.92;
     }
 
     .btn-secondary {
@@ -286,23 +278,15 @@
       border: 1px solid var(--border);
     }
 
-    .btn-secondary:hover {
-      background: #334155;
-    }
-
     .btn-danger {
       background: rgba(239, 68, 68, 0.18);
       color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.35);
     }
 
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.3);
-    }
-
     .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.8rem;
+      padding: 7px 11px;
+      font-size: 0.82rem;
     }
 
     .btn-row {
@@ -400,7 +384,6 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      transition: border-color 0.15s ease;
     }
 
     .group-item.posted {
@@ -409,7 +392,7 @@
     }
 
     .group-info {
-      flex: 1 1 280px;
+      flex: 1 1 260px;
     }
 
     .group-title {
@@ -425,11 +408,6 @@
     .group-title a {
       color: var(--text);
       text-decoration: none;
-    }
-
-    .group-title a:hover {
-      text-decoration: underline;
-      color: #60a5fa;
     }
 
     .group-meta {
@@ -448,7 +426,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 11px;
+      padding: 7px 11px;
       border-radius: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -460,8 +438,8 @@
 
     .check-pill input {
       accent-color: var(--success);
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
       cursor: pointer;
     }
 
@@ -525,12 +503,12 @@
     </header>
 
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="autopilot">1. Автопилот</button>
-      <button class="tab-btn" data-tab="cardmaker">2. Сборщик + Фото</button>
-      <button class="tab-btn" data-tab="boards">3. Доски и Группы (ВК + ТГ)</button>
+      <button type="button" class="tab-btn active" data-tab="autopilot" onclick="switchTab('autopilot', this)">1. Автопилот</button>
+      <button type="button" class="tab-btn" data-tab="cardmaker" onclick="switchTab('cardmaker', this)">2. Сборщик + Фото</button>
+      <button type="button" class="tab-btn" data-tab="boards" onclick="switchTab('boards', this)">3. Доски и Группы (ВК + ТГ)</button>
     </nav>
 
-    <!-- ВКЛАДКА 1: АВТОПИЛОТ (БЕЗ БЛОКА ВВОДА GITHUB-ТОКЕНА) -->
+    <!-- ВКЛАДКА 1: АВТОПИЛОТ -->
     <section id="tab-autopilot" class="tab-panel active">
       <div class="grid-3">
         <div class="card">
@@ -606,7 +584,7 @@
 
           <div class="form-group">
             <label for="card-theme">Цветовая схема карточки</label>
-            <select id="card-theme">
+            <select id="card-theme" onchange="drawCard()">
               <option value="navy">Государственный синий (строгий)</option>
               <option value="emerald">Изумрудный (выплаты и пособия)</option>
               <option value="crimson">Бордовый акцент (срочные изменения)</option>
@@ -616,27 +594,27 @@
 
           <div class="form-group">
             <label for="card-badge">Плашка сверху</label>
-            <input type="text" id="card-badge" value="ВАЖНО • ВЫПЛАТЫ И ЛЬГОТЫ РФ" maxlength="42" />
+            <input type="text" id="card-badge" value="ВАЖНО • ВЫПЛАТЫ И ЛЬГОТЫ РФ" maxlength="42" oninput="drawCard()" />
           </div>
 
           <div class="form-group">
             <label for="card-title">Главный заголовок на картинке</label>
-            <textarea id="card-title" rows="3" maxlength="110">Новые размеры выплат и компенсаций: кому положено и как оформить заявление</textarea>
+            <textarea id="card-title" rows="3" maxlength="110" oninput="drawCard()">Новые размеры выплат и компенсаций: кому положено и как оформить заявление</textarea>
           </div>
 
           <div class="form-group">
             <label for="card-subtitle">Краткий тезис / сумма / закон</label>
-            <textarea id="card-subtitle" rows="2" maxlength="140">Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа</textarea>
+            <textarea id="card-subtitle" rows="2" maxlength="140" oninput="drawCard()">Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа</textarea>
           </div>
 
           <div class="form-group">
             <label for="card-footer">Подпись внизу карточки</label>
-            <input type="text" id="card-footer" value="Подробный разбор в Telegram: @zakon_vyplaty_rf" maxlength="60" />
+            <input type="text" id="card-footer" value="Подробный разбор в Telegram: @zakon_vyplaty_rf" maxlength="60" oninput="drawCard()" />
           </div>
 
           <div class="btn-row">
-            <button type="button" class="btn btn-success" id="btn-download-png">Скачать PNG-карточку</button>
-            <button type="button" class="btn btn-secondary" id="btn-reset-card">Сбросить шаблон</button>
+            <button type="button" class="btn btn-success" onclick="downloadCardPng()">Скачать PNG-карточку</button>
+            <button type="button" class="btn btn-secondary" onclick="resetCardForm()">Сбросить шаблон</button>
           </div>
         </div>
 
@@ -652,8 +630,8 @@
           </div>
 
           <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="btn-copy-post">Скопировать текст поста</button>
-            <button type="button" class="btn btn-secondary" id="btn-sync-post">Обновить текст из карточки</button>
+            <button type="button" class="btn btn-primary" onclick="copyPostText()">Скопировать текст поста</button>
+            <button type="button" class="btn btn-secondary" onclick="syncPostText()">Обновить текст из карточки</button>
           </div>
         </div>
       </div>
@@ -670,7 +648,7 @@
         <div class="search-bar-grid">
           <div class="form-group" style="margin-bottom: 0;">
             <label for="search-platform">Площадка</label>
-            <select id="search-platform">
+            <select id="search-platform" onchange="renderQuickSearchLinks()">
               <option value="ALL">ВК + Telegram (оба)</option>
               <option value="VK">Только ВКонтакте</option>
               <option value="TG">Только Telegram</option>
@@ -679,15 +657,15 @@
 
           <div class="form-group" style="margin-bottom: 0;">
             <label for="search-city">Город или регион</label>
-            <input type="text" id="search-city" placeholder="Например: Челябинск, Екатеринбург, Москва" value="Челябинск" />
+            <input type="text" id="search-city" placeholder="Например: Челябинск, Екатеринбург, Москва" value="Челябинск" oninput="renderQuickSearchLinks()" />
           </div>
 
           <div class="form-group" style="margin-bottom: 0;">
             <label for="search-topic">Тема / ключевое слово</label>
-            <input type="text" id="search-topic" placeholder="Например: объявления, выплаты, пособия, СВО" value="объявления" />
+            <input type="text" id="search-topic" placeholder="Например: объявления, выплаты, пособия, СВО" value="объявления" oninput="renderQuickSearchLinks()" />
           </div>
 
-          <button type="button" class="btn btn-primary" id="btn-generate-search">Найти площадки</button>
+          <button type="button" class="btn btn-primary" onclick="triggerSearchUpdate()">Найти площадки</button>
         </div>
 
         <div class="quick-links-box">
@@ -715,7 +693,7 @@
             <input type="url" id="add-url" placeholder="https://t.me/..." />
           </div>
 
-          <button type="button" class="btn btn-success" id="btn-add-group">+ В базу</button>
+          <button type="button" class="btn btn-success" onclick="addGroupToDb()">+ В базу</button>
         </div>
       </div>
 
@@ -729,17 +707,17 @@
           </div>
 
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <select id="filter-platform" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+            <select id="filter-platform" onchange="renderDatabase()" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
               <option value="ALL">Все площадки</option>
               <option value="VK">Только ВК</option>
               <option value="TG">Только Telegram</option>
             </select>
-            <select id="filter-status" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+            <select id="filter-status" onchange="renderDatabase()" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
               <option value="ALL">Все статусы</option>
               <option value="UNPOSTED">Ещё не отправлено</option>
               <option value="POSTED">Уже закинут фотопост</option>
             </select>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-marks">Сбросить отметки</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetAllMarks()">Сбросить отметки</button>
           </div>
         </div>
 
@@ -748,55 +726,70 @@
     </section>
   </div>
 
-  <div class="toast" id="toast">Скопировано!</div>
+  <div class="toast" id="toast">Готово!</div>
 
   <script>
-    // --- НАВИГАЦИЯ ПО ВКЛАДКАМ ---
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const tabPanels = document.querySelectorAll('.tab-panel');
-
-    tabBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        tabBtns.forEach(b => b.classList.remove('active'));
-        tabPanels.forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-      });
-    });
-
     function showToast(msg) {
-      const toast = document.getElementById('toast');
+      var toast = document.getElementById('toast');
+      if (!toast) return;
       toast.textContent = msg;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2200);
+      setTimeout(function() {
+        toast.classList.remove('show');
+      }, 2200);
+    }
+
+    function switchTab(tabName, btnEl) {
+      var btns = document.querySelectorAll('.tab-btn');
+      var panels = document.querySelectorAll('.tab-panel');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.remove('active');
+      }
+      for (var j = 0; j < panels.length; j++) {
+        panels[j].classList.remove('active');
+      }
+      if (btnEl) {
+        btnEl.classList.add('active');
+      }
+      var target = document.getElementById('tab-' + tabName);
+      if (target) {
+        target.classList.add('active');
+      }
+      if (tabName === 'cardmaker') {
+        drawCard();
+      }
     }
 
     // --- ВКЛАДКА 2: CANVAS ФОТОКАРТОЧКА И ТЕКСТ ПОСТА ---
-    const canvas = document.getElementById('promo-canvas');
-    const ctx = canvas.getContext('2d');
-
-    const elTheme = document.getElementById('card-theme');
-    const elBadge = document.getElementById('card-badge');
-    const elTitle = document.getElementById('card-title');
-    const elSubtitle = document.getElementById('card-subtitle');
-    const elFooter = document.getElementById('card-footer');
-    const elPostText = document.getElementById('post-text');
-
-    const themes = {
-      navy: { bg1: '#0f172a', bg2: '#1e3a8a', accent: '#38bdf8', badgeBg: 'rgba(56, 189, 248, 0.2)' },
-      emerald: { bg1: '#064e3b', bg2: '#0f172a', accent: '#34d399', badgeBg: 'rgba(52, 211, 153, 0.2)' },
-      crimson: { bg1: '#450a0a', bg2: '#1e1b4b', accent: '#fb7185', badgeBg: 'rgba(251, 113, 133, 0.2)' },
-      slate: { bg1: '#18181b', bg2: '#334155', accent: '#fbbf24', badgeBg: 'rgba(251, 191, 36, 0.2)' }
+    var themes = {
+      navy: { bg1: '#0f172a', bg2: '#1e3a8a', accent: '#38bdf8', badgeBg: 'rgba(56, 189, 248, 0.22)' },
+      emerald: { bg1: '#064e3b', bg2: '#0f172a', accent: '#34d399', badgeBg: 'rgba(52, 211, 153, 0.22)' },
+      crimson: { bg1: '#450a0a', bg2: '#1e1b4b', accent: '#fb7185', badgeBg: 'rgba(251, 113, 133, 0.22)' },
+      slate: { bg1: '#18181b', bg2: '#334155', accent: '#fbbf24', badgeBg: 'rgba(251, 191, 36, 0.22)' }
     };
 
-    function wrapText(context, text, x, y, maxWidth, lineHeight) {
-      const words = text.split(' ');
-      let line = '';
-      let currentY = y;
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
 
-      for (let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + ' ';
-        const metrics = context.measureText(testLine);
+    function wrapText(context, text, x, y, maxWidth, lineHeight) {
+      var words = text.split(' ');
+      var line = '';
+      var currentY = y;
+
+      for (var n = 0; n < words.length; n++) {
+        var testLine = line + words[n] + ' ';
+        var metrics = context.measureText(testLine);
         if (metrics.width > maxWidth && n > 0) {
           context.fillText(line.trim(), x, currentY);
           line = words[n] + ' ';
@@ -810,120 +803,121 @@
     }
 
     function drawCard() {
-      const t = themes[elTheme.value] || themes.navy;
-      const w = canvas.width;
-      const h = canvas.height;
+      var canvas = document.getElementById('promo-canvas');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var themeKey = document.getElementById('card-theme').value;
+      var t = themes[themeKey] || themes.navy;
+      var w = canvas.width;
+      var h = canvas.height;
 
-      // Фон градиент
-      const grad = ctx.createLinearGradient(0, 0, w, h);
+      var grad = ctx.createLinearGradient(0, 0, w, h);
       grad.addColorStop(0, t.bg1);
       grad.addColorStop(1, t.bg2);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Декоративная рамка
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
       ctx.lineWidth = 4;
       ctx.strokeRect(48, 48, w - 96, h - 96);
 
-      // Акцентная полоса слева
       ctx.fillStyle = t.accent;
       ctx.fillRect(48, 120, 14, 720);
 
-      // Верхняя плашка
-      const badgeText = elBadge.value.trim() || 'ЗАКОН И ВЫПЛАТЫ РФ';
+      var badgeText = document.getElementById('card-badge').value.trim() || 'ЗАКОН И ВЫПЛАТЫ РФ';
       ctx.font = 'bold 28px sans-serif';
-      const badgeWidth = ctx.measureText(badgeText).width + 48;
+      var badgeWidth = ctx.measureText(badgeText).width + 48;
       ctx.fillStyle = t.badgeBg;
-      ctx.beginPath();
-      ctx.roundRect(96, 110, Math.min(badgeWidth, w - 190), 58, 12);
+      drawRoundRect(ctx, 96, 110, Math.min(badgeWidth, w - 190), 58, 12);
       ctx.fill();
 
       ctx.fillStyle = t.accent;
       ctx.fillText(badgeText, 120, 149);
 
-      // Заголовок
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 62px sans-serif';
-      const titleText = elTitle.value.trim() || 'Актуальные выплаты и пособия';
-      const afterTitleY = wrapText(ctx, titleText, 96, 265, w - 192, 78);
+      var titleText = document.getElementById('card-title').value.trim() || 'Актуальные выплаты и пособия';
+      var afterTitleY = wrapText(ctx, titleText, 96, 265, w - 192, 78);
 
-      // Подзаголовок
       ctx.fillStyle = '#cbd5e1';
       ctx.font = '400 38px sans-serif';
-      const subText = elSubtitle.value.trim();
+      var subText = document.getElementById('card-subtitle').value.trim();
       if (subText) {
         wrapText(ctx, subText, 96, afterTitleY + 36, w - 192, 52);
       }
 
-      // Нижний блок со ссылкой на канал
       ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-      ctx.beginPath();
-      ctx.roundRect(96, h - 185, w - 192, 92, 16);
+      drawRoundRect(ctx, 96, h - 185, w - 192, 92, 16);
       ctx.fill();
 
       ctx.fillStyle = t.accent;
       ctx.font = 'bold 32px sans-serif';
-      const footerText = elFooter.value.trim() || 'Подробный разбор: @zakon_vyplaty_rf';
+      var footerText = document.getElementById('card-footer').value.trim() || 'Подробный разбор: @zakon_vyplaty_rf';
       ctx.fillText(footerText, 126, h - 128);
     }
 
     function updatePostText() {
-      const title = elTitle.value.trim();
-      const sub = elSubtitle.value.trim();
-      elPostText.value =
-        `📌 ${title}
+      var title = document.getElementById('card-title').value.trim();
+      var sub = document.getElementById('card-subtitle').value.trim();
+      document.getElementById('post-text').value =
+        '📌 ' + title + '
 
-` +
-        `${sub ? sub + '
+' +
+        (sub ? sub + '
 
-' : ''}` +
-        `👉 Подробные инструкции, образцы заявлений и свежие изменения по выплатам и льготам читайте в нашем Telegram-канале: https://t.me/zakon_vyplaty_rf (@zakon_vyplaty_rf)`;
+' : '') +
+        '👉 Подробные инструкции, образцы заявлений и свежие изменения по выплатам и льготам читайте в нашем Telegram-канале: https://t.me/zakon_vyplaty_rf (@zakon_vyplaty_rf)';
     }
 
-    [elTheme, elBadge, elTitle, elSubtitle, elFooter].forEach(el => {
-      el.addEventListener('input', () => {
-        drawCard();
-      });
-    });
-
-    document.getElementById('btn-sync-post').addEventListener('click', () => {
+    function syncPostText() {
       updatePostText();
       showToast('Текст поста обновлён');
-    });
+    }
 
-    document.getElementById('btn-copy-post').addEventListener('click', () => {
-      navigator.clipboard.writeText(elPostText.value).then(() => {
-        showToast('Текст поста скопирован в буфер!');
-      });
-    });
+    function copyPostText() {
+      var textEl = document.getElementById('post-text');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textEl.value).then(function() {
+          showToast('Текст поста скопирован!');
+        }).catch(function() {
+          textEl.select();
+          document.execCommand('copy');
+          showToast('Текст поста скопирован!');
+        });
+      } else {
+        textEl.select();
+        document.execCommand('copy');
+        showToast('Текст поста скопирован!');
+      }
+    }
 
-    document.getElementById('btn-download-png').addEventListener('click', () => {
-      const link = document.createElement('a');
+    function downloadCardPng() {
+      drawCard();
+      var canvas = document.getElementById('promo-canvas');
+      var link = document.createElement('a');
       link.download = 'zakon_vyplaty_rf_card.png';
       link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
       showToast('PNG-карточка скачана');
-    });
+    }
 
-    document.getElementById('btn-reset-card').addEventListener('click', () => {
-      elTheme.value = 'navy';
-      elBadge.value = 'ВАЖНО • ВЫПЛАТЫ И ЛЬГОТЫ РФ';
-      elTitle.value = 'Новые размеры выплат и компенсаций: кому положено и как оформить заявление';
-      elSubtitle.value = 'Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа';
-      elFooter.value = 'Подробный разбор в Telegram: @zakon_vyplaty_rf';
+    function resetCardForm() {
+      document.getElementById('card-theme').value = 'navy';
+      document.getElementById('card-badge').value = 'ВАЖНО • ВЫПЛАТЫ И ЛЬГОТЫ РФ';
+      document.getElementById('card-title').value = 'Новые размеры выплат и компенсаций: кому положено и как оформить заявление';
+      document.getElementById('card-subtitle').value = 'Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа';
+      document.getElementById('card-footer').value = 'Подробный разбор в Telegram: @zakon_vyplaty_rf';
       drawCard();
       updatePostText();
       showToast('Шаблон сброшен');
-    });
-
-    drawCard();
-    updatePostText();
+    }
 
     // --- ВКЛАДКА 3: ПОИСК И БАЗА ГРУПП ВК И TELEGRAM ---
-    const STORAGE_KEY = 'zakon_vyplaty_boards_v2';
+    var STORAGE_KEY = 'zakon_vyplaty_boards_v2';
 
-    const defaultGroups = [
+    var defaultGroups = [
       { id: 1, platform: 'TG', city: 'РФ (Общий)', topic: 'Выплаты и льготы', name: 'Выплаты, пособия, льготы РФ — Чат помощи', url: 'https://t.me/s/vyplaty_posobiya_chat', posted: false },
       { id: 2, platform: 'TG', city: 'Челябинск', topic: 'Объявления', name: 'Объявления Челябинск | Открытый чат', url: 'https://t.me/s/obyavleniya_chelyabinsk', posted: false },
       { id: 3, platform: 'TG', city: 'Екатеринбург', topic: 'Объявления', name: 'Барахолка и объявления Екатеринбург ТГ', url: 'https://t.me/s/ekb_obyavleniya_chat', posted: false },
@@ -933,93 +927,112 @@
 
     function loadGroups() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultGroups;
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : defaultGroups;
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultGroups.slice();
+        var parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : defaultGroups.slice();
       } catch (e) {
-        return defaultGroups;
+        return defaultGroups.slice();
       }
     }
 
-    let groupsDB = loadGroups();
+    var groupsDB = loadGroups();
 
     function saveGroups() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(groupsDB));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(groupsDB));
+      } catch (e) {}
     }
 
     function renderQuickSearchLinks() {
-      const platform = document.getElementById('search-platform').value;
-      const city = document.getElementById('search-city').value.trim();
-      const topic = document.getElementById('search-topic').value.trim();
-      const query = [topic, city].filter(Boolean).join(' ') || 'объявления';
-      const encQuery = encodeURIComponent(query);
+      var platform = document.getElementById('search-platform').value;
+      var city = document.getElementById('search-city').value.trim();
+      var topic = document.getElementById('search-topic').value.trim();
+      var query = [topic, city].filter(Boolean).join(' ') || 'объявления';
+      var encQuery = encodeURIComponent(query);
 
-      const container = document.getElementById('quick-search-links');
+      var container = document.getElementById('quick-search-links');
       container.innerHTML = '';
 
-      const links = [];
+      var links = [];
 
       if (platform === 'ALL' || platform === 'TG') {
         links.push({
-          label: `ТГ-чаты через TGStat: «${query}»`,
-          url: `https://tgstat.ru/chats/search?q=${encQuery}`,
-          cls: 'btn-secondary'
+          label: 'ТГ-чаты через TGStat: «' + query + '»',
+          url: 'https://tgstat.ru/chats/search?q=' + encQuery
         });
         links.push({
-          label: `ТГ-группы через Telemetr: «${query}»`,
-          url: `https://telemetr.me/channels/?q=${encQuery}`,
-          cls: 'btn-secondary'
+          label: 'ТГ-группы через Telemetr: «' + query + '»',
+          url: 'https://telemetr.me/channels/?q=' + encQuery
         });
         links.push({
-          label: `Поиск t.me в Google: «${query}»`,
-          url: `https://www.google.com/search?q=${encodeURIComponent('site:t.me ' + query + ' чат OR группа')}`,
-          cls: 'btn-secondary'
+          label: 'Поиск t.me в Google: «' + query + '»',
+          url: 'https://www.google.com/search?q=' + encodeURIComponent('site:t.me ' + query + ' чат OR группа')
         });
       }
 
       if (platform === 'ALL' || platform === 'VK') {
         links.push({
-          label: `Открытые группы ВК: «${query}»`,
-          url: `https://vk.com/search?c%5Bq%5D=${encQuery}&c%5Bsection%5D=communities`,
-          cls: 'btn-secondary'
+          label: 'Открытые группы ВК: «' + query + '»',
+          url: 'https://vk.com/search?c%5Bq%5D=' + encQuery + '&c%5Bsection%5D=communities'
         });
         links.push({
-          label: `Посты и доски ВК: «${query}»`,
-          url: `https://vk.com/search?c%5Bq%5D=${encQuery}&c%5Bsection%5D=statuses`,
-          cls: 'btn-secondary'
+          label: 'Посты и доски ВК: «' + query + '»',
+          url: 'https://vk.com/search?c%5Bq%5D=' + encQuery + '&c%5Bsection%5D=statuses'
         });
       }
 
-      links.forEach(item => {
-        const a = document.createElement('a');
-        a.href = item.url;
+      for (var i = 0; i < links.length; i++) {
+        var a = document.createElement('a');
+        a.href = links[i].url;
         a.target = '_blank';
         a.rel = 'noopener';
-        a.className = `btn btn-sm ${item.cls}`;
-        a.textContent = item.label;
+        a.className = 'btn btn-sm btn-secondary';
+        a.textContent = links[i].label;
         container.appendChild(a);
-      });
+      }
+    }
+
+    function triggerSearchUpdate() {
+      renderQuickSearchLinks();
+      showToast('Ссылки поиска обновлены');
+    }
+
+    function toggleGroupPosted(id, checked) {
+      for (var i = 0; i < groupsDB.length; i++) {
+        if (groupsDB[i].id === id) {
+          groupsDB[i].posted = checked;
+          break;
+        }
+      }
+      saveGroups();
+      renderDatabase();
+    }
+
+    function deleteGroupItem(id) {
+      groupsDB = groupsDB.filter(function(g) { return g.id !== id; });
+      saveGroups();
+      renderDatabase();
+      showToast('Площадка удалена');
     }
 
     function renderDatabase() {
-      const fPlatform = document.getElementById('filter-platform').value;
-      const fStatus = document.getElementById('filter-status').value;
-      const listEl = document.getElementById('group-database-list');
+      var fPlatform = document.getElementById('filter-platform').value;
+      var fStatus = document.getElementById('filter-status').value;
+      var listEl = document.getElementById('group-database-list');
 
-      const totalCount = groupsDB.length;
-      const vkCount = groupsDB.filter(g => g.platform === 'VK').length;
-      const tgCount = groupsDB.filter(g => g.platform === 'TG').length;
-      const postedCount = groupsDB.filter(g => g.posted).length;
+      var totalCount = groupsDB.length;
+      var vkCount = groupsDB.filter(function(g) { return g.platform === 'VK'; }).length;
+      var tgCount = groupsDB.filter(function(g) { return g.platform === 'TG'; }).length;
+      var postedCount = groupsDB.filter(function(g) { return g.posted; }).length;
 
-      document.getElementById('db-stats').innerHTML = `
-        <span>Всего в базе: <strong>${totalCount}</strong></span>
-        <span>ВК: <strong>${vkCount}</strong></span>
-        <span>Telegram: <strong>${tgCount}</strong></span>
-        <span>Фотопост закинут: <strong>${postedCount} из ${totalCount}</strong></span>
-      `;
+      document.getElementById('db-stats').innerHTML =
+        '<span>Всего в базе: <strong>' + totalCount + '</strong></span>' +
+        '<span>ВК: <strong>' + vkCount + '</strong></span>' +
+        '<span>Telegram: <strong>' + tgCount + '</strong></span>' +
+        '<span>Фотопост закинут: <strong>' + postedCount + ' из ' + totalCount + '</strong></span>';
 
-      const filtered = groupsDB.filter(item => {
+      var filtered = groupsDB.filter(function(item) {
         if (fPlatform !== 'ALL' && item.platform !== fPlatform) return false;
         if (fStatus === 'POSTED' && !item.posted) return false;
         if (fStatus === 'UNPOSTED' && item.posted) return false;
@@ -1032,85 +1045,54 @@
       }
 
       listEl.innerHTML = '';
-      filtered.forEach(item => {
-        const row = document.createElement('div');
+      for (var i = 0; i < filtered.length; i++) {
+        var item = filtered[i];
+        var row = document.createElement('div');
         row.className = 'group-item' + (item.posted ? ' posted' : '');
 
-        const badgeClass = item.platform === 'TG' ? 'badge-tg' : 'badge-vk';
-        const platformLabel = item.platform === 'TG' ? 'Telegram' : 'ВКонтакте';
+        var badgeClass = item.platform === 'TG' ? 'badge-tg' : 'badge-vk';
+        var platformLabel = item.platform === 'TG' ? 'Telegram' : 'ВКонтакте';
 
-        row.innerHTML = `
-          <div class="group-info">
-            <div class="group-title">
-              <span class="badge ${badgeClass}">${platformLabel}</span>
-              <a href="${item.url}" target="_blank" rel="noopener">${item.name}</a>
-            </div>
-            <div class="group-meta">Город/регион: ${item.city || 'Не указан'} • Тема: ${item.topic || 'Общая'}</div>
-          </div>
-          <div class="group-actions">
-            <label class="check-pill">
-              <input type="checkbox" ${item.posted ? 'checked' : ''} data-toggle-id="${item.id}" />
-              <span>${item.posted ? 'Фотопост закинут' : 'Отметить отправку'}</span>
-            </label>
-            <a href="${item.url}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Перейти</a>
-            <button type="button" class="btn btn-danger btn-sm" data-delete-id="${item.id}">Удалить</button>
-          </div>
-        `;
+        row.innerHTML =
+          '<div class="group-info">' +
+            '<div class="group-title">' +
+              '<span class="badge ' + badgeClass + '">' + platformLabel + '</span>' +
+              '<a href="' + item.url + '" target="_blank" rel="noopener">' + item.name + '</a>' +
+            '</div>' +
+            '<div class="group-meta">Город/регион: ' + (item.city || 'Не указан') + ' • Тема: ' + (item.topic || 'Общая') + '</div>' +
+          '</div>' +
+          '<div class="group-actions">' +
+            '<label class="check-pill">' +
+              '<input type="checkbox" ' + (item.posted ? 'checked' : '') + ' onchange="toggleGroupPosted(' + item.id + ', this.checked)" />' +
+              '<span>' + (item.posted ? 'Фотопост закинут' : 'Отметить отправку') + '</span>' +
+            '</label>' +
+            '<a href="' + item.url + '" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Перейти</a>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteGroupItem(' + item.id + ')">Удалить</button>' +
+          '</div>';
 
         listEl.appendChild(row);
-      });
-
-      listEl.querySelectorAll('input[data-toggle-id]').forEach(chk => {
-        chk.addEventListener('change', e => {
-          const id = Number(e.target.dataset.toggleId);
-          const target = groupsDB.find(g => g.id === id);
-          if (target) {
-            target.posted = e.target.checked;
-            saveGroups();
-            renderDatabase();
-          }
-        });
-      });
-
-      listEl.querySelectorAll('button[data-delete-id]').forEach(btn => {
-        btn.addEventListener('click', e => {
-          const id = Number(e.target.dataset.deleteId);
-          groupsDB = groupsDB.filter(g => g.id !== id);
-          saveGroups();
-          renderDatabase();
-          showToast('Площадка удалена из базы');
-        });
-      });
+      }
     }
 
-    document.getElementById('btn-generate-search').addEventListener('click', () => {
-      renderQuickSearchLinks();
-      showToast('Ссылки поиска для ВК и ТГ обновлены');
-    });
-
-    ['search-platform', 'search-city', 'search-topic'].forEach(id => {
-      document.getElementById(id).addEventListener('input', renderQuickSearchLinks);
-    });
-
-    document.getElementById('btn-add-group').addEventListener('click', () => {
-      const platform = document.getElementById('add-platform').value;
-      const name = document.getElementById('add-name').value.trim();
-      const url = document.getElementById('add-url').value.trim();
-      const city = document.getElementById('search-city').value.trim() || 'РФ';
-      const topic = document.getElementById('search-topic').value.trim() || 'Объявления';
+    function addGroupToDb() {
+      var platform = document.getElementById('add-platform').value;
+      var name = document.getElementById('add-name').value.trim();
+      var url = document.getElementById('add-url').value.trim();
+      var city = document.getElementById('search-city').value.trim() || 'РФ';
+      var topic = document.getElementById('search-topic').value.trim() || 'Объявления';
 
       if (!name || !url) {
-        showToast('Укажите название и ссылку на группу/чат');
+        showToast('Укажите название и ссылку');
         return;
       }
 
       groupsDB.unshift({
         id: Date.now(),
-        platform,
-        city,
-        topic,
-        name,
-        url,
+        platform: platform,
+        city: city,
+        topic: topic,
+        name: name,
+        url: url,
         posted: false
       });
 
@@ -1118,19 +1100,21 @@
       renderDatabase();
       document.getElementById('add-name').value = '';
       document.getElementById('add-url').value = '';
-      showToast('Добавлено в общую базу рассылки!');
-    });
+      showToast('Добавлено в базу!');
+    }
 
-    document.getElementById('filter-platform').addEventListener('change', renderDatabase);
-    document.getElementById('filter-status').addEventListener('change', renderDatabase);
-
-    document.getElementById('btn-reset-marks').addEventListener('click', () => {
-      groupsDB.forEach(g => (g.posted = false));
+    function resetAllMarks() {
+      for (var i = 0; i < groupsDB.length; i++) {
+        groupsDB[i].posted = false;
+      }
       saveGroups();
       renderDatabase();
-      showToast('Все отметки отправки сброшены');
-    });
+      showToast('Все отметки сброшены');
+    }
 
+    // Первичная инициализация
+    drawCard();
+    updatePostText();
     renderQuickSearchLinks();
     renderDatabase();
   </script>
