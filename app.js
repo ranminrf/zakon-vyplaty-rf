@@ -1,37 +1,69 @@
 var bgImg = null;
-var DB_KEY = 'zv_boards_v7';
+var DB_KEY = 'zv_boards_v8';
+var variantIdx = 0;
 
 function toast(m) {
   var el = document.getElementById('toast');
   if (!el) return;
   el.textContent = m;
   el.classList.add('show');
-  setTimeout(function() { el.classList.remove('show'); }, 2200);
+  setTimeout(function() { el.classList.remove('show'); }, 2400);
 }
 
-function copyPost(msg) {
+function buildPostVariants() {
+  var tEl = document.getElementById('c-ttl');
+  var sEl = document.getElementById('c-sub');
+  var t = tEl ? tEl.value.trim() : 'Новые размеры выплат и компенсаций: кому положено и как оформить';
+  var s = sEl ? sEl.value.trim() : 'Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа';
+  var link = 'https://t.me/zakon_vyplaty_rf (@zakon_vyplaty_rf)';
+
+  return [
+    '📌 ' + t + '\n\n' + (s ? s + '\n\n' : '') + '👉 Подробный разбор, образцы заявлений и свежие законы по выплатам: ' + link,
+    '⚖️ Важная информация по выплатам и льготам!\n\n' + t + (s ? '\n' + s : '') + '\n\nПолная инструкция и ответы на вопросы в канале: ' + link,
+    '📢 Полезно знать каждому: ' + t + '\n\n' + (s ? 'Что важно учесть: ' + s + '\n\n' : '') + 'Все актуальные памятки и суммы собраны здесь: ' + link,
+    '✅ Памятка по пособиям и компенсациям:\n' + t + '\n\n' + (s ? s + '\n\n' : '') + 'Сохраняйте и делитесь с близкими. Подробности в Telegram: ' + link,
+    '💼 Разбор изменений законодательства: ' + t + '\n\n' + (s ? s + '\n\n' : '') + 'Пошаговый порядок оформления без лишних справок: ' + link,
+    '🔔 Проверьте, положена ли вам выплата!\n\n' + t + (s ? '\n' + s : '') + '\n\nСписки документов и разборы ситуаций в канале: ' + link
+  ];
+}
+
+function nextPostVariant(notify) {
+  var list = buildPostVariants();
+  variantIdx = (variantIdx + 1) % list.length;
   var ta = document.getElementById('post-txt');
-  if (!ta) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(ta.value).then(function() {
-      toast(msg || 'Текст поста скопирован!');
-    }).catch(function() {
-      ta.focus(); ta.select(); document.execCommand('copy');
-      toast(msg || 'Текст поста скопирован!');
-    });
-  } else {
-    ta.focus(); ta.select(); document.execCommand('copy');
-    toast(msg || 'Текст поста скопирован!');
-  }
+  var lbl = document.getElementById('var-badge');
+  if (ta) ta.value = list[variantIdx];
+  if (lbl) lbl.textContent = 'Вариант ' + (variantIdx + 1) + ' из ' + list.length;
+  if (notify) toast('Сгенерирован уникальный вариант №' + (variantIdx + 1));
 }
 
 function syncPost(notify) {
-  var t = document.getElementById('c-ttl').value.trim();
-  var s = document.getElementById('c-sub').value.trim();
-  document.getElementById('post-txt').value =
-    '📌 ' + t + '\n\n' + (s ? s + '\n\n' : '') +
-    '👉 Подробные инструкции, образцы заявлений и свежие изменения по выплатам и льготам читайте в нашем Telegram-канале: https://t.me/zakon_vyplaty_rf (@zakon_vyplaty_rf)';
+  var list = buildPostVariants();
+  var ta = document.getElementById('post-txt');
+  var lbl = document.getElementById('var-badge');
+  if (ta) ta.value = list[variantIdx % list.length];
+  if (lbl) lbl.textContent = 'Вариант ' + ((variantIdx % list.length) + 1) + ' из ' + list.length;
   if (notify) toast('Текст обновлён');
+}
+
+function copyPost(msg, autoRotate) {
+  if (autoRotate) {
+    nextPostVariant(false);
+  }
+  var ta = document.getElementById('post-txt');
+  if (!ta) return;
+  var fullMsg = msg || ('Текст (вариант №' + (variantIdx + 1) + ') скопирован! Вставьте от имени группы/канала.');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(function() {
+      toast(fullMsg);
+    }).catch(function() {
+      ta.focus(); ta.select(); document.execCommand('copy');
+      toast(fullMsg);
+    });
+  } else {
+    ta.focus(); ta.select(); document.execCommand('copy');
+    toast(fullMsg);
+  }
 }
 
 var THEMES = {
@@ -158,6 +190,7 @@ function resetCard() {
   document.getElementById('c-ttl').value = 'Новые размеры выплат и компенсаций: кому положено и как оформить заявление';
   document.getElementById('c-sub').value = 'Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа';
   document.getElementById('c-ftr').value = 'Подробный разбор в Telegram: @zakon_vyplaty_rf';
+  variantIdx = 0;
   drawCard();
   syncPost(0);
   toast('Шаблон сброшен');
@@ -166,19 +199,19 @@ function resetCard() {
 function makeBatch(city, topic, mode) {
   var c = (city || 'РФ').trim();
   var t = (topic || 'объявления').trim();
-  var q1 = encodeURIComponent(t + ' ' + c);
-  var q2 = encodeURIComponent('выплаты пособия ' + c);
-  var q3 = encodeURIComponent('барахолка доска ' + c);
+  var qOpenWall = encodeURIComponent('открытая стена объявления ' + c);
+  var qMain = encodeURIComponent(t + ' ' + c);
+  var qBenefits = encodeURIComponent('выплаты пособия ' + c);
   var now = Date.now(), res = [];
   if (mode === 'ALL' || mode === 'TG') {
-    res.push({ id: now + 1, p: 'TG', c: c, t: t, n: 'ТГ-чаты объявлений: ' + c + ' (TGStat)', u: 'https://tgstat.ru/chats/search?q=' + q1, ok: false });
-    res.push({ id: now + 2, p: 'TG', c: c, t: 'Выплаты и льготы', n: 'ТГ-чаты помощи и выплат: ' + c + ' (Telemetr)', u: 'https://telemetr.me/channels/?q=' + q2, ok: false });
-    res.push({ id: now + 3, p: 'TG', c: c, t: t, n: 'Открытые группы t.me: «' + t + ' ' + c + '»', u: 'https://www.google.com/search?q=' + encodeURIComponent('site:t.me ' + t + ' ' + c), ok: false });
+    res.push({ id: now + 1, p: 'TG', c: c, t: t, n: 'ТГ-чаты (писать от имени @zakon_vyplaty_rf): ' + c, u: 'https://tgstat.ru/chats/search?q=' + qMain, ok: false });
+    res.push({ id: now + 2, p: 'TG', c: c, t: 'Выплаты и льготы', n: 'ТГ-группы помощи и выплат: ' + c + ' (Telemetr)', u: 'https://telemetr.me/channels/?q=' + qBenefits, ok: false });
+    res.push({ id: now + 3, p: 'TG', c: c, t: t, n: 'Открытые чаты t.me: «' + t + ' ' + c + '»', u: 'https://www.google.com/search?q=' + encodeURIComponent('site:t.me ' + t + ' ' + c), ok: false });
   }
   if (mode === 'ALL' || mode === 'VK') {
-    res.push({ id: now + 4, p: 'VK', c: c, t: t, n: 'ВК открытые доски объявлений: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + q1 + '&c%5Bsection%5D=communities', ok: false });
-    res.push({ id: now + 5, p: 'VK', c: c, t: 'Барахолка', n: 'ВК городские паблики и барахолки: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + q3 + '&c%5Bsection%5D=communities', ok: false });
-    res.push({ id: now + 6, p: 'VK', c: c, t: 'Выплаты', n: 'ВК обсуждения выплат и льгот: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + q2 + '&c%5Bsection%5D=statuses', ok: false });
+    res.push({ id: now + 4, p: 'VK', c: c, t: 'Открытая стена (пост от группы)', n: 'ВК группы с открытой стеной: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qOpenWall + '&c%5Bsection%5D=communities', ok: false });
+    res.push({ id: now + 5, p: 'VK', c: c, t: t, n: 'ВК доски объявлений: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qMain + '&c%5Bsection%5D=communities', ok: false });
+    res.push({ id: now + 6, p: 'VK', c: c, t: 'Выплаты', n: 'ВК обсуждения выплат и льгот: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qBenefits + '&c%5Bsection%5D=statuses', ok: false });
   }
   return res;
 }
@@ -274,14 +307,15 @@ function renderDB() {
 
     var bCls = it.p === 'TG' ? 'b-tg' : 'b-vk';
     var pName = it.p === 'TG' ? 'Telegram' : 'ВКонтакте';
+    var senderTip = it.p === 'TG' ? 'Автор: канал @zakon_vyplaty_rf' : 'Автор: от имени вашей группы ВК';
     html += '<div class="gitem' + (it.ok ? ' done' : '') + '">' +
       '<div style="flex:1 1 250px">' +
         '<div class="gtitle"><span class="bdg ' + bCls + '">' + pName + '</span><a href="' + it.u + '" target="_blank">' + it.n + '</a></div>' +
-        '<div class="mut">Город: ' + it.c + ' • Тема: ' + it.t + '</div>' +
+        '<div class="mut">Город: ' + it.c + ' • ' + senderTip + '</div>' +
       '</div>' +
       '<div class="gact">' +
         '<label class="cpill"><input type="checkbox" ' + (it.ok ? 'checked' : '') + ' onchange="toggleMark(' + it.id + ',this.checked)" /><span>' + (it.ok ? 'Фотопост закинут' : 'Отметить') + '</span></label>' +
-        '<button type="button" class="btn btn-sec btn-sm" onclick="copyPost(\'Текст поста скопирован!\')">Скопировать текст</button>' +
+        '<button type="button" class="btn btn-sec btn-sm" onclick="copyPost(null, true)">Новый текст + копировать</button>' +
         '<a href="' + it.u + '" target="_blank" class="btn btn-pri btn-sm" onclick="toggleMark(' + it.id + ',true)">Открыть и закинуть</a>' +
         '<button type="button" class="btn btn-err btn-sm" onclick="delItem(' + it.id + ')">Удалить</button>' +
       '</div>' +
@@ -291,4 +325,5 @@ function renderDB() {
 }
 
 drawCard();
+syncPost(0);
 renderDB();
