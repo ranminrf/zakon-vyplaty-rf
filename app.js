@@ -1,5 +1,5 @@
 var bgImg = null;
-var DB_KEY = 'zv_boards_v8';
+var DB_KEY = 'zv_boards_v9';
 var variantIdx = 0;
 
 function toast(m) {
@@ -52,7 +52,7 @@ function copyPost(msg, autoRotate) {
   }
   var ta = document.getElementById('post-txt');
   if (!ta) return;
-  var fullMsg = msg || ('Текст (вариант №' + (variantIdx + 1) + ') скопирован! Вставьте от имени группы/канала.');
+  var fullMsg = msg || ('Текст (вариант №' + (variantIdx + 1) + ') скопирован! Вставьте на стену от имени группы/канала.');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(ta.value).then(function() {
       toast(fullMsg);
@@ -200,18 +200,19 @@ function makeBatch(city, topic, mode) {
   var c = (city || 'РФ').trim();
   var t = (topic || 'объявления').trim();
   var qOpenWall = encodeURIComponent('открытая стена объявления ' + c);
+  var qBoard = encodeURIComponent('доска объявлений стена открыта ' + c);
   var qMain = encodeURIComponent(t + ' ' + c);
   var qBenefits = encodeURIComponent('выплаты пособия ' + c);
   var now = Date.now(), res = [];
   if (mode === 'ALL' || mode === 'TG') {
-    res.push({ id: now + 1, p: 'TG', c: c, t: t, n: 'ТГ-чаты (писать от имени @zakon_vyplaty_rf): ' + c, u: 'https://tgstat.ru/chats/search?q=' + qMain, ok: false });
+    res.push({ id: now + 1, p: 'TG', c: c, t: 'Открытый чат (аватарка -> @zakon_vyplaty_rf)', n: 'ТГ-чаты объявлений: ' + c + ' (TGStat)', u: 'https://tgstat.ru/chats/search?q=' + qMain, ok: false });
     res.push({ id: now + 2, p: 'TG', c: c, t: 'Выплаты и льготы', n: 'ТГ-группы помощи и выплат: ' + c + ' (Telemetr)', u: 'https://telemetr.me/channels/?q=' + qBenefits, ok: false });
     res.push({ id: now + 3, p: 'TG', c: c, t: t, n: 'Открытые чаты t.me: «' + t + ' ' + c + '»', u: 'https://www.google.com/search?q=' + encodeURIComponent('site:t.me ' + t + ' ' + c), ok: false });
   }
   if (mode === 'ALL' || mode === 'VK') {
-    res.push({ id: now + 4, p: 'VK', c: c, t: 'Открытая стена (пост от группы)', n: 'ВК группы с открытой стеной: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qOpenWall + '&c%5Bsection%5D=communities', ok: false });
-    res.push({ id: now + 5, p: 'VK', c: c, t: t, n: 'ВК доски объявлений: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qMain + '&c%5Bsection%5D=communities', ok: false });
-    res.push({ id: now + 6, p: 'VK', c: c, t: 'Выплаты', n: 'ВК обсуждения выплат и льгот: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qBenefits + '&c%5Bsection%5D=statuses', ok: false });
+    res.push({ id: now + 4, p: 'VK', c: c, t: 'Только открытая стена (не в ЛС!)', n: 'ВК группы с открытой стеной: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qOpenWall + '&c%5Bsection%5D=communities', ok: false });
+    res.push({ id: now + 5, p: 'VK', c: c, t: 'Доска объявлений (стена открыта)', n: 'ВК доски объявлений (стена открыта): ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qBoard + '&c%5Bsection%5D=communities', ok: false });
+    res.push({ id: now + 6, p: 'VK', c: c, t: 'Обсуждения / Комментарии', n: 'ВК открытые обсуждения выплат: ' + c, u: 'https://vk.com/search?c%5Bq%5D=' + qBenefits + '&c%5Bsection%5D=statuses', ok: false });
   }
   return res;
 }
@@ -296,7 +297,7 @@ function renderDB() {
     if (db[i].p === 'VK') vk++; else tg++;
     if (db[i].ok) done++;
   }
-  stat.innerHTML = 'Всего в базе: <strong>' + db.length + '</strong> • ВК: <strong>' + vk + '</strong> • ТГ: <strong>' + tg + '</strong> • Закинут фотопост: <strong>' + done + ' из ' + db.length + '</strong>';
+  stat.innerHTML = 'Всего в базе: <strong>' + db.length + '</strong> • ВК (открытые стены): <strong>' + vk + '</strong> • ТГ: <strong>' + tg + '</strong> • Закинут фотопост: <strong>' + done + ' из ' + db.length + '</strong>';
 
   var html = '';
   for (var k = 0; k < db.length; k++) {
@@ -307,7 +308,9 @@ function renderDB() {
 
     var bCls = it.p === 'TG' ? 'b-tg' : 'b-vk';
     var pName = it.p === 'TG' ? 'Telegram' : 'ВКонтакте';
-    var senderTip = it.p === 'TG' ? 'Автор: канал @zakon_vyplaty_rf' : 'Автор: от имени вашей группы ВК';
+    var senderTip = it.p === 'TG'
+      ? 'Чат -> аватарка слева -> канал @zakon_vyplaty_rf'
+      : 'На стене группы («Напишите что-нибудь») -> аватарка -> ваша группа ВК';
     html += '<div class="gitem' + (it.ok ? ' done' : '') + '">' +
       '<div style="flex:1 1 250px">' +
         '<div class="gtitle"><span class="bdg ' + bCls + '">' + pName + '</span><a href="' + it.u + '" target="_blank">' + it.n + '</a></div>' +
