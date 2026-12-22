@@ -3,809 +3,1136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Комбайн Pro • Telegram + ВК + Дзен</title>
+  <meta name="yandex-verification" content="7dab51cb752ea191" />
+  <title>Пульт управления — @zakon_vyplaty_rf</title>
   <style>
     :root {
-      --bg-main: #070b14;
-      --bg-card: rgba(17, 25, 44, 0.88);
-      --bg-input: #0a101f;
-      --border: rgba(99, 132, 255, 0.16);
-      --text-main: #f8fafc;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273549;
+      --border: #334155;
+      --text: #f8fafc;
       --text-muted: #94a3b8;
-      --accent: #3b82f6;
-      --emerald: #10b981;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --vk: #0077ff;
+      --tg: #24a1de;
+      --radius: 12px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      background: var(--bg-main);
-      background-image:
-        radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.22) 0%, transparent 42%),
-        radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.12) 0%, transparent 38%);
-      color: var(--text-main);
-      padding: 18px 16px 40px;
-      max-width: 600px;
-      margin: 0 auto;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
     }
 
-    .hero-card {
-      background: linear-gradient(145deg, rgba(23, 34, 59, 0.94), rgba(13, 20, 36, 0.96));
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
     }
 
-    .header-top { display: flex; align-items: center; gap: 14px; }
-    .logo-badge {
-      width: 54px; height: 54px; border-radius: 16px;
-      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #06b6d4 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 19px; color: #fff;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
-      flex-shrink: 0; position: relative;
-    }
-    .logo-badge::after {
-      content: ""; position: absolute; bottom: 6px; width: 22px; height: 3px;
-      border-radius: 2px; background: linear-gradient(90deg, #fff 33%, #3b82f6 33%, #3b82f6 66%, #ef4444 66%);
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
     }
 
-    .title-wrap { flex: 1; min-width: 0; }
-    .title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; color: #fff; }
-    .pill-live {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(16, 185, 129, 0.14); color: #34d399;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--success-bg);
+      color: var(--success);
       border: 1px solid rgba(16, 185, 129, 0.35);
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
-    }
-    .pulse-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: #10b981;
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
     }
 
-    .subtitle { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
-
-    .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    .action-chip {
-      background: rgba(10, 16, 31, 0.8); border: 1px solid var(--border);
-      color: #e2e8f0; padding: 9px 12px; border-radius: 12px;
-      font-size: 13px; font-weight: 600; text-decoration: none;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .action-chip.tg {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(14, 165, 233, 0.2));
-      border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc;
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
     }
 
-    .tab-radio { position: absolute; opacity: 0; pointer-events: none; }
-    .grid-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .tab-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 13px; text-align: left; color: var(--text-main);
-      cursor: pointer; display: block; width: 100%; user-select: none;
-      transition: all 0.2s ease;
-    }
-    .tab-card:active { transform: scale(0.98); }
-    .tab-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .tab-icon {
-      width: 30px; height: 30px; border-radius: 9px;
-      background: rgba(59, 130, 246, 0.14);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 15px; flex-shrink: 0;
-    }
-    .tab-title { font-weight: 700; font-size: 13.5px; }
-    .tab-desc { font-size: 11.5px; color: var(--text-muted); }
-
-    #nav-autopilot:checked ~ .grid-tabs label[for="nav-autopilot"],
-    #nav-constructor:checked ~ .grid-tabs label[for="nav-constructor"],
-    #nav-links:checked ~ .grid-tabs label[for="nav-links"],
-    #nav-traffic:checked ~ .grid-tabs label[for="nav-traffic"],
-    #nav-ads:checked ~ .grid-tabs label[for="nav-ads"],
-    #nav-income:checked ~ .grid-tabs label[for="nav-income"] {
-      background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%);
-      border-color: #60a5fa;
-      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
-    }
-    #nav-autopilot:checked ~ .grid-tabs label[for="nav-autopilot"] .tab-icon,
-    #nav-constructor:checked ~ .grid-tabs label[for="nav-constructor"] .tab-icon,
-    #nav-links:checked ~ .grid-tabs label[for="nav-links"] .tab-icon,
-    #nav-traffic:checked ~ .grid-tabs label[for="nav-traffic"] .tab-icon,
-    #nav-ads:checked ~ .grid-tabs label[for="nav-ads"] .tab-icon,
-    #nav-income:checked ~ .grid-tabs label[for="nav-income"] .tab-icon {
-      background: rgba(255, 255, 255, 0.22);
-    }
-    #nav-autopilot:checked ~ .grid-tabs label[for="nav-autopilot"] .tab-desc,
-    #nav-constructor:checked ~ .grid-tabs label[for="nav-constructor"] .tab-desc,
-    #nav-links:checked ~ .grid-tabs label[for="nav-links"] .tab-desc,
-    #nav-traffic:checked ~ .grid-tabs label[for="nav-traffic"] .tab-desc,
-    #nav-ads:checked ~ .grid-tabs label[for="nav-ads"] .tab-desc,
-    #nav-income:checked ~ .grid-tabs label[for="nav-income"] .tab-desc {
-      color: #dbeafe;
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
     }
 
-    .panel {
-      display: none;
-      background: var(--bg-card);
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text-muted);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      padding: 11px 18px;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    #nav-autopilot:checked ~ #tab-autopilot,
-    #nav-constructor:checked ~ #tab-constructor,
-    #nav-links:checked ~ #tab-links,
-    #nav-traffic:checked ~ #tab-traffic,
-    #nav-ads:checked ~ #tab-ads,
-    #nav-income:checked ~ #tab-income { display: block; }
-
-    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .panel-title { font-size: 15px; font-weight: 700; color: #f8fafc; }
-    .btn-ghost {
-      background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.25);
-      color: #93c5fd; font-size: 12px; font-weight: 600; cursor: pointer;
-      padding: 5px 10px; border-radius: 8px;
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #475569;
     }
 
-    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .metric-box {
-      background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px;
-    }
-    .metric-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
-    .metric-val { font-size: 13px; font-weight: 700; color: #f8fafc; }
-    .metric-val.ok { color: #34d399; }
-    .metric-val.err { color: #f87171; }
-
-    .info-banner {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(37, 99, 235, 0.1));
-      border: 1px solid rgba(52, 211, 153, 0.25);
-      border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #cbd5e1; margin-bottom: 14px;
-    }
-    .info-banner code {
-      background: rgba(0,0,0,0.35); padding: 2px 6px; border-radius: 6px; color: #6ee7b7; font-size: 12px;
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
-    .form-group { margin-bottom: 12px; }
-    label.field-lbl { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
-    input[type="text"], input[type="password"], input[type="number"], select, textarea {
-      width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main);
-      padding: 11px 14px; border-radius: 12px; font-size: 14px; outline: none;
+    .tab-panel {
+      display: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min-height: 82px; resize: vertical; }
 
-    .quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .chip {
-      background: var(--bg-input); border: 1px solid var(--border); color: #e2e8f0;
-      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    .tab-panel.active {
+      display: block;
     }
-    .chip.active, .chip:active { background: rgba(37, 99, 235, 0.25); border-color: #60a5fa; color: #fff; }
 
-    .preview-card {
-      background: var(--bg-input); border: 1px solid rgba(99, 132, 255, 0.25);
-      border-radius: 14px; padding: 14px; font-size: 14px; white-space: pre-wrap;
-      word-break: break-word; color: #f1f5f9; min-height: 54px;
+    /* Cards & Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card h3 {
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-green {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-vk {
+      background: rgba(0, 119, 255, 0.18);
+      color: #60a5fa;
+    }
+
+    .badge-tg {
+      background: rgba(36, 161, 222, 0.18);
+      color: #38bdf8;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.93rem;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+      text-decoration: none;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
-      color: #fff; border: none; padding: 12px 16px; border-radius: 12px;
-      font-weight: 700; cursor: pointer; width: 100%; font-size: 14px;
-      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      background: var(--primary);
+      color: #fff;
     }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-copy {
-      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7; padding: 11px 16px; border-radius: 12px; font-size: 13px;
-      cursor: pointer; margin-top: 10px; width: 100%; font-weight: 700;
-    }
-    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .chart-box {
-      background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 12px 10px; margin-top: 12px;
+    .btn-primary:hover {
+      background: var(--primary-hover);
     }
-    .chart-bars {
-      display: flex; align-items: flex-end; justify-content: space-between;
-      gap: 6px; height: 95px; padding-top: 18px;
-    }
-    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
-    .bar-val { font-size: 10px; color: #6ee7b7; font-weight: 700; margin-bottom: 3px; }
-    .bar-fill {
-      width: 100%; max-width: 28px; min-height: 6px;
-      background: linear-gradient(180deg, #3b82f6 0%, #10b981 100%);
-      border-radius: 6px 6px 2px 2px; transition: height 0.3s ease;
-    }
-    .bar-date { font-size: 9.5px; color: #64748b; margin-top: 5px; }
 
-    .log-item {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 13px;
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
     }
-    .log-badge { background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 3px 8px; border-radius: 8px; font-weight: 700; }
 
-    .funnel-step {
-      background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px; margin-bottom: 10px;
+    .btn-success:hover {
+      opacity: 0.92;
     }
-    .funnel-head { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #60a5fa; margin-bottom: 5px; }
-    .funnel-body { font-size: 13px; color: #cbd5e1; }
-    .funnel-body code { background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 6px; color: #6ee7b7; font-size: 12px; }
 
-    .income-hero {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(37, 99, 235, 0.16));
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      border-radius: 16px; padding: 16px; text-align: center; margin-top: 12px;
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
-    .income-sub { font-size: 12px; color: #94a3b8; }
-    .income-big { font-size: 28px; font-weight: 900; color: #34d399; margin: 4px 0; }
-    .income-one { font-size: 13px; color: #cbd5e1; }
-    .exchange-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .exchange-item { background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
-    .exchange-item strong { color: #60a5fa; }
 
-    .token-box {
-      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+    .btn-secondary:hover {
+      background: #334155;
     }
-    .footer-note { text-align: center; font-size: 11px; color: #64748b; margin-top: 20px; }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Canvas preview */
+    .canvas-wrap {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Directory / Table */
+    .search-bar-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .search-bar-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quick-links-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .quick-links-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .stats-row strong {
+      color: var(--text);
+    }
+
+    .group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .group-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .group-item.posted {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.05);
+    }
+
+    .group-info {
+      flex: 1 1 280px;
+    }
+
+    .group-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .group-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .group-title a:hover {
+      text-decoration: underline;
+      color: #60a5fa;
+    }
+
+    .group-meta {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .group-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .check-pill input {
+      accent-color: var(--success);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .info-list li {
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #10b981;
+      color: #052e16;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body>
-
-  <input type="radio" name="nav" id="nav-autopilot" class="tab-radio" checked />
-  <input type="radio" name="nav" id="nav-constructor" class="tab-radio" />
-  <input type="radio" name="nav" id="nav-links" class="tab-radio" />
-  <input type="radio" name="nav" id="nav-traffic" class="tab-radio" />
-  <input type="radio" name="nav" id="nav-ads" class="tab-radio" />
-  <input type="radio" name="nav" id="nav-income" class="tab-radio" />
-
-  <div class="hero-card">
-    <div class="header-top">
-      <div class="logo-badge">РФ</div>
-      <div class="title-wrap">
-        <div class="title-row">
-          <h1>Комбайн • ТГ + ВК + Дзен</h1>
-          <span class="pill-live"><span class="pulse-dot"></span>24/7 Автомат</span>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">ЗВ</div>
+        <div>
+          <h1>Пульт управления — @zakon_vyplaty_rf</h1>
+          <p>Репозиторий: ranminrf/zakon-vyplaty-rf • Автопостинг и дистрибуция</p>
         </div>
-        <div class="subtitle">Законы • Выплаты • Авто • ЖКХ</div>
       </div>
-    </div>
-    <div class="hero-actions">
-      <a class="action-chip tg" href="https://t.me/zakon_vyplaty_rf" target="_blank" rel="noopener">✈️ @zakon_vyplaty_rf</a>
-      <a class="action-chip" href="https://github.com/ranminrf/zakon-vyplaty-rf/actions" target="_blank" rel="noopener">⚙️ GitHub Actions</a>
-    </div>
+      <div class="status-pill">
+        <span class="dot"></span>
+        Автопилот активен (каждые 3 часа)
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="autopilot">1. Автопилот</button>
+      <button class="tab-btn" data-tab="cardmaker">2. Сборщик + Фото</button>
+      <button class="tab-btn" data-tab="boards">3. Доски и Группы (ВК + ТГ)</button>
+    </nav>
+
+    <!-- ВКЛАДКА 1: АВТОПИЛОТ (БЕЗ БЛОКА ВВОДА GITHUB-ТОКЕНА) -->
+    <section id="tab-autopilot" class="tab-panel active">
+      <div class="grid-3">
+        <div class="card">
+          <h2>
+            <span>Telegram-канал</span>
+            <span class="badge badge-green">Работает</span>
+          </h2>
+          <p class="muted">Автоматическая публикация свежих разборов по выплатам и льготам через <code>scripts/news_autopilot.mjs</code>.</p>
+          <ul class="info-list">
+            <li><span>Канал</span><strong>@zakon_vyplaty_rf</strong></li>
+            <li><span>Интервал</span><strong>Каждые 3 часа</strong></li>
+          </ul>
+          <div class="btn-row">
+            <a class="btn btn-secondary btn-sm" href="https://t.me/zakon_vyplaty_rf" target="_blank" rel="noopener">Открыть канал ТГ</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Группа ВКонтакте</span>
+            <span class="badge badge-green">Работает</span>
+          </h2>
+          <p class="muted">Импорт публикаций в сообщество ВК через сгенерированный RSS-фид.</p>
+          <ul class="info-list">
+            <li><span>Источник</span><strong>dzen_rss.xml</strong></li>
+            <li><span>Синхронизация</span><strong>Автоматически (3 ч)</strong></li>
+          </ul>
+          <div class="btn-row">
+            <a class="btn btn-secondary btn-sm" href="dzen_rss.xml" target="_blank" rel="noopener">Открыть dzen_rss.xml</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Яндекс Дзен</span>
+            <span class="badge badge-green">Работает</span>
+          </h2>
+          <p class="muted">Автоматический кросспостинг статей и новостей по RSS-ленте с подтверждённым доменом.</p>
+          <ul class="info-list">
+            <li><span>Вебмастер</span><strong>Подтверждён</strong></li>
+            <li><span>Фид</span><strong>dzen_rss.xml</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Статус конвейера публикаций</h2>
+        <p class="muted" style="margin-bottom: 12px;">
+          Все ключи доступа и секреты хранятся в защищённом окружении репозитория <strong>ranminrf/zakon-vyplaty-rf</strong> (GitHub Actions Secrets). Ручной ввод токена в браузере отключён для безопасности.
+        </p>
+        <ul class="info-list">
+          <li>
+            <span>Скрипт генерации и постинга</span>
+            <strong>scripts/news_autopilot.mjs</strong>
+          </li>
+          <li>
+            <span>Расписание запуска (Cron)</span>
+            <strong>0 */3 * * * (каждые 3 часа)</strong>
+          </li>
+          <li>
+            <span>Репозиторий проекта</span>
+            <a href="https://github.com/ranminrf/zakon-vyplaty-rf" target="_blank" rel="noopener" style="color: #60a5fa; text-decoration: none; font-weight: 600;">github.com/ranminrf/zakon-vyplaty-rf</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: СБОРЩИК + ФОТО -->
+    <section id="tab-cardmaker" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Настройка фотокарточки (Canvas)</h2>
+
+          <div class="form-group">
+            <label for="card-theme">Цветовая схема карточки</label>
+            <select id="card-theme">
+              <option value="navy">Государственный синий (строгий)</option>
+              <option value="emerald">Изумрудный (выплаты и пособия)</option>
+              <option value="crimson">Бордовый акцент (срочные изменения)</option>
+              <option value="slate">Графитовый (инструкция / разбор)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="card-badge">Плашка сверху</label>
+            <input type="text" id="card-badge" value="ВАЖНО • ВЫПЛАТЫ И ЛЬГОТЫ РФ" maxlength="42" />
+          </div>
+
+          <div class="form-group">
+            <label for="card-title">Главный заголовок на картинке</label>
+            <textarea id="card-title" rows="3" maxlength="110">Новые размеры выплат и компенсаций: кому положено и как оформить заявление</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="card-subtitle">Краткий тезис / сумма / закон</label>
+            <textarea id="card-subtitle" rows="2" maxlength="140">Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="card-footer">Подпись внизу карточки</label>
+            <input type="text" id="card-footer" value="Подробный разбор в Telegram: @zakon_vyplaty_rf" maxlength="60" />
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-success" id="btn-download-png">Скачать PNG-карточку</button>
+            <button type="button" class="btn btn-secondary" id="btn-reset-card">Сбросить шаблон</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Предпросмотр и текст поста</h2>
+          <div class="canvas-wrap">
+            <canvas id="promo-canvas" width="1080" height="1080"></canvas>
+          </div>
+
+          <div class="form-group">
+            <label for="post-text">Готовый текст поста для ВК и Telegram-чатов</label>
+            <textarea id="post-text" rows="5"></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-copy-post">Скопировать текст поста</button>
+            <button type="button" class="btn btn-secondary" id="btn-sync-post">Обновить текст из карточки</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: ДОСКИ И ГРУППЫ (ВК + ТГ) -->
+    <section id="tab-boards" class="tab-panel">
+      <div class="card" style="margin-bottom: 20px;">
+        <h2>Поиск открытых групп и чатов (ВКонтакте и Telegram)</h2>
+        <p class="muted" style="margin-bottom: 14px;">
+          Подбирайте открытые группы объявлений, городские паблики и чаты взаимопомощи по городам и темам сразу для двух площадок.
+        </p>
+
+        <div class="search-bar-grid">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="search-platform">Площадка</label>
+            <select id="search-platform">
+              <option value="ALL">ВК + Telegram (оба)</option>
+              <option value="VK">Только ВКонтакте</option>
+              <option value="TG">Только Telegram</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="search-city">Город или регион</label>
+            <input type="text" id="search-city" placeholder="Например: Челябинск, Екатеринбург, Москва" value="Челябинск" />
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="search-topic">Тема / ключевое слово</label>
+            <input type="text" id="search-topic" placeholder="Например: объявления, выплаты, пособия, СВО" value="объявления" />
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btn-generate-search">Найти площадки</button>
+        </div>
+
+        <div class="quick-links-box">
+          <div style="font-size: 0.88rem; font-weight: 600;">Быстрые ссылки поиска открытых площадок по запросу:</div>
+          <div class="quick-links-list" id="quick-search-links"></div>
+        </div>
+
+        <h3 style="margin-top: 16px;">Добавить найденную группу или чат в базу рассылки</h3>
+        <div class="search-bar-grid" style="margin-top: 8px; margin-bottom: 0;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="add-platform">Площадка</label>
+            <select id="add-platform">
+              <option value="TG">Telegram (чат / группа)</option>
+              <option value="VK">ВКонтакте (группа / доска)</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="add-name">Название и город</label>
+            <input type="text" id="add-name" placeholder="Например: Объявления Челябинск | Чат" />
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="add-url">Ссылка (https://t.me/... или https://vk.com/...)</label>
+            <input type="url" id="add-url" placeholder="https://t.me/..." />
+          </div>
+
+          <button type="button" class="btn btn-success" id="btn-add-group">+ В базу</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="filter-bar">
+          <div class="stats-row" id="db-stats">
+            <span>Всего в базе: <strong>0</strong></span>
+            <span>ВК: <strong>0</strong></span>
+            <span>Telegram: <strong>0</strong></span>
+            <span>Фотопост закинут: <strong>0</strong></span>
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <select id="filter-platform" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+              <option value="ALL">Все площадки</option>
+              <option value="VK">Только ВК</option>
+              <option value="TG">Только Telegram</option>
+            </select>
+            <select id="filter-status" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+              <option value="ALL">Все статусы</option>
+              <option value="UNPOSTED">Ещё не отправлено</option>
+              <option value="POSTED">Уже закинут фотопост</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-marks">Сбросить отметки</button>
+          </div>
+        </div>
+
+        <div class="group-list" id="group-database-list"></div>
+      </div>
+    </section>
   </div>
 
-  <div class="grid-tabs">
-    <label for="nav-autopilot" class="tab-card">
-      <div class="tab-top"><div class="tab-icon">📡</div><div class="tab-title">1. Автопилот 3в1</div></div>
-      <div class="tab-desc">ТГ, ВК, Дзен • Пуск в 1 клик</div>
-    </label>
-    <label for="nav-constructor" class="tab-card">
-      <div class="tab-top"><div class="tab-icon">✍️</div><div class="tab-title">2. Сборщик Поста</div></div>
-      <div class="tab-desc">Тексты для ТГ, ВК и Дзена</div>
-    </label>
-    <label for="nav-links" class="tab-card">
-      <div class="tab-top"><div class="tab-icon">🔗</div><div class="tab-title">3. График и Ссылки</div></div>
-      <div class="tab-desc">Динамика роста и метки</div>
-    </label>
-    <label for="nav-traffic" class="tab-card">
-      <div class="tab-top"><div class="tab-icon">🧲</div><div class="tab-title">4. Авто-трафик</div></div>
-      <div class="tab-desc">Воронки из Дзена и ВК</div>
-    </label>
-    <label for="nav-ads" class="tab-card">
-      <div class="tab-top"><div class="tab-icon">📣</div><div class="tab-title">5. Промо-шаблоны</div></div>
-      <div class="tab-desc">Посты и хвосты для трафика</div>
-    </label>
-    <label for="nav-income" class="tab-card">
-      <div class="tab-top"><div class="tab-icon">💎</div><div class="tab-title">6. Доход и Биржи</div></div>
-      <div class="tab-desc">Калькулятор рекламы</div>
-    </label>
-  </div>
-
-  <!-- TAB 1: АВТОПИЛОТ -->
-  <div id="tab-autopilot" class="panel">
-    <div class="panel-header">
-      <div class="panel-title">📡 Состояние автопостера (ТГ + ВК + Дзен)</div>
-      <button type="button" class="btn-ghost" onclick="checkGithubStatus()">↻ Обновить</button>
-    </div>
-
-    <div class="metrics-grid">
-      <div class="metric-box">
-        <div class="metric-lbl">Площадки</div>
-        <div class="metric-val ok">Telegram + ВК + Дзен</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-lbl">Интервал постов</div>
-        <div class="metric-val">Каждые 3 часа</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-lbl">Последний запуск</div>
-        <div class="metric-val ok" id="lastRunStatus">✅ Работает (24/7)</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-lbl">Время выгрузки</div>
-        <div class="metric-val" id="lastRunTime">—</div>
-      </div>
-    </div>
-
-    <div class="info-banner">
-      Робот <code>scripts/news_autopilot.mjs</code> постит в <strong>@zakon_vyplaty_rf</strong>, дублирует на стену <strong>ВКонтакте</strong> (через <code>VK_TOKEN</code>) и отдаёт в <strong>Яндекс Дзен</strong> (через RSS-ленту или автопостинг).
-    </div>
-
-    <div class="btn-grid">
-      <button type="button" class="btn-primary" id="btnTriggerRun" onclick="triggerGithubWorkflow()">▶️ Опубликовать сейчас</button>
-      <a class="action-chip tg" style="height:44px;" href="https://t.me/zakon_vyplaty_rf" target="_blank" rel="noopener">📲 Открыть канал</a>
-    </div>
-    <div id="triggerFeedback" style="font-size:12px; color:#94a3b8; margin-top:8px; text-align:center;"></div>
-
-    <div class="token-box">
-      <label class="field-lbl">🔑 GitHub Токен (для запуска кнопки выше в 1 клик):</label>
-      <div class="btn-grid">
-        <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxx" />
-        <button type="button" class="btn-ghost" style="height:43px;" onclick="saveGhToken()">💾 Сохранить ключ</button>
-      </div>
-      <div style="font-size:11px; color:#64748b; margin-top:6px;">
-        Создаётся в GitHub → Settings → Developer settings → Personal access tokens (права <code>workflow</code>). Хранится только в вашем телефоне.
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 2: СБОРЩИК ПОСТА -->
-  <div id="tab-constructor" class="panel">
-    <div class="panel-header">
-      <div class="panel-title">✍️ Быстрый сборщик поста (ТГ / ВК / Дзен)</div>
-    </div>
-
-    <label class="field-lbl">⚡ Горячие темы (нажмите, чтобы подставить):</label>
-    <div class="quick-prompts">
-      <button type="button" class="chip" onclick="applyPreset(0)">💰 Новые выплаты</button>
-      <button type="button" class="chip" onclick="applyPreset(1)">🏠 Перерасчёт ЖКХ</button>
-      <button type="button" class="chip" onclick="applyPreset(2)">🚗 Штраф с камер</button>
-      <button type="button" class="chip" onclick="applyPreset(3)">👵 Доплата к пенсии</button>
-    </div>
-
-    <div class="form-group">
-      <label class="field-lbl">Рубрика канала</label>
-      <select id="postRubric" onchange="buildOfflinePost()">
-        <option value="💰 ВЫПЛАТЫ И ПОСОБИЯ">💰 Выплаты и пособия</option>
-        <option value="🚗 АВТО И ШТРАФЫ ГИБДД">🚗 Авто и штрафы ГИБДД</option>
-        <option value="🏠 ЖКХ И КВИТАНЦИИ">🏠 ЖКХ и квитанции</option>
-        <option value="⚖️ НОВЫЕ ЗАКОНЫ РФ">⚖️ Новые законы РФ</option>
-        <option value="👵 ПЕНСИИ И ЛЬГОТЫ">👵 Пенсии и льготы</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label class="field-lbl">Заголовок</label>
-      <input type="text" id="postTitle" placeholder="Например: С 1 числа вырастут выплаты семьям с детьми" oninput="buildOfflinePost()" />
-    </div>
-
-    <div class="form-group">
-      <label class="field-lbl">Суть новости (1–3 коротких предложения)</label>
-      <textarea id="postBody" placeholder="Напишите или вставьте суть новости..." oninput="buildOfflinePost()"></textarea>
-    </div>
-
-    <div class="form-group">
-      <label class="field-lbl">Площадка для текста</label>
-      <select id="postPlatform" onchange="buildOfflinePost()">
-        <option value="tg">Пост для Telegram (@zakon_vyplaty_rf)</option>
-        <option value="vk">Пост для ВКонтакте (со ссылкой на ТГ)</option>
-        <option value="dzen">Пост / статья для Яндекс Дзен (со ссылкой на ТГ)</option>
-      </select>
-    </div>
-
-    <div id="builtOutput" class="preview-card">💰 ВЫПЛАТЫ И ПОСОБИЯ
-
-❗️ Важное изменение для граждан РФ
-
-Коротко о главном: проверьте свои начисления и подайте заявление вовремя, чтобы не потерять деньги.
-
-👉 Подписаться: @zakon_vyplaty_rf</div>
-    <button type="button" class="btn-copy" id="btnCopyPost" onclick="copyBuiltPost()">📋 Скопировать готовый текст</button>
-  </div>
-
-  <!-- TAB 3: ГРАФИК И ССЫЛКИ -->
-  <div id="tab-links" class="panel">
-    <div class="panel-header">
-      <div class="panel-title">📈 График роста и метки трафика</div>
-    </div>
-
-    <div class="btn-grid">
-      <input type="number" id="subsCount" placeholder="Подписчиков (напр. 420)" />
-      <button type="button" class="btn-primary" onclick="addSubsLog()">+ Записать</button>
-    </div>
-
-    <div class="chart-box" id="subsChartBox" style="display:none;">
-      <div style="font-size:11px; color:#94a3b8; margin-bottom:2px;">Динамика подписчиков:</div>
-      <div class="chart-bars" id="subsChartBars"></div>
-    </div>
-
-    <div id="subsLogList"><div style="font-size:12px; color:#64748b; margin-top:8px;">Введите текущее число подписчиков, чтобы увидеть график роста.</div></div>
-
-    <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
-      <div class="panel-title" style="margin-bottom:10px;">🔗 Ссылка с меткой для Дзена, ВК и рекламы</div>
-      <div class="btn-grid">
-        <select id="utmSource" onchange="buildInviteLink()">
-          <option value="dzen">Яндекс Дзен</option>
-          <option value="vk">ВКонтакте (группа)</option>
-          <option value="vp">Взаимопиар (ВП) в ТГ</option>
-          <option value="ok">Одноклассники</option>
-        </select>
-        <input type="text" id="utmTag" value="auto_1" oninput="buildInviteLink()" />
-      </div>
-      <div id="inviteLinkOut" class="preview-card" style="font-size:13px; margin-top:10px;">https://t.me/zakon_vyplaty_rf?start=dzen_auto_1</div>
-      <button type="button" class="btn-copy" id="btnCopyLink" onclick="copyInviteLink()">📋 Скопировать ссылку</button>
-    </div>
-  </div>
-
-  <!-- TAB 4: АВТО-ТРАФИК -->
-  <div id="tab-traffic" class="panel">
-    <div class="panel-header">
-      <div class="panel-title">🧲 Как люди сами приходят в канал</div>
-    </div>
-
-    <div class="info-banner">
-      Связка <strong>Telegram + Яндекс Дзен + ВКонтакте</strong> — идеальный автопилот для тем законов, ЖКХ и пособий. Алгоритмы Дзена и ВК сами находят читателей и переливают их в ваш Telegram:
-    </div>
-
-    <div class="funnel-step">
-      <div class="funnel-head">1. Яндекс Дзен — главный источник бесплатных людей</div>
-      <div class="funnel-body">В Дзене темы пенсий, субсидий на ЖКХ и штрафов набирают десятки тысяч показов в рекомендациях. В конце каждого поста ставится ссылка на <code>@zakon_vyplaty_rf</code> — самые заинтересованные читатели переходят и подписываются.</div>
-    </div>
-
-    <div class="funnel-step">
-      <div class="funnel-head">2. Автопостинг в группу ВКонтакте</div>
-      <div class="funnel-body">Робот дублирует новости на стену вашей группы ВК через API. Умная лента ВКонтакте сама подкидывает посты людям с интересом к авто и финансам, а кнопка/ссылка ведёт в Telegram.</div>
-    </div>
-
-    <div class="funnel-step">
-      <div class="funnel-head">3. Поисковое SEO внутри Telegram</div>
-      <div class="funnel-body">Каждый день люди ищут в поиске ТГ: <em>«выплаты 2026», «штрафы ГИБДД», «льготы ЖКХ»</em>. Впишите эти слова в название и описание канала — он начнёт сам собирать бесплатных подписчиков из поиска.</div>
-    </div>
-
-    <div class="funnel-step">
-      <div class="funnel-head">4. Нейро-комментинг от имени канала</div>
-      <div class="funnel-body">Комментируйте посты в крупных новостных каналах <strong>от имени канала</strong> (@zakon_vyplaty_rf). Читатели видят толковый комментарий по теме выплат, нажимают на аватарку и подписываются.</div>
-    </div>
-  </div>
-
-  <!-- TAB 5: ПРОМО-ШАБЛОНЫ -->
-  <div id="tab-ads" class="panel">
-    <div class="panel-header">
-      <div class="panel-title">📣 Шаблоны для привлечения людей</div>
-    </div>
-
-    <div class="quick-prompts" id="adChips">
-      <button type="button" class="chip active" onclick="selectAd(0, this)">🔥 Общий ВП-пост</button>
-      <button type="button" class="chip" onclick="selectAd(1, this)">🟡 Хвост для Дзена</button>
-      <button type="button" class="chip" onclick="selectAd(2, this)">🔵 Хвост для постов ВК</button>
-      <button type="button" class="chip" onclick="selectAd(3, this)">🚗 Авто и штрафы</button>
-    </div>
-
-    <div id="adPreview" class="preview-card">❗️ Чтобы не переплачивать за ЖКХ, не пропускать положенные выплаты и знать о новых штрафах заранее — подпишитесь на канал @zakon_vyplaty_rf
-
-Без воды и сложных терминов: только то, что касается вашего кошелька, семьи и автомобиля.
-
-👉 Перейти в канал: https://t.me/zakon_vyplaty_rf</div>
-    <button type="button" class="btn-copy" id="btnCopyAd" onclick="copyAdText()">📋 Скопировать промо-текст</button>
-  </div>
-
-  <!-- TAB 6: ДОХОД -->
-  <div id="tab-income" class="panel">
-    <div class="panel-header">
-      <div class="panel-title">💎 Расчёт дохода с рекламы</div>
-    </div>
-
-    <div class="btn-grid">
-      <div class="form-group">
-        <label class="field-lbl">Охват поста (просм.)</label>
-        <input type="number" id="calcViews" value="1500" min="100" step="100" oninput="recalcIncome()" onkeyup="recalcIncome()" onchange="recalcIncome()" />
-      </div>
-      <div class="form-group">
-        <label class="field-lbl">Реклам в неделю</label>
-        <input type="number" id="calcPosts" value="4" min="1" max="21" oninput="recalcIncome()" onkeyup="recalcIncome()" onchange="recalcIncome()" />
-      </div>
-    </div>
-
-    <div class="income-hero" id="calcOutput">
-      <div class="income-sub">Прогноз дохода за месяц (16 выходов)</div>
-      <div class="income-big">13 200 ₽</div>
-      <div class="income-one">Цена 1 рекламного поста: <strong>825 ₽</strong></div>
-    </div>
-
-    <div class="exchange-list">
-      <div class="exchange-item"><strong>Яндекс РСЯ для Telegram</strong> — полный автомат: бот Яндекса сам ставит рекламу и платит за просмотры.</div>
-      <div class="exchange-item"><strong>Монетизация Яндекс Дзен</strong> — дополнительный пассивный доход за дочитывания ваших авто-постов в Дзене.</div>
-      <div class="exchange-item"><strong>Telega.in</strong> — главная биржа для каналов про законы, выплаты и финансы.</div>
-    </div>
-  </div>
-
-  <div class="footer-note">Автономный пульт Pro • Telegram + ВКонтакте + Яндекс Дзен</div>
+  <div class="toast" id="toast">Скопировано!</div>
 
   <script>
-    var PRESETS = [
-      {
-        rubric: "💰 ВЫПЛАТЫ И ПОСОБИЯ",
-        title: "Новые выплаты семьям и гражданам с 1 числа",
-        body: "Утверждён обновлённый порядок начисления пособий. Автоматически деньги придут не всем — проверьте, нужно ли подать заявление через Госуслуги."
-      },
-      {
-        rubric: "🏠 ЖКХ И КВИТАНЦИИ",
-        title: "Как законно снизить платёж за ЖКХ в этом месяце",
-        body: "Если расходы на коммуналку превышают региональный порог от дохода семьи, государство обязано компенсировать часть суммы. Рассказали, какие документы нужны."
-      },
-      {
-        rubric: "🚗 АВТО И ШТРАФЫ ГИБДД",
-        title: "Камеры начали фиксировать новое нарушение на дорогах",
-        body: "Водителям начали приходить постановления по новым алгоритмам фиксации. Проверьте, как не попасть на штраф и в какой срок действует скидка."
-      },
-      {
-        rubric: "👵 ПЕНСИИ И ЛЬГОТЫ",
-        title: "Кому положена прибавка к пенсии по стажу и возрасту",
-        body: "Социальный фонд напомнил о перерасчёте выплат при достижении определённого возраста и наличии северного или сельского стажа."
-      }
-    ];
+    // --- НАВИГАЦИЯ ПО ВКЛАДКАМ ---
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
 
-    var AD_TEMPLATES = [
-      "❗️ Чтобы не переплачивать за ЖКХ, не пропускать положенные выплаты и знать о новых штрафах заранее — подпишитесь на канал @zakon_vyplaty_rf\n\nБез воды и сложных терминов: только то, что касается вашего кошелька, семьи и автомобиля.\n\n👉 Перейти в канал: https://t.me/zakon_vyplaty_rf",
-      "📌 Важно: в Дзен попадает только часть срочных новостей. Полный список выплат на этот месяц, образцы заявлений на перерасчёт ЖКХ и разборы новых законов выходят без задержек в нашем Telegram-канале 👉 https://t.me/zakon_vyplaty_rf?start=dzen_auto",
-      "📌 Полные разборы, таблицы выплат и ссылки на оформление заявлений выходят раньше всего в нашем Telegram-канале 👉 https://t.me/zakon_vyplaty_rf?start=vk_auto",
-      "🚗 Водителям на заметку: новые штрафы с камер, изменения в ОСАГО и правила на дорогах разбираем простым языком в @zakon_vyplaty_rf\n\nСохраните канал, чтобы не терять деньги на ровном месте:\n👉 https://t.me/zakon_vyplaty_rf"
-    ];
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
 
-    var cachedWorkflowId = null;
-
-    function copyTextSafe(text, btn, defaultLabel, doneLabel) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).catch(function () {});
-      }
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-
-      if (btn) {
-        btn.textContent = doneLabel;
-        setTimeout(function () { btn.textContent = defaultLabel; }, 2000);
-      }
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
-    function saveGhToken() {
-      var val = document.getElementById('ghTokenInput').value.trim();
-      try {
-        if (val) localStorage.setItem('zakon_gh_token', val);
-        else localStorage.removeItem('zakon_gh_token');
-      } catch (e) {}
-      var fb = document.getElementById('triggerFeedback');
-      fb.textContent = val ? '✅ Ключ сохранён в памяти телефона' : 'Ключ удалён';
-      fb.style.color = '#34d399';
-    }
+    // --- ВКЛАДКА 2: CANVAS ФОТОКАРТОЧКА И ТЕКСТ ПОСТА ---
+    const canvas = document.getElementById('promo-canvas');
+    const ctx = canvas.getContext('2d');
 
-    function loadGhToken() {
-      try {
-        var saved = localStorage.getItem('zakon_gh_token');
-        if (saved) document.getElementById('ghTokenInput').value = saved;
-      } catch (e) {}
-    }
+    const elTheme = document.getElementById('card-theme');
+    const elBadge = document.getElementById('card-badge');
+    const elTitle = document.getElementById('card-title');
+    const elSubtitle = document.getElementById('card-subtitle');
+    const elFooter = document.getElementById('card-footer');
+    const elPostText = document.getElementById('post-text');
 
-    function checkGithubStatus() {
-      var st = document.getElementById('lastRunStatus');
-      var tm = document.getElementById('lastRunTime');
-      st.textContent = 'Проверяю...';
-      st.className = 'metric-val';
+    const themes = {
+      navy: { bg1: '#0f172a', bg2: '#1e3a8a', accent: '#38bdf8', badgeBg: 'rgba(56, 189, 248, 0.2)' },
+      emerald: { bg1: '#064e3b', bg2: '#0f172a', accent: '#34d399', badgeBg: 'rgba(52, 211, 153, 0.2)' },
+      crimson: { bg1: '#450a0a', bg2: '#1e1b4b', accent: '#fb7185', badgeBg: 'rgba(251, 113, 133, 0.2)' },
+      slate: { bg1: '#18181b', bg2: '#334155', accent: '#fbbf24', badgeBg: 'rgba(251, 191, 36, 0.2)' }
+    };
 
-      var xhr = new XMLHttpRequest();
-      xhr.open('GET', 'https://api.github.com/repos/ranminrf/zakon-vyplaty-rf/actions/runs?per_page=8', true);
-      xhr.timeout = 8000;
-      xhr.onreadystatechange = function () {
-        if (xhr.readyState === 4) {
-          if (xhr.status === 200) {
-            try {
-              var data = JSON.parse(xhr.responseText);
-              if (data.workflow_runs && data.workflow_runs.length > 0) {
-                var run = data.workflow_runs[0];
-                for (var i = 0; i < data.workflow_runs.length; i++) {
-                  var p = (data.workflow_runs[i].path || '').toLowerCase();
-                  if (p.indexOf('pages') === -1) {
-                    run = data.workflow_runs[i];
-                    cachedWorkflowId = run.workflow_id;
-                    break;
-                  }
-                }
-                var ok = run.conclusion === 'success' || run.status === 'in_progress';
-                st.textContent = run.conclusion === 'success' ? '✅ Работает штатно' : (run.status === 'in_progress' ? '⏳ Идёт постинг...' : '⚠️ ' + (run.conclusion || run.status));
-                st.className = ok ? 'metric-val ok' : 'metric-val err';
-                var dt = new Date(run.updated_at || run.created_at);
-                tm.textContent = dt.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-                return;
-              }
-            } catch (e) {}
-          }
-          st.textContent = '✅ Работает (24/7)';
-          st.className = 'metric-val ok';
+    function wrapText(context, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let currentY = y;
+
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = context.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          context.fillText(line.trim(), x, currentY);
+          line = words[n] + ' ';
+          currentY += lineHeight;
+        } else {
+          line = testLine;
         }
-      };
-      xhr.send();
+      }
+      context.fillText(line.trim(), x, currentY);
+      return currentY + lineHeight;
     }
 
-    function triggerGithubWorkflow() {
-      var token = document.getElementById('ghTokenInput').value.trim();
-      var fb = document.getElementById('triggerFeedback');
-      var btn = document.getElementById('btnTriggerRun');
+    function drawCard() {
+      const t = themes[elTheme.value] || themes.navy;
+      const w = canvas.width;
+      const h = canvas.height;
 
-      if (!token) {
-        fb.textContent = '⚠️ Сначала вставьте GitHub Токен в поле ниже (или откройте GitHub Actions вверху)';
-        fb.style.color = '#fbbf24';
+      // Фон градиент
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, t.bg1);
+      grad.addColorStop(1, t.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Декоративная рамка
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(48, 48, w - 96, h - 96);
+
+      // Акцентная полоса слева
+      ctx.fillStyle = t.accent;
+      ctx.fillRect(48, 120, 14, 720);
+
+      // Верхняя плашка
+      const badgeText = elBadge.value.trim() || 'ЗАКОН И ВЫПЛАТЫ РФ';
+      ctx.font = 'bold 28px sans-serif';
+      const badgeWidth = ctx.measureText(badgeText).width + 48;
+      ctx.fillStyle = t.badgeBg;
+      ctx.beginPath();
+      ctx.roundRect(96, 110, Math.min(badgeWidth, w - 190), 58, 12);
+      ctx.fill();
+
+      ctx.fillStyle = t.accent;
+      ctx.fillText(badgeText, 120, 149);
+
+      // Заголовок
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 62px sans-serif';
+      const titleText = elTitle.value.trim() || 'Актуальные выплаты и пособия';
+      const afterTitleY = wrapText(ctx, titleText, 96, 265, w - 192, 78);
+
+      // Подзаголовок
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '400 38px sans-serif';
+      const subText = elSubtitle.value.trim();
+      if (subText) {
+        wrapText(ctx, subText, 96, afterTitleY + 36, w - 192, 52);
+      }
+
+      // Нижний блок со ссылкой на канал
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.beginPath();
+      ctx.roundRect(96, h - 185, w - 192, 92, 16);
+      ctx.fill();
+
+      ctx.fillStyle = t.accent;
+      ctx.font = 'bold 32px sans-serif';
+      const footerText = elFooter.value.trim() || 'Подробный разбор: @zakon_vyplaty_rf';
+      ctx.fillText(footerText, 126, h - 128);
+    }
+
+    function updatePostText() {
+      const title = elTitle.value.trim();
+      const sub = elSubtitle.value.trim();
+      elPostText.value =
+        `📌 ${title}
+
+` +
+        `${sub ? sub + '
+
+' : ''}` +
+        `👉 Подробные инструкции, образцы заявлений и свежие изменения по выплатам и льготам читайте в нашем Telegram-канале: https://t.me/zakon_vyplaty_rf (@zakon_vyplaty_rf)`;
+    }
+
+    [elTheme, elBadge, elTitle, elSubtitle, elFooter].forEach(el => {
+      el.addEventListener('input', () => {
+        drawCard();
+      });
+    });
+
+    document.getElementById('btn-sync-post').addEventListener('click', () => {
+      updatePostText();
+      showToast('Текст поста обновлён');
+    });
+
+    document.getElementById('btn-copy-post').addEventListener('click', () => {
+      navigator.clipboard.writeText(elPostText.value).then(() => {
+        showToast('Текст поста скопирован в буфер!');
+      });
+    });
+
+    document.getElementById('btn-download-png').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'zakon_vyplaty_rf_card.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('PNG-карточка скачана');
+    });
+
+    document.getElementById('btn-reset-card').addEventListener('click', () => {
+      elTheme.value = 'navy';
+      elBadge.value = 'ВАЖНО • ВЫПЛАТЫ И ЛЬГОТЫ РФ';
+      elTitle.value = 'Новые размеры выплат и компенсаций: кому положено и как оформить заявление';
+      elSubtitle.value = 'Пошаговый порядок подачи документов через Госуслуги и МФЦ без отказа';
+      elFooter.value = 'Подробный разбор в Telegram: @zakon_vyplaty_rf';
+      drawCard();
+      updatePostText();
+      showToast('Шаблон сброшен');
+    });
+
+    drawCard();
+    updatePostText();
+
+    // --- ВКЛАДКА 3: ПОИСК И БАЗА ГРУПП ВК И TELEGRAM ---
+    const STORAGE_KEY = 'zakon_vyplaty_boards_v2';
+
+    const defaultGroups = [
+      { id: 1, platform: 'TG', city: 'РФ (Общий)', topic: 'Выплаты и льготы', name: 'Выплаты, пособия, льготы РФ — Чат помощи', url: 'https://t.me/s/vyplaty_posobiya_chat', posted: false },
+      { id: 2, platform: 'TG', city: 'Челябинск', topic: 'Объявления', name: 'Объявления Челябинск | Открытый чат', url: 'https://t.me/s/obyavleniya_chelyabinsk', posted: false },
+      { id: 3, platform: 'TG', city: 'Екатеринбург', topic: 'Объявления', name: 'Барахолка и объявления Екатеринбург ТГ', url: 'https://t.me/s/ekb_obyavleniya_chat', posted: false },
+      { id: 4, platform: 'VK', city: 'Челябинск', topic: 'Объявления', name: 'Доска объявлений Челябинск (открытая стена)', url: 'https://vk.com/search?c%5Bq%5D=%D0%BE%D0%B1%D1%8A%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%A7%D0%B5%D0%BB%D1%8F%D0%B1%D0%B8%D0%BD%D1%81%D0%BA&c%5Bsection%5D=communities', posted: false },
+      { id: 5, platform: 'VK', city: 'РФ (Общий)', topic: 'Пособия и выплаты', name: 'Социальные выплаты и пособия РФ — Обсуждения', url: 'https://vk.com/search?c%5Bq%5D=%D0%B2%D1%8B%D0%BF%D0%BB%D0%B0%D1%82%D1%8B%20%D0%BF%D0%BE%D1%81%D0%BE%D0%B1%D0%B8%D1%8F&c%5Bsection%5D=communities', posted: false }
+    ];
+
+    function loadGroups() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultGroups;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : defaultGroups;
+      } catch (e) {
+        return defaultGroups;
+      }
+    }
+
+    let groupsDB = loadGroups();
+
+    function saveGroups() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(groupsDB));
+    }
+
+    function renderQuickSearchLinks() {
+      const platform = document.getElementById('search-platform').value;
+      const city = document.getElementById('search-city').value.trim();
+      const topic = document.getElementById('search-topic').value.trim();
+      const query = [topic, city].filter(Boolean).join(' ') || 'объявления';
+      const encQuery = encodeURIComponent(query);
+
+      const container = document.getElementById('quick-search-links');
+      container.innerHTML = '';
+
+      const links = [];
+
+      if (platform === 'ALL' || platform === 'TG') {
+        links.push({
+          label: `ТГ-чаты через TGStat: «${query}»`,
+          url: `https://tgstat.ru/chats/search?q=${encQuery}`,
+          cls: 'btn-secondary'
+        });
+        links.push({
+          label: `ТГ-группы через Telemetr: «${query}»`,
+          url: `https://telemetr.me/channels/?q=${encQuery}`,
+          cls: 'btn-secondary'
+        });
+        links.push({
+          label: `Поиск t.me в Google: «${query}»`,
+          url: `https://www.google.com/search?q=${encodeURIComponent('site:t.me ' + query + ' чат OR группа')}`,
+          cls: 'btn-secondary'
+        });
+      }
+
+      if (platform === 'ALL' || platform === 'VK') {
+        links.push({
+          label: `Открытые группы ВК: «${query}»`,
+          url: `https://vk.com/search?c%5Bq%5D=${encQuery}&c%5Bsection%5D=communities`,
+          cls: 'btn-secondary'
+        });
+        links.push({
+          label: `Посты и доски ВК: «${query}»`,
+          url: `https://vk.com/search?c%5Bq%5D=${encQuery}&c%5Bsection%5D=statuses`,
+          cls: 'btn-secondary'
+        });
+      }
+
+      links.forEach(item => {
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.className = `btn btn-sm ${item.cls}`;
+        a.textContent = item.label;
+        container.appendChild(a);
+      });
+    }
+
+    function renderDatabase() {
+      const fPlatform = document.getElementById('filter-platform').value;
+      const fStatus = document.getElementById('filter-status').value;
+      const listEl = document.getElementById('group-database-list');
+
+      const totalCount = groupsDB.length;
+      const vkCount = groupsDB.filter(g => g.platform === 'VK').length;
+      const tgCount = groupsDB.filter(g => g.platform === 'TG').length;
+      const postedCount = groupsDB.filter(g => g.posted).length;
+
+      document.getElementById('db-stats').innerHTML = `
+        <span>Всего в базе: <strong>${totalCount}</strong></span>
+        <span>ВК: <strong>${vkCount}</strong></span>
+        <span>Telegram: <strong>${tgCount}</strong></span>
+        <span>Фотопост закинут: <strong>${postedCount} из ${totalCount}</strong></span>
+      `;
+
+      const filtered = groupsDB.filter(item => {
+        if (fPlatform !== 'ALL' && item.platform !== fPlatform) return false;
+        if (fStatus === 'POSTED' && !item.posted) return false;
+        if (fStatus === 'UNPOSTED' && item.posted) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<p class="muted">По выбранному фильтру площадок пока нет.</p>';
         return;
       }
 
-      if (!cachedWorkflowId) {
-        fb.textContent = '⏳ Ищу задачу на GitHub... Нажмите «↻ Обновить» и повторите.';
-        checkGithubStatus();
+      listEl.innerHTML = '';
+      filtered.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'group-item' + (item.posted ? ' posted' : '');
+
+        const badgeClass = item.platform === 'TG' ? 'badge-tg' : 'badge-vk';
+        const platformLabel = item.platform === 'TG' ? 'Telegram' : 'ВКонтакте';
+
+        row.innerHTML = `
+          <div class="group-info">
+            <div class="group-title">
+              <span class="badge ${badgeClass}">${platformLabel}</span>
+              <a href="${item.url}" target="_blank" rel="noopener">${item.name}</a>
+            </div>
+            <div class="group-meta">Город/регион: ${item.city || 'Не указан'} • Тема: ${item.topic || 'Общая'}</div>
+          </div>
+          <div class="group-actions">
+            <label class="check-pill">
+              <input type="checkbox" ${item.posted ? 'checked' : ''} data-toggle-id="${item.id}" />
+              <span>${item.posted ? 'Фотопост закинут' : 'Отметить отправку'}</span>
+            </label>
+            <a href="${item.url}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Перейти</a>
+            <button type="button" class="btn btn-danger btn-sm" data-delete-id="${item.id}">Удалить</button>
+          </div>
+        `;
+
+        listEl.appendChild(row);
+      });
+
+      listEl.querySelectorAll('input[data-toggle-id]').forEach(chk => {
+        chk.addEventListener('change', e => {
+          const id = Number(e.target.dataset.toggleId);
+          const target = groupsDB.find(g => g.id === id);
+          if (target) {
+            target.posted = e.target.checked;
+            saveGroups();
+            renderDatabase();
+          }
+        });
+      });
+
+      listEl.querySelectorAll('button[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const id = Number(e.target.dataset.deleteId);
+          groupsDB = groupsDB.filter(g => g.id !== id);
+          saveGroups();
+          renderDatabase();
+          showToast('Площадка удалена из базы');
+        });
+      });
+    }
+
+    document.getElementById('btn-generate-search').addEventListener('click', () => {
+      renderQuickSearchLinks();
+      showToast('Ссылки поиска для ВК и ТГ обновлены');
+    });
+
+    ['search-platform', 'search-city', 'search-topic'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderQuickSearchLinks);
+    });
+
+    document.getElementById('btn-add-group').addEventListener('click', () => {
+      const platform = document.getElementById('add-platform').value;
+      const name = document.getElementById('add-name').value.trim();
+      const url = document.getElementById('add-url').value.trim();
+      const city = document.getElementById('search-city').value.trim() || 'РФ';
+      const topic = document.getElementById('search-topic').value.trim() || 'Объявления';
+
+      if (!name || !url) {
+        showToast('Укажите название и ссылку на группу/чат');
         return;
       }
 
-      btn.disabled = true;
-      fb.textContent = '⏳ Отправляю команду запуска...';
-      fb.style.color = '#93c5fd';
+      groupsDB.unshift({
+        id: Date.now(),
+        platform,
+        city,
+        topic,
+        name,
+        url,
+        posted: false
+      });
 
-      var xhr = new XMLHttpRequest();
-      xhr.open('POST', 'https://api.github.com/repos/ranminrf/zakon-vyplaty-rf/actions/workflows/' + cachedWorkflowId + '/dispatches', true);
-      xhr.setRequestHeader('Authorization', 'Bearer ' + token);
-      xhr.setRequestHeader('Accept', 'application/vnd.github+json');
-      xhr.setRequestHeader('Content-Type', 'application/json');
-      xhr.onreadystatechange = function () {
-        if (xhr.readyState === 4) {
-          btn.disabled = false;
-          if (xhr.status === 204) {
-            fb.textContent = '🚀 Команда принята! Пост выйдет через 30–60 секунд.';
-            fb.style.color = '#34d399';
-            setTimeout(checkGithubStatus, 5000);
-          } else {
-            fb.textContent = '❌ Ошибка (' + xhr.status + '). Проверьте, что у токена есть галочка workflow.';
-            fb.style.color = '#f87171';
-          }
-        }
-      };
-      xhr.send(JSON.stringify({ ref: 'main' }));
-    }
+      saveGroups();
+      renderDatabase();
+      document.getElementById('add-name').value = '';
+      document.getElementById('add-url').value = '';
+      showToast('Добавлено в общую базу рассылки!');
+    });
 
-    function applyPreset(idx) {
-      var p = PRESETS[idx];
-      if (!p) return;
-      document.getElementById('postRubric').value = p.rubric;
-      document.getElementById('postTitle').value = p.title;
-      document.getElementById('postBody').value = p.body;
-      buildOfflinePost();
-    }
+    document.getElementById('filter-platform').addEventListener('change', renderDatabase);
+    document.getElementById('filter-status').addEventListener('change', renderDatabase);
 
-    function buildOfflinePost() {
-      var rubric = document.getElementById('postRubric').value;
-      var title = document.getElementById('postTitle').value.trim() || 'Важное изменение для граждан РФ';
-      var body = document.getElementById('postBody').value.trim() || 'Коротко о главном: проверьте свои начисления и подайте заявление вовремя, чтобы не потерять деньги.';
-      var platform = document.getElementById('postPlatform').value;
-      var out = document.getElementById('builtOutput');
+    document.getElementById('btn-reset-marks').addEventListener('click', () => {
+      groupsDB.forEach(g => (g.posted = false));
+      saveGroups();
+      renderDatabase();
+      showToast('Все отметки отправки сброшены');
+    });
 
-      if (platform === 'tg') {
-        out.textContent = rubric + "\n\n❗️ " + title + "\n\n" + body + "\n\n👉 Подписаться: @zakon_vyplaty_rf";
-      } else if (platform === 'vk') {
-        out.textContent = rubric + "\n\n❗️ " + title + "\n\n" + body + "\n\n📌 Полные разборы и образцы заявлений в нашем Telegram-канале: https://t.me/zakon_vyplaty_rf?start=vk_wall";
-      } else {
-        out.textContent = title + "\n\n" + body + "\n\n💡 Подробную памятку, кому положено и куда подавать заявление, уже выложили в нашем Telegram-канале «Законы, выплаты, авто, ЖКХ»: https://t.me/zakon_vyplaty_rf?start=dzen_post";
-      }
-    }
-
-    function copyBuiltPost() {
-      var txt = document.getElementById('builtOutput').textContent;
-      var btn = document.getElementById('btnCopyPost');
-      copyTextSafe(txt, btn, '📋 Скопировать готовый текст', '✅ Скопировано!');
-    }
-
-    function buildInviteLink() {
-      var src = document.getElementById('utmSource').value;
-      var tag = (document.getElementById('utmTag').value || 'promo').replace(/[^a-zA-Z0-9_-]/g, '');
-      document.getElementById('inviteLinkOut').textContent = 'https://t.me/zakon_vyplaty_rf?start=' + src + '_' + (tag || '1');
-    }
-
-    function copyInviteLink() {
-      var txt = document.getElementById('inviteLinkOut').textContent;
-      var btn = document.getElementById('btnCopyLink');
-      copyTextSafe(txt, btn, '📋 Скопировать ссылку', '✅ Ссылка скопирована!');
-    }
-
-    function renderSubsLog() {
-      var box = document.getElementById('subsLogList');
-      var chartBox = document.getElementById('subsChartBox');
-      var chartBars = document.getElementById('subsChartBars');
-      var list = [];
-      try { list = JSON.parse(localStorage.getItem('zakon_subs_log') || '[]'); } catch (e) {}
-      if (!list.length) return;
-
-      var html = '';
-      for (var i = 0; i < list.length; i++) {
-        var diff = i < list.length - 1 ? (list[i].count - list[i + 1].count) : 0;
-        var diffStr = diff > 0 ? ' (+' + diff + ')' : '';
-        html += '<div class="log-item"><span>📅 ' + list[i].date + '</span><span class="log-badge">' + list[i].count + ' подп.' + diffStr + '</span></div>';
-      }
-      box.innerHTML = html;
-
-      var slice = list.slice(0, 7).reverse();
-      var maxVal = 1;
-      for (var j = 0; j < slice.length; j++) {
-        if (slice[j].count > maxVal) maxVal = slice[j].count;
-      }
-      var barsHtml = '';
-      for (var k = 0; k < slice.length; k++) {
-        var pct = Math.max(12, Math.round((slice[k].count / maxVal) * 100));
-        barsHtml += '<div class="bar-col">' +
-          '<div class="bar-val">' + slice[k].count + '</div>' +
-          '<div class="bar-fill" style="height:' + pct + '%"></div>' +
-          '<div class="bar-date">' + slice[k].date.slice(0, 5) + '</div>' +
-        '</div>';
-      }
-      chartBars.innerHTML = barsHtml;
-      chartBox.style.display = 'block';
-    }
-
-    function addSubsLog() {
-      var val = parseInt(document.getElementById('subsCount').value, 10);
-      if (!val || val < 0) return;
-      var list = [];
-      try { list = JSON.parse(localStorage.getItem('zakon_subs_log') || '[]'); } catch (e) {}
-      var now = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
-      list.unshift({ date: now, count: val });
-      if (list.length > 14) list = list.slice(0, 14);
-      try { localStorage.setItem('zakon_subs_log', JSON.stringify(list)); } catch (e) {}
-      document.getElementById('subsCount').value = '';
-      renderSubsLog();
-    }
-
-    function selectAd(idx, btnEl) {
-      document.getElementById('adPreview').textContent = AD_TEMPLATES[idx];
-      var chips = document.querySelectorAll('#adChips .chip');
-      for (var i = 0; i < chips.length; i++) chips[i].className = 'chip';
-      if (btnEl) btnEl.className = 'chip active';
-    }
-
-    function copyAdText() {
-      var txt = document.getElementById('adPreview').textContent;
-      var btn = document.getElementById('btnCopyAd');
-      copyTextSafe(txt, btn, '📋 Скопировать промо-текст', '✅ Скопировано!');
-    }
-
-    function recalcIncome() {
-      var views = Number(document.getElementById('calcViews').value) || 0;
-      var posts = Number(document.getElementById('calcPosts').value) || 0;
-      var price = Math.round((views / 1000) * 550);
-      var month = price * posts * 4;
-      document.getElementById('calcOutput').innerHTML =
-        '<div class="income-sub">Прогноз дохода за месяц (' + (posts * 4) + ' выходов)</div>' +
-        '<div class="income-big">' + month.toLocaleString('ru-RU') + ' ₽</div>' +
-        '<div class="income-one">Цена 1 рекламного поста: <strong>' + price.toLocaleString('ru-RU') + ' ₽</strong></div>';
-    }
-
-    loadGhToken();
-    checkGithubStatus();
-    renderSubsLog();
+    renderQuickSearchLinks();
+    renderDatabase();
   </script>
 </body>
 </html>
