@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+const GROQ_API_KEY = (process.env.GROQ_API_KEY || '').trim();
+const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const TG_CHANNEL = (process.env.TG_CHANNEL || process.env.TELEGRAM_CHAT_ID || '@zakon_vyplaty_rf').trim();
 const POSTED_FILE = path.resolve('data/posted.json');
 
@@ -93,23 +93,25 @@ function stripTags(html = '') {
 }
 
 function extractTag(block, tagName) {
-  const regex = new RegExp(`<${tagName}\b[^>]*>([\s\S]*?)<\/${tagName}>`, 'i');
-  const match = block.match(regex);
-  return match ? decodeEntities(match[1]).trim() : '';
+  const openTagRegex = new RegExp(`<${tagName}(?:\s[^>]*)?>`, 'i');
+  const openMatch = openTagRegex.exec(block);
+  if (!openMatch) return '';
+  const start = openMatch.index + openMatch[0].length;
+  const closeTag = `</${tagName}>`;
+  const end = block.toLowerCase().indexOf(closeTag.toLowerCase(), start);
+  if (end === -1) return '';
+  return decodeEntities(block.slice(start, end)).trim();
 }
 
 function extractItemLink(block) {
   const tagLink = stripTags(extractTag(block, 'link'));
-  if (tagLink && tagLink.startsWith('http')) return tagLink;
-
-  const atomHref = block.match(/<link[^>]+href=["'](https?:\/\/[^"']+)["'][^>]*>/i);
-  if (atomHref && atomHref[1]) return decodeEntities(atomHref[1]).trim();
+  if (tagLink.startsWith('http')) return tagLink;
 
   const guidLink = stripTags(extractTag(block, 'guid'));
-  if (guidLink && guidLink.startsWith('http')) return guidLink;
+  if (guidLink.startsWith('http')) return guidLink;
 
-  const anyUrl = block.match(/https?:\/\/(?:rg\.ru|www\.pnp\.ru|pnp\.ru)\/[^\s<"']+/i);
-  if (anyUrl) return decodeEntities(anyUrl[0]).trim();
+  const urlMatch = block.match(/https?:\/\/[^\s<>"']+\.html/i);
+  if (urlMatch) return decodeEntities(urlMatch[0]).trim();
 
   return '';
 }
@@ -178,14 +180,13 @@ async function collectCandidates(postedSet) {
   for (const feed of OFFICIAL_FEEDS) {
     try {
       const xml = await fetchText(feed.url);
-      const items = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
-      console.log(`Лента «${feed.name}»: получено записей ${items.length}`);
+      const rawBlocks = xml.split(/<item(?:\s[^>]*)?>/i).slice(1);
+      console.log(`Лента «${feed.name}»: получено записей ${rawBlocks.length}`);
 
-      if (items.length > 0 && candidates.length === 0) {
-        console.log('Пример сырого блока item[0]:', items[0].slice(0, 500).replace(/\s+/g, ' '));
-      }
+      for (const rawBlock of rawBlocks.slice(0, 40)) {
+        const endIdx = rawBlock.toLowerCase().indexOf('</item>');
+        const itemXml = endIdx !== -1 ? rawBlock.slice(0, endIdx) : rawBlock;
 
-      for (const itemXml of items.slice(0, 40)) {
         const title = stripTags(extractTag(itemXml, 'title'));
         const link = extractItemLink(itemXml);
         const description = stripTags(extractTag(itemXml, 'description'));
@@ -245,15 +246,19 @@ function extractArticleDetails(html, baseUrl, fallbackImage) {
   }
 
   const paragraphs = [];
-  const pMatches = html.match(/<p[^>]*>([\s\S]*?)<\/p>/gi) || [];
-  for (const pHtml of pMatches) {
-    const clean = stripTags(pHtml);
+  const pBlocks = html.split(/<p(?:\s[^>]*)?>/i).slice(1);
+  for (const pBlock of pBlocks) {
+    const endIdx = pBlock.toLowerCase().indexOf('</p>');
+    const pInner = endIdx !== -1 ? pBlock.slice(0, endIdx) : pBlock;
+    const clean = stripTags(pInner);
     if (clean.length >= 45 && !/cookie|подписывайт|редакц|все права защищены|©/i.test(clean)) {
       paragraphs.push(clean);
     }
   }
 
-  const fullText = paragraphs.join('\n\n').slice(0, 7500);
+  const fullText = paragraphs.join('
+
+').slice(0, 7500);
   return { fullText, imageUrl };
 }
 
@@ -323,7 +328,8 @@ ${sourceBody}`;
     const [part1, ...rest] = cleaned.split('===SPLIT===');
     return {
       leadCaption: part1.trim().slice(0, 980),
-      articleBody: rest.join('\n').trim().slice(0, 3950),
+      articleBody: rest.join('
+').trim().slice(0, 3950),
     };
   }
 
@@ -357,7 +363,7 @@ async function downloadImageBuffer(imageUrl) {
 }
 
 async function sendTelegramArticle({ imageUrl, leadCaption, articleBody }) {
-  const tgBase = `https://api.telegram.org/bot${TG_BOT_TOKEN.trim()}`;
+  const tgBase = `https://api.telegram.org/bot${TG_BOT_TOKEN}`;
   let photoSent = false;
 
   const imgData = await downloadImageBuffer(imageUrl);
@@ -399,7 +405,9 @@ async function sendTelegramArticle({ imageUrl, leadCaption, articleBody }) {
   }
 
   if (!photoSent) {
-    const fallbackFull = `${leadCaption}\n\n${articleBody}`.trim().slice(0, 4050);
+    const fallbackFull = `${leadCaption}
+
+${articleBody}`.trim().slice(0, 4050);
     const msgRes = await fetch(`${tgBase}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
