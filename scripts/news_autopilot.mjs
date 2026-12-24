@@ -260,6 +260,48 @@ function extractArticleDetails(html, baseUrl, fallbackImage) {
   return { fullText, imageUrl };
 }
 
+async function resolveAvailableGroqModels() {
+  const preferredOrder = [
+    'openai/gpt-oss-120b',
+    'openai/gpt-oss-20b',
+    'qwen/qwen3.8-27b',
+    'minimaxai/minimax-m2.7',
+    'meta-models/muse-spark-open',
+    'llama-3.3-70b-versatile',
+    'llama-3.1-8b-instant',
+  ];
+
+  const skipWords = ['whisper', 'guard', 'safeguard', 'tts', 'audio', 'orpheus', 'prompt-guard'];
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: {
+        Authorization: `Bearer ${GROQ_API_KEY}`,
+      },
+    });
+    if (!res.ok) {
+      return preferredOrder;
+    }
+    const json = await res.json();
+    const activeIds = (json.data || [])
+      .map((m) => m.id)
+      .filter((id) => id && !skipWords.some((w) => id.toLowerCase().includes(w)));
+
+    console.log('Доступные модели Groq для вашего ключа:', activeIds.join(', '));
+
+    const ordered = [];
+    for (const pref of preferredOrder) {
+      if (activeIds.includes(pref)) ordered.push(pref);
+    }
+    for (const id of activeIds) {
+      if (!ordered.includes(id)) ordered.push(id);
+    }
+    return ordered.length > 0 ? ordered : preferredOrder;
+  } catch {
+    return preferredOrder;
+  }
+}
+
 async function rewriteFullArticle(candidate, fullText) {
   const sourceBody = fullText.length > 250 ? fullText : candidate.description;
   const channelLabel = TG_CHANNEL.startsWith('@') ? TG_CHANNEL : '@zakon_vyplaty_rf';
@@ -274,7 +316,7 @@ async function rewriteFullArticle(candidate, fullText) {
 
 ЧАСТЬ 1 (до маркера ===SPLIT===, строго до 850 символов — пойдёт подписью к фотографии):
 • Яркий, цепляющий заголовок заглавными буквами или с эмодзи.
-• Короткий, сильный лид-абц (3–4 предложения): что именно изменилось, кого касается и сколько денег/какая выгода или штраф на кону.
+• Короткий, сильный лид-абзац (3–4 предложения): что именно изменилось, кого касается и сколько денег/какая выгода или штраф на кону.
 
 ===SPLIT===
 
@@ -293,35 +335,60 @@ async function rewriteFullArticle(candidate, fullText) {
 Полный текст официального материала:
 ${sourceBody}`;
 
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${GROQ_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'llama-3.3-70b-versatile',
-      temperature: 0.45,
-      max_tokens: 2200,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-    }),
-  });
+  const modelsToTry = await resolveAvailableGroqModels();
+  let rawOutput = '';
+  let lastError = null;
 
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Ошибка Groq API (${response.status}): ${errText}`);
+  for (const modelId of modelsToTry) {
+    try {
+      console.log(`Пробуем генерацию статьи через модель Groq: ${modelId}`);
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${GROQ_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: modelId,
+          temperature: 0.45,
+          max_tokens: 2400,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+        }),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        lastError = new Error(`Модель ${modelId} вернула ${response.status}: ${errText}`);
+        console.warn(lastError.message);
+        continue;
+      }
+
+      const data = await response.json();
+      const content = data.choices?.[0]?.message?.content?.trim();
+      if (content && content.length > 200) {
+        rawOutput = content;
+        console.log(`Успешная генерация на модели: ${modelId}`);
+        break;
+      }
+    } catch (err) {
+      lastError = err;
+      console.warn(`Сбой на модели ${modelId}: ${err.message}`);
+    }
   }
 
-  const data = await response.json();
-  const rawOutput = data.choices?.[0]?.message?.content?.trim();
   if (!rawOutput) {
-    throw new Error('Groq API вернул пустой ответ.');
+    throw lastError || new Error('Ни одна из моделей Groq API не смогла сгенерировать статью.');
   }
 
-  const cleaned = rawOutput.replace(/\*\*/g, '').replace(/^#+\s*/gm, '');
+  const cleaned = rawOutput
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/\*\*/g, '')
+    .replace(/^#+\s*/gm, '')
+    .trim();
+
   if (cleaned.includes('===SPLIT===')) {
     const [part1, ...rest] = cleaned.split('===SPLIT===');
     return {
