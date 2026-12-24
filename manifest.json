@@ -1,18 +1,23 @@
 {
   "name": "Пульт: Законы • Выплаты • Авто • ЖКХ",
-  "short_name": "Пульт ТГ",
-  "description": "Автономный пульт трафика и монетизации канала @zakon_vyplaty_rf",
+  "short_name": "Законы РФ",
+  "description": "Автономный мобильный пульт управления Telegram-каналом @zakon_vyplaty_rf",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0b1120",
   "theme_color": "#0f172a",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
