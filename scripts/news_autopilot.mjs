@@ -93,7 +93,7 @@ function stripTags(html = '') {
 }
 
 function extractTag(block, tagName) {
-  const openTagRegex = new RegExp(`<${tagName}(?:\s[^>]*)?>`, 'i');
+  const openTagRegex = new RegExp(`<${tagName}(?:\\s[^>]*)?>`, 'i');
   const openMatch = openTagRegex.exec(block);
   if (!openMatch) return '';
   const start = openMatch.index + openMatch[0].length;
@@ -256,9 +256,7 @@ function extractArticleDetails(html, baseUrl, fallbackImage) {
     }
   }
 
-  const fullText = paragraphs.join('
-
-').slice(0, 7500);
+  const fullText = paragraphs.join('\n\n').slice(0, 7500);
   return { fullText, imageUrl };
 }
 
@@ -276,7 +274,7 @@ async function rewriteFullArticle(candidate, fullText) {
 
 ЧАСТЬ 1 (до маркера ===SPLIT===, строго до 850 символов — пойдёт подписью к фотографии):
 • Яркий, цепляющий заголовок заглавными буквами или с эмодзи.
-• Короткий, сильный лид-абзац (3–4 предложения): что именно изменилось, кого касается и сколько денег/какая выгода или штраф на кону.
+• Короткий, сильный лид-абц (3–4 предложения): что именно изменилось, кого касается и сколько денег/какая выгода или штраф на кону.
 
 ===SPLIT===
 
@@ -328,8 +326,7 @@ ${sourceBody}`;
     const [part1, ...rest] = cleaned.split('===SPLIT===');
     return {
       leadCaption: part1.trim().slice(0, 980),
-      articleBody: rest.join('
-').trim().slice(0, 3950),
+      articleBody: rest.join('\n').trim().slice(0, 3950),
     };
   }
 
@@ -405,9 +402,7 @@ async function sendTelegramArticle({ imageUrl, leadCaption, articleBody }) {
   }
 
   if (!photoSent) {
-    const fallbackFull = `${leadCaption}
-
-${articleBody}`.trim().slice(0, 4050);
+    const fallbackFull = `${leadCaption}\n\n${articleBody}`.trim().slice(0, 4050);
     const msgRes = await fetch(`${tgBase}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
