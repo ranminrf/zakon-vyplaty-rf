@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
-const TG_CHANNEL = process.env.TG_CHANNEL || process.env.TELEGRAM_CHAT_ID || '@zakon_vyplaty_rf';
+const TG_CHANNEL = (process.env.TG_CHANNEL || process.env.TELEGRAM_CHAT_ID || '@zakon_vyplaty_rf').trim();
 const POSTED_FILE = path.resolve('data/posted.json');
 
 if (!GROQ_API_KEY) {
@@ -152,6 +152,7 @@ async function collectCandidates(postedSet) {
     try {
       const xml = await fetchText(feed.url);
       const items = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+      console.log(`Лента ${feed.name}: получено записей ${items.length}`);
 
       for (const itemXml of items.slice(0, 35)) {
         const title = stripTags(extractTag(itemXml, 'title'));
@@ -225,8 +226,9 @@ function extractArticleDetails(html, baseUrl, fallbackImage) {
 
 async function rewriteFullArticle(candidate, fullText) {
   const sourceBody = fullText.length > 250 ? fullText : candidate.description;
+  const channelLabel = TG_CHANNEL.startsWith('@') ? TG_CHANNEL : '@zakon_vyplaty_rf';
 
-  const systemPrompt = `Ты — главный редактор полезного правового и потребительского канала «Законы • Выплаты • Авто • ЖКХ» (${TG_CHANNEL}).
+  const systemPrompt = `Ты — главный редактор полезного правового и потребительского канала «Законы • Выплаты • Авто • ЖКХ» (${channelLabel}).
 Твоя задача: взять официальную новость/документ и полностью переработать её в глубокую, понятную, развёрнутую статью для обычных граждан России (объёмом 2200–3000 символов).
 
 Строгие правила оформления:
@@ -245,7 +247,7 @@ async function rewriteFullArticle(candidate, fullText) {
 • 👥 Кого именно это касается и какие есть условия / ограничения.
 • 📋 Что нужно сделать гражданам (пошаговый порядок действий, куда обращаться, какие сроки).
 • 📎 Источник: ${candidate.sourceName}
-• В самом конце: лаконичный призыв сохранить пост и подписаться на ${TG_CHANNEL}.`;
+• В самом конце: лаконичный призыв сохранить пост и подписаться на ${channelLabel}.`;
 
   const userPrompt = `Официальный источник: ${candidate.sourceName}
 Заголовок оригинала: ${candidate.title}
@@ -322,7 +324,7 @@ async function downloadImageBuffer(imageUrl) {
 }
 
 async function sendTelegramArticle({ imageUrl, leadCaption, articleBody }) {
-  const tgBase = `https://api.telegram.org/bot${TG_BOT_TOKEN}`;
+  const tgBase = `https://api.telegram.org/bot${TG_BOT_TOKEN.trim()}`;
   let photoSent = false;
 
   const imgData = await downloadImageBuffer(imageUrl);
@@ -376,7 +378,7 @@ async function sendTelegramArticle({ imageUrl, leadCaption, articleBody }) {
     });
     const msgJson = await msgRes.json();
     if (!msgJson.ok) {
-      throw new Error(`Ошибка Telegram sendMessage: ${JSON.stringify(msgJson)}`);
+      throw new Error(`Ошибка Telegram sendMessage (chat_id=${TG_CHANNEL}): ${JSON.stringify(msgJson)}`);
     }
     return;
   }
@@ -400,13 +402,13 @@ async function sendTelegramArticle({ imageUrl, leadCaption, articleBody }) {
 }
 
 async function main() {
+  console.log(`Целевой канал TG_CHANNEL: ${TG_CHANNEL}`);
   const posted = await loadPosted();
   const postedSet = new Set(posted);
 
   const candidates = await collectCandidates(postedSet);
   if (candidates.length === 0) {
-    console.log('Новых подходящих статей в официальных лентах не найдено.');
-    return;
+    throw new Error('Не удалось получить ни одной новой статьи из официальных RSS-лент.');
   }
 
   let selected = null;
