@@ -93,9 +93,25 @@ function stripTags(html = '') {
 }
 
 function extractTag(block, tagName) {
-  const regex = new RegExp(`<${tagName}[^>]*>([\s\S]*?)<\/${tagName}>`, 'i');
+  const regex = new RegExp(`<${tagName}\b[^>]*>([\s\S]*?)<\/${tagName}>`, 'i');
   const match = block.match(regex);
   return match ? decodeEntities(match[1]).trim() : '';
+}
+
+function extractItemLink(block) {
+  const tagLink = stripTags(extractTag(block, 'link'));
+  if (tagLink && tagLink.startsWith('http')) return tagLink;
+
+  const atomHref = block.match(/<link[^>]+href=["'](https?:\/\/[^"']+)["'][^>]*>/i);
+  if (atomHref && atomHref[1]) return decodeEntities(atomHref[1]).trim();
+
+  const guidLink = stripTags(extractTag(block, 'guid'));
+  if (guidLink && guidLink.startsWith('http')) return guidLink;
+
+  const anyUrl = block.match(/https?:\/\/(?:rg\.ru|www\.pnp\.ru|pnp\.ru)\/[^\s<"']+/i);
+  if (anyUrl) return decodeEntities(anyUrl[0]).trim();
+
+  return '';
 }
 
 function extractEnclosureImage(block) {
@@ -162,15 +178,12 @@ async function collectCandidates(postedSet) {
   for (const feed of OFFICIAL_FEEDS) {
     try {
       const xml = await fetchText(feed.url);
-      const items = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+      const items = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
       console.log(`Лента «${feed.name}»: получено записей ${items.length}`);
 
       for (const itemXml of items.slice(0, 40)) {
         const title = stripTags(extractTag(itemXml, 'title'));
-        let link = stripTags(extractTag(itemXml, 'link'));
-        if (!link) {
-          link = stripTags(extractTag(itemXml, 'guid'));
-        }
+        const link = extractItemLink(itemXml);
         const description = stripTags(extractTag(itemXml, 'description'));
         const pubDate = stripTags(extractTag(itemXml, 'pubDate'));
         const rssImage = extractEnclosureImage(itemXml);
