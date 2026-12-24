@@ -2,15 +2,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || '@zakon_vyplaty_rf';
+const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+const TG_CHANNEL = process.env.TG_CHANNEL || process.env.TELEGRAM_CHAT_ID || '@zakon_vyplaty_rf';
 const POSTED_FILE = path.resolve('data/posted.json');
 
 if (!GROQ_API_KEY) {
   throw new Error('Не задан секрет GROQ_API_KEY в настройках репозитория GitHub.');
 }
-if (!TELEGRAM_BOT_TOKEN) {
-  throw new Error('Не задан секрет TELEGRAM_BOT_TOKEN в настройках репозитория GitHub.');
+if (!TG_BOT_TOKEN) {
+  throw new Error('Не задан секрет TG_BOT_TOKEN в настройках репозитория GitHub.');
 }
 
 const OFFICIAL_FEEDS = [
@@ -226,7 +226,7 @@ function extractArticleDetails(html, baseUrl, fallbackImage) {
 async function rewriteFullArticle(candidate, fullText) {
   const sourceBody = fullText.length > 250 ? fullText : candidate.description;
 
-  const systemPrompt = `Ты — главный редактор полезного правового и потребительского канала «Законы • Выплаты • Авто • ЖКХ» (@zakon_vyplaty_rf).
+  const systemPrompt = `Ты — главный редактор полезного правового и потребительского канала «Законы • Выплаты • Авто • ЖКХ» (${TG_CHANNEL}).
 Твоя задача: взять официальную новость/документ и полностью переработать её в глубокую, понятную, развёрнутую статью для обычных граждан России (объёмом 2200–3000 символов).
 
 Строгие правила оформления:
@@ -245,7 +245,7 @@ async function rewriteFullArticle(candidate, fullText) {
 • 👥 Кого именно это касается и какие есть условия / ограничения.
 • 📋 Что нужно сделать гражданам (пошаговый порядок действий, куда обращаться, какие сроки).
 • 📎 Источник: ${candidate.sourceName}
-• В самом конце: лаконичный призыв сохранить пост и подписаться на @zakon_vyplaty_rf.`;
+• В самом конце: лаконичный призыв сохранить пост и подписаться на ${TG_CHANNEL}.`;
 
   const userPrompt = `Официальный источник: ${candidate.sourceName}
 Заголовок оригинала: ${candidate.title}
@@ -322,13 +322,13 @@ async function downloadImageBuffer(imageUrl) {
 }
 
 async function sendTelegramArticle({ imageUrl, leadCaption, articleBody }) {
-  const tgBase = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}`;
+  const tgBase = `https://api.telegram.org/bot${TG_BOT_TOKEN}`;
   let photoSent = false;
 
   const imgData = await downloadImageBuffer(imageUrl);
   if (imgData) {
     const form = new FormData();
-    form.append('chat_id', TELEGRAM_CHAT_ID);
+    form.append('chat_id', TG_CHANNEL);
     form.append('caption', leadCaption);
     const ext = imgData.contentType.includes('png') ? 'png' : 'jpg';
     form.append('photo', new Blob([imgData.buffer], { type: imgData.contentType }), `cover.${ext}`);
@@ -350,7 +350,7 @@ async function sendTelegramArticle({ imageUrl, leadCaption, articleBody }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
+        chat_id: TG_CHANNEL,
         photo: imageUrl,
         caption: leadCaption,
       }),
@@ -369,7 +369,7 @@ async function sendTelegramArticle({ imageUrl, leadCaption, articleBody }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
+        chat_id: TG_CHANNEL,
         text: fallbackFull,
         disable_web_page_preview: true,
       }),
@@ -386,7 +386,7 @@ async function sendTelegramArticle({ imageUrl, leadCaption, articleBody }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
+        chat_id: TG_CHANNEL,
         text: articleBody,
         disable_notification: true,
         disable_web_page_preview: true,
