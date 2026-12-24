@@ -181,6 +181,10 @@ async function collectCandidates(postedSet) {
       const items = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
       console.log(`Лента «${feed.name}»: получено записей ${items.length}`);
 
+      if (items.length > 0 && candidates.length === 0) {
+        console.log('Пример сырого блока item[0]:', items[0].slice(0, 500).replace(/\s+/g, ' '));
+      }
+
       for (const itemXml of items.slice(0, 40)) {
         const title = stripTags(extractTag(itemXml, 'title'));
         const link = extractItemLink(itemXml);
