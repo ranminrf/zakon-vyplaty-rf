@@ -15,16 +15,24 @@ if (!TG_BOT_TOKEN) {
 
 const OFFICIAL_FEEDS = [
   {
-    name: 'Российская газета (официальный публикатор законов РФ)',
+    name: 'Российская газета — Общество (официальный публикатор законов РФ)',
+    url: 'https://rg.ru/xml/rubrics/obshestvo.xml',
+  },
+  {
+    name: 'Российская газета — Экономика (официальный публикатор законов РФ)',
+    url: 'https://rg.ru/xml/rubrics/ekonomika.xml',
+  },
+  {
+    name: 'Российская газета — Авто (официальный публикатор законов РФ)',
+    url: 'https://rg.ru/xml/rubrics/auto.xml',
+  },
+  {
+    name: 'Российская газета — Документы и законы',
     url: 'https://rg.ru/xml/index.xml',
   },
   {
-    name: 'Правительство Российской Федерации',
-    url: 'http://static.government.ru/media/rss/all.xml',
-  },
-  {
-    name: 'Государственная Дума РФ',
-    url: 'http://duma.gov.ru/news/rss/',
+    name: 'Парламентская газета (официальное издание Федерального Собрания РФ)',
+    url: 'https://www.pnp.ru/rss/index.xml',
   },
 ];
 
@@ -52,6 +60,8 @@ const TOPIC_KEYWORDS = [
   'госуслуг',
   'соцфонд',
   'сфр',
+  'россиян',
+  'граждан',
 ];
 
 function decodeEntities(str = '') {
@@ -147,21 +157,27 @@ function scoreItem(title, description) {
 
 async function collectCandidates(postedSet) {
   const candidates = [];
+  const seenLinks = new Set();
 
   for (const feed of OFFICIAL_FEEDS) {
     try {
       const xml = await fetchText(feed.url);
       const items = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
-      console.log(`Лента ${feed.name}: получено записей ${items.length}`);
+      console.log(`Лента «${feed.name}»: получено записей ${items.length}`);
 
-      for (const itemXml of items.slice(0, 35)) {
+      for (const itemXml of items.slice(0, 40)) {
         const title = stripTags(extractTag(itemXml, 'title'));
-        const link = stripTags(extractTag(itemXml, 'link'));
+        let link = stripTags(extractTag(itemXml, 'link'));
+        if (!link) {
+          link = stripTags(extractTag(itemXml, 'guid'));
+        }
         const description = stripTags(extractTag(itemXml, 'description'));
         const pubDate = stripTags(extractTag(itemXml, 'pubDate'));
         const rssImage = extractEnclosureImage(itemXml);
 
-        if (!title || !link || postedSet.has(link)) continue;
+        if (!title || !link || !link.startsWith('http')) continue;
+        if (postedSet.has(link) || seenLinks.has(link)) continue;
+        seenLinks.add(link);
 
         const score = scoreItem(title, description);
         candidates.push({
@@ -175,7 +191,7 @@ async function collectCandidates(postedSet) {
         });
       }
     } catch (err) {
-      console.warn(`Не удалось прочитать RSS ${feed.url}: ${err.message}`);
+      console.warn(`Пропуск ленты ${feed.url}: ${err.message}`);
     }
   }
 
@@ -407,6 +423,7 @@ async function main() {
   const postedSet = new Set(posted);
 
   const candidates = await collectCandidates(postedSet);
+  console.log(`Отобрано кандидатов для проверки: ${candidates.length}`);
   if (candidates.length === 0) {
     throw new Error('Не удалось получить ни одной новой статьи из официальных RSS-лент.');
   }
@@ -414,11 +431,11 @@ async function main() {
   let selected = null;
   let details = null;
 
-  for (const candidate of candidates.slice(0, 8)) {
+  for (const candidate of candidates.slice(0, 10)) {
     try {
       const html = await fetchText(candidate.link);
       const parsed = extractArticleDetails(html, candidate.link, candidate.rssImage);
-      if (parsed.fullText.length >= 300) {
+      if (parsed.fullText.length >= 250) {
         selected = candidate;
         details = parsed;
         if (parsed.imageUrl) break;
